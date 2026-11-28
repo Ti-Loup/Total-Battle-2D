@@ -34,24 +34,6 @@
 /*
 
  * --------------------------------------------
- * 0.3.6 Refactor , ai can make trade offers (1 month, November)
- * Done | Refactor
- *
- * Done | If not enough resources to maintain a barter trade, the trade agreement is stopped and it reduce Attitude towards the parter by around 50 points. Also reduce your reliability(from 100 to 66, to 33 to 0)
- * Done | Add Current proposal if deal gets accepted. which work with attitude with faction + base value from those demands amount
- * ToDo | Per faction Ui Textures scalable. (With 9slice technic)
- * Done | make some goods more desirable for some oher faction
- * ToDo | Add Visual to character portrait.
- * Done | Able to stop a trade agreement with button but reduce Attitude towards the other faction. (~ -10 per turn remaining) or any agreements with a negative in attitude towards other faction.(reducing over time)
- * Done | Show the current faction turn instead of all being instant.
- *
- * Bugs:
- * Fixed | The import and export arrow isn't showing
- * Fixed | If you have a current Trade agreement you soudn't be able to get an other one with same faction
- * Fixed | Vassal Bonus attitude now shows correcly
- * Fixed | If you have a vassal after being in war with an other faction, he will join with you. (Also should show in war panel)
- * Fixed | If you have a military alliance with a faction and you declare war after, it should show in the war panel your allies. and their allies if they have one.
- * --------------------------------------------
  * 0.3.75 (December)
  * Add family tree + influence feature + assassination
  *
@@ -213,6 +195,24 @@
  * Fixed | The UI overlaps
  * Fixed | taxe rate ui of the settlements modifies with the current tax rate
  * Fixed | The import export arrow wrongly showing
+ * --------------------------------------------
+ * 0.3.6 Refactor , ai can make trade offers (1 month, November)
+ * Done | Refactor
+ *
+ * Done | If not enough resources to maintain a barter trade, the trade agreement is stopped and it reduce Attitude towards the parter by around 50 points. Also reduce your reliability(from 100 to 66, to 33 to 0)
+ * Done | Add Current proposal if deal gets accepted. which work with attitude with faction + base value from those demands amount
+ * Done | Per faction Ui Textures scalable. (With 9slice technic)
+ * Done | make some goods more desirable for some oher faction
+ * Done | Add Visual to character portrait.
+ * Done | Able to stop a trade agreement with button but reduce Attitude towards the other faction. (~ -10 per turn remaining) or any agreements with a negative in attitude towards other faction.(reducing over time)
+ * Done | Show the current faction turn instead of all being instant.
+ *
+ * Bugs:
+ * Fixed | The import and export arrow isn't showing
+ * Fixed | If you have a current Trade agreement you soudn't be able to get an other one with same faction
+ * Fixed | Vassal Bonus attitude now shows correcly
+ * Fixed | If you have a vassal after being in war with an other faction, he will join with you. (Also should show in war panel)
+ * Fixed | If you have a military alliance with a faction and you declare war after, it should show in the war panel your allies. and their allies if they have one.
  */
 
 
@@ -1144,7 +1144,7 @@ private://constructor
         // -> MENU <-
         gameInProgressFont = TTF_OpenFont("assets/KnightFont.ttf", 40);
         gameVersionFont = TTF_OpenFont("assets/Rubik.ttf", 35);
-        gameVersionText = TTF_CreateText (textEngine, gameVersionFont, "Version (0.3.6)", 16);
+        gameVersionText = TTF_CreateText (textEngine, gameVersionFont, "Version (0.3.75)", 16);
         if (gameVersionText == nullptr) {
             SDL_LogWarn(0,"failed to create text for gameVersionText", SDL_GetError());
         }
