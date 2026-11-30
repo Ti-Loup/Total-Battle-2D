@@ -47,6 +47,8 @@
  * Bugs :
  * ToDo | Force the ai to not construct everything at once. (Max 2 to 4 constructions at the same time). Give Ai a bonus in start income.
  * ToDo | Shouldshow the current king portrait in deplomacy
+ * Utility :
+ * ToDo | General Lambda to drawTextCentered instead of in each function.
  *
  * --------------------------------------------
  *
@@ -377,7 +379,13 @@ public:
     TTF_Text *gameDiplomacyTitleText = nullptr;
     TTF_Text *gameDiplomacySousTitleText = nullptr;
     TTF_Text *gameDiplomacyDescText = nullptr;
-
+    //Family Hierarchy Font
+    TTF_Font *gameFamilyHierarchyTitleFont = nullptr;
+    TTF_Font *gameFamilyHierarchySousTitleFont = nullptr;
+    TTF_Font *gameFamilyHierarchyDescFont = nullptr;
+    TTF_Text *gameFamilyHierarchyTitleText = nullptr;
+    TTF_Text *gameFamilyHierarchySousTitleText = nullptr;
+    TTF_Text *gameFamilyHierarchyDescText = nullptr;
 
     //Buttons UI
     bool bButtonUIBuildingIsPressed = true;
@@ -1326,6 +1334,9 @@ private://constructor
         gameDiplomacyTitleFont = TTF_OpenFont("assets/Rubik.ttf", 25);
         gameDiplomacySousTitleFont = TTF_OpenFont("assets/Rubik.ttf", 19);
         gameDiplomacyDescFont = TTF_OpenFont("assets/Rubik.ttf", 15);
+        gameFamilyHierarchyTitleFont = TTF_OpenFont("assets/Rubik.ttf", 25);
+        gameFamilyHierarchySousTitleFont = TTF_OpenFont("assets/Rubik.ttf",19);
+        gameFamilyHierarchyDescFont = TTF_OpenFont("assets/Rubik.ttf", 15);
         //same font has AnticipatedMoneyUiText
         gameCurrentFoodUiText = TTF_CreateText(textEngine, gameCurrentFoodUiFont, "", 25);
         if (gameCurrentFoodUiText == nullptr) {
@@ -1444,6 +1455,7 @@ private://constructor
         if (gameTreasuryInfoDescText == nullptr) {
             SDL_LogWarn(0, "failed to load text gameTreasuryInfoDescText",SDL_GetError());
         }
+        //diplomacy text
         gameDiplomacyTitleText = TTF_CreateText(textEngine, gameDiplomacyTitleFont, "", 25);
         if (gameDiplomacyTitleText == nullptr) {
             SDL_LogWarn(0, "failed to load text gameDiplomacyTitleText", SDL_GetError());
@@ -1455,6 +1467,19 @@ private://constructor
         gameDiplomacyDescText = TTF_CreateText(textEngine, gameDiplomacyDescFont, "", 25);
         if (gameDiplomacyDescText == nullptr) {
             SDL_LogWarn(0, "failed to load text gameDiplomacyDescText", SDL_GetError());
+        }
+        //Family Hierarchy Text
+        gameFamilyHierarchyTitleText = TTF_CreateText(textEngine, gameFamilyHierarchyTitleFont, "", 25);
+        if (gameFamilyHierarchyTitleText == nullptr) {
+            SDL_LogWarn(0, "failed to load text gameFamilyHierarchyTitleText", SDL_GetError());
+        }
+        gameFamilyHierarchySousTitleText = TTF_CreateText(textEngine, gameFamilyHierarchySousTitleFont, "", 25);
+        if (gameFamilyHierarchySousTitleText == nullptr) {
+            SDL_LogWarn(0, "failed to load text gameFamilyHierarchySousTitleText",SDL_GetError());
+        }
+        gameFamilyHierarchyDescText = TTF_CreateText(textEngine, gameFamilyHierarchyDescFont, "", 25);
+        if (gameFamilyHierarchyDescText == nullptr){
+            SDL_LogWarn(0, "failed to load text gameFamilyHierarchyDescText", SDL_GetError());
         }
         //CREATION OF THE SETTLEMENTS
         //KNIGHT
@@ -1706,6 +1731,9 @@ private://constructor
         TTF_DestroyText(gameDiplomacyTitleText);
         TTF_DestroyText(gameDiplomacySousTitleText);
         TTF_DestroyText(gameDiplomacyDescText);
+        TTF_DestroyText(gameFamilyHierarchyTitleText);
+        TTF_DestroyText(gameFamilyHierarchySousTitleText);
+        TTF_DestroyText(gameFamilyHierarchyDescText);
         // ---------------------------------
         TTF_DestroyRendererTextEngine(textEngine);
         // -----------------------------------
@@ -1760,6 +1788,9 @@ private://constructor
         TTF_CloseFont(gameDiplomacyTitleFont);
         TTF_CloseFont(gameDiplomacySousTitleFont);
         TTF_CloseFont(gameDiplomacyDescFont);
+        TTF_CloseFont(gameFamilyHierarchyTitleFont);
+        TTF_CloseFont(gameFamilyHierarchySousTitleFont);
+        TTF_CloseFont(gameFamilyHierarchyDescFont);
         // ---------------------------------
         DestroyTextures();
         // ---------------------------------
@@ -11191,10 +11222,34 @@ private:
 
     }
     void RenderFamilyHierarchyInfoPopup() {
-        if (!bFamilyHierarchyInfoPopup) return;
-        //Background
-        //SDL_FRect
+        if (!bFamilyHierarchyInfoPopup) return;//protection
+        //sub titles neeed centered rect text (centered lambda)
+        auto drawTextCentered = [&](TTF_Text *text, const char *string, const SDL_FRect &rect, SDL_Color color, float wrapPadding = -1.f) {
+            bool bWrap = wrapPadding >= 0.f;
+            TTF_SetTextWrapWidth(text, bWrap ? (int)(rect.w - wrapPadding * 2.f) : 0);
+            if (bWrap) TTF_SetFontWrapAlignment(TTF_GetTextFont(text), TTF_HORIZONTAL_ALIGN_CENTER);
+            TTF_SetTextString(text, string, 0);
+            TTF_SetTextColor(text, color.r, color.g, color.b, color.a);
+            int w=0;
+            int h=0;
+            TTF_GetTextSize(text, &w, &h);
+            TTF_DrawRendererText(text, rect.x + (rect.w - w) / 2.f, rect.y + (rect.h-h) /2.f);
+            //reset
+            if (bWrap) {
+                TTF_SetFontWrapAlignment(TTF_GetTextFont(text), TTF_HORIZONTAL_ALIGN_LEFT);
+                TTF_SetTextWrapWidth(text,0);
+            }
+        };
 
+        //Background
+        SDL_SetRenderDrawColor(renderer, 40,40,40,255);
+        SDL_FRect familyHierarchyBackground = {225.f, 200.f, 1500, 800};
+        SDL_RenderFillRect(renderer, &familyHierarchyBackground);
+        //Title centered
+
+
+
+        //button crochet to exit ()
 
     }
     //Reset button only reset the camera position. no need a fonction for that
@@ -14121,6 +14176,10 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
                 }
 
                 return SDL_APP_CONTINUE;
+            }
+            //only return buttons that works inside bFamiluHierarchy and nothing else
+            if (app.bFamilyHierarchyInfoPopup) {
+
             }
 
 
