@@ -37,15 +37,17 @@
  * 0.3.75 (December)
  * Add family tree + influence feature + assassination
  *
+ * ToDo | Name generator for diversity cultures name
+ * ToDo | Renown and mecanic
+ * ToDo | Assassination mechanic
  * ToDo | during a ai faction turn it can propose a treaty with the player or ai.
  * ToDo | Buttons under minimap ,Event Messages, Armies tab, Provinces tab and Factions tab + textures.
  *
  *
  * Bugs :
  * ToDo | Force the ai to not construct everything at once. (Max 2 to 4 constructions at the same time). Give Ai a bonus in start income.
-
+ * ToDo | Shouldshow the current king portrait in deplomacy
  *
- * ToDo | Name generator for
  * --------------------------------------------
  *
  * 0.4.0
