@@ -11223,6 +11223,8 @@ private:
     }
     void RenderFamilyHierarchyInfoPopup() {
         if (!bFamilyHierarchyInfoPopup) return;//protection
+        const SDL_Color white = {255,255,255,255};
+        const SDL_Color lightGrey = {222,222,222,222};
         //sub titles neeed centered rect text (centered lambda)
         auto drawTextCentered = [&](TTF_Text *text, const char *string, const SDL_FRect &rect, SDL_Color color, float wrapPadding = -1.f) {
             bool bWrap = wrapPadding >= 0.f;
@@ -11240,14 +11242,28 @@ private:
                 TTF_SetTextWrapWidth(text,0);
             }
         };
+        //to get the player faction name based on who he plays.
+        auto getFactionName = [&](FactionZone faction_zone) -> const char* {
+            switch (faction_zone) {
+                case FactionZone::Knight: return "Knight";
+                case FactionZone::Viking: return "Viking";
+                case FactionZone::Samurai: return "Samurai";
+                    default: return "Null found";
+            }
+
+        };
 
         //Background
         SDL_SetRenderDrawColor(renderer, 40,40,40,255);
-        SDL_FRect familyHierarchyBackground = {225.f, 200.f, 1500, 800};
+        SDL_FRect familyHierarchyBackground = {210.f, 200.f, 1500, 800};
         SDL_RenderFillRect(renderer, &familyHierarchyBackground);
         //Title centered
-
-
+        SDL_FRect titleFaction = {
+            familyHierarchyBackground.x + (familyHierarchyBackground.w - 150.f) / 2.f,
+            familyHierarchyBackground.y - 10.f,
+            150.f, 40.f
+        };
+        drawTextCentered(gameFamilyHierarchyTitleText, getFactionName(player.faction), titleFaction, white);
 
         //button crochet to exit ()
 
