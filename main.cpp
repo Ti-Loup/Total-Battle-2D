@@ -36,23 +36,33 @@
  * --------------------------------------------
  * 0.3.75 (December)
  * Add family tree + influence feature + assassination
- *
+ * ToDo | Family Hierarchy UI Base
  * ToDo | Name generator for diversity cultures name
- * ToDo | Renown and mecanic
+ * ToDo | Fame and Influence
+ * Todo | Loyalty feature
  * ToDo | Assassination mechanic
+ * ToDo | ages and death macanic per age more chance to die each turn after reaching 50. 51 =~ 1% of dying
  * ToDo | during a ai faction turn it can propose a treaty with the player or ai.
- * ToDo | Buttons under minimap ,Event Messages, Armies tab, Provinces tab and Factions tab + textures.
+ * ToDo | can find a wife , pregnency and birth. (Natural,adopted, bastard) baby
+ * ToDo | designate the herd
  *
  *
  * Bugs :
+ * Fixed| The UI Was still showing during diplomacy or familyHierarchy button pressed.
  * ToDo | Force the ai to not construct everything at once. (Max 2 to 4 constructions at the same time). Give Ai a bonus in start income.
- * ToDo | Shouldshow the current king portrait in deplomacy
+ * ToDo | Should show the current king portrait in deplomacy
  * Utility :
  * ToDo | General Lambda to drawTextCentered instead of in each function.
  *
  * --------------------------------------------
+ * 0.3.9 (Jan)
+ * ToDo | Buttons under minimap ,Event Messages, Armies tab, Provinces tab and Factions tab + textures.
+ * ToDo | Information when baby born ,desease,
+ * ToDo | Information when trade agreement done
+ * ToDO | Information when at war or treaties made
+ * --------------------------------------------
  *
- * 0.4.0
+ * 0.4.0 (Feb)
  * Kingdom -> different houses from 1 kingdom. Logo next to castle name
  * ~ Battle Conquests of settlements and battle army ~
  * Creation of lods and armies, Unit cards in the campaign
@@ -424,7 +434,7 @@ public:
     Circle WinConditionButtonReturnGame = {960.f, 900.f, 25};
     Circle TreasuryButtonReturnGame = {1000.f, 990.f, 25};
     Circle DiplomacyButtonReturnGame = {993.f, 1042.f, 25};
-    Circle FamilyHierarchyButtonReturnGame = {1000.f, 900.f, 25};
+    Circle FamilyHierarchyButtonReturnGame = {960.f, 945.f, 25};
     //Circle to return to game when in technology section
     Circle TechnologyButtonReturnGame = {900.f, 1000.f, 25};
 
@@ -11254,19 +11264,61 @@ private:
         };
 
         //Background
-        SDL_SetRenderDrawColor(renderer, 40,40,40,255);
-        SDL_FRect familyHierarchyBackground = {210.f, 200.f, 1500, 800};
+        const float panelW = 1560.f;
+        const float panelH = 820.f;
+        SDL_FRect familyHierarchyBackground = {(1920.f - panelW) / 2.f, 122.f, panelW, panelH};
+        SDL_SetRenderDrawColor(renderer, 40, 40, 40, 255);
         SDL_RenderFillRect(renderer, &familyHierarchyBackground);
-        //Title centered
-        SDL_FRect titleFaction = {
-            familyHierarchyBackground.x + (familyHierarchyBackground.w - 150.f) / 2.f,
-            familyHierarchyBackground.y - 10.f,
-            150.f, 40.f
-        };
+        SDL_SetRenderDrawColor(renderer, 110, 90, 40, 255);
+        SDL_RenderRect(renderer, &familyHierarchyBackground);
+
+        //Title plate
+        const float titlePlateW = 450.f;
+        const float titlePlateH = 40.f;
+        SDL_FRect titleFaction = {960.f - titlePlateW / 2.f,familyHierarchyBackground.y - titlePlateH / 2.f,titlePlateW, titlePlateH};
+        SDL_SetRenderDrawColor(renderer, 20, 20, 20, 255);
+        SDL_RenderFillRect(renderer, &titleFaction);
+        SDL_SetRenderDrawColor(renderer, 110, 90, 40, 255);
+        SDL_RenderRect(renderer, &titleFaction);
         drawTextCentered(gameFamilyHierarchyTitleText, getFactionName(player.faction), titleFaction, white);
 
-        //button crochet to exit ()
+        //Quit button
+        FamilyHierarchyButtonReturnGame.circleX = 960.f;
+        FamilyHierarchyButtonReturnGame.circleY = familyHierarchyBackground.y + familyHierarchyBackground.h + 3.f;
 
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 0);
+        float mouseXReturn, mouseYReturn;
+        SDL_GetMouseState(&mouseXReturn, &mouseYReturn);
+        float lenghtXReturn, lenghtYReturn;
+        SDL_RenderCoordinatesFromWindow(renderer, mouseXReturn, mouseYReturn, &lenghtXReturn, &lenghtYReturn);
+        bool bHoveredReturnButton = ClickInsideCircle(lenghtXReturn, lenghtYReturn, FamilyHierarchyButtonReturnGame);
+        SDL_SetTextureAlphaMod(gameReturnButtons, bHoveredReturnButton ? 255 : 200);
+        RenderBoutonCercle(FamilyHierarchyButtonReturnGame, nullptr, gameReturnButtons, 0, 0, 0);
+        SDL_SetTextureAlphaMod(gameReturnButtons, 255);
+
+        //hovered return button
+        if (bHoveredReturnButton) {
+            const char *quitFamilyHierarchyPanelLabel = "Quit";
+            TTF_SetTextString(gameFamilyHierarchyDescText, quitFamilyHierarchyPanelLabel, 0);
+            int nameW =0, nameH =0;
+            TTF_GetTextSize(gameFamilyHierarchyDescText, &nameW, &nameH);
+
+            float padX = 8.f, padY = 5.f;
+            float textW = nameW + padX * 2.f;
+            float textH = nameH + padY * 2.f;
+            float textX = lenghtXReturn + 15.f;
+            float textY = lenghtYReturn - textH / 2.f;
+
+            SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+            SDL_SetRenderDrawColor(renderer, 12, 10, 8, 240);
+            SDL_FRect tooltipQuitFamilyHierarchyBackground = {textX, textY, textW, textH};
+            SDL_RenderFillRect(renderer, &tooltipQuitFamilyHierarchyBackground);
+            SDL_SetRenderDrawColor(renderer, 40, 90, 110, 255);
+            SDL_RenderRect(renderer, &tooltipQuitFamilyHierarchyBackground);
+
+            TTF_SetTextColor(gameFamilyHierarchyDescText, 240, 240, 240, 255);
+            TTF_DrawRendererText(gameFamilyHierarchyDescText, textX+ padX, textY + padY);
+        }
     }
     //Reset button only reset the camera position. no need a fonction for that
     //Done with INIT
@@ -12298,7 +12350,7 @@ void RenderCategoryBuildingInfoUI() {
             TTF_DrawRendererText(gameKingdomSamuraiNameText, sScreen.x - textW/2.f, sScreen.y - textH/2.f);;
         }
 //If diplomacy pressed the ui stop showing to show only the diplomacy area
-    if (!bDiplomacyInfoPopup||!bFamilyHierarchyInfoPopup) {
+    if (!bDiplomacyInfoPopup && !bFamilyHierarchyInfoPopup) {
         //Render the UI of provinces
         RenderProvinceUI();
         RenderGeneralUI();
@@ -14195,7 +14247,10 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
             }
             //only return buttons that works inside bFamiluHierarchy and nothing else
             if (app.bFamilyHierarchyInfoPopup) {
-
+                if (app.ClickInsideCircle(nouveauX, nouveauY, app.FamilyHierarchyButtonReturnGame)) {
+                    app.bFamilyHierarchyInfoPopup = false;
+                }
+                return SDL_APP_CONTINUE;
             }
 
 
@@ -15075,7 +15130,8 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
         SDL_RenderCoordinatesFromWindow(app.renderer, wheelMouseX, wheelMouseY, &wheelLogicX, &wheelLogicY);
         SDL_FPoint wheelPt = {wheelLogicX, wheelLogicY};
         // Diplomacy open scroll the demands list, never zoom the map behind it
-        if (app.bDiplomacyInfoPopup) {
+        //failyHierarchy now block the zoom has well
+        if (app.bDiplomacyInfoPopup || app.bFamilyHierarchyInfoPopup) {
             if (app.bIsTradingWithSpecificFaction && SDL_PointInRectFloat(&wheelPt, &app.dealDemandsViewportRect)) {
                 app.dealDemandsScrollOffset = std::clamp(app.dealDemandsScrollOffset - event->wheel.y * 30.f, 0.f, app.dealDemandsMaxScroll);
             }
