@@ -139,7 +139,8 @@ assets/               # Textures, fonts, audio, tilemaps, Resources<br>
 | **v0.3.5** | diplomacy & exchange | Released | October | 2026 |
 | **v0.3.6** | Player Feedback + Code Refactor + Ai Focus | Released | November | 2026 |
 | **v0.3.75** | Family Tree, assassination, influence | In progress | December | 2026 |
-| **v0.4.0** | Creation of Armies + Unit cards | Planned | Q1 | 2027 |
+| **v0.3.9** | Buttons under minimap, Info(Birth,War) | Planned | January | 2027 |
+| **v0.4.0** | Creation of Armies + Unit cards | Planned | Jan-Feb | 2027 |
 | **v0.4.5** | Technology tree | Planned | Q2 | 2027 |
 | **v0.5.0** | Start battles features | Planned | Q3 | 2027 |
 | **Future** | Roads, playable technology tree, faction Unique mechanic, cinematic intro | Vision | 2026 | 2027 |
