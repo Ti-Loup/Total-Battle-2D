@@ -47,6 +47,10 @@
  * ToDo | designate the herd
  *
  *
+ * ToDo | Character Trait
+ * ToDo | Intrigue to increase loyalty ex:(Torture or Bribe with words.)
+ *
+ *
  * Bugs :
  * Fixed| The UI Was still showing during diplomacy or familyHierarchy button pressed.
  * ToDo | Force the ai to not construct everything at once. (Max 2 to 4 constructions at the same time). Give Ai a bonus in start income.
@@ -8886,6 +8890,12 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     //family tree& diplomacy connect
     int playerFame = 0;//fame is general and for the player
     int characterInfluence = 0;//influence per character. different for each
+    //when buttons are selected
+    bool bfamilyTreePoliticsSelectedButton = true; //for now
+    bool bGovernorsAndEstatesSelectedButton = false;
+    bool bRecordsSelectedButton = false;
+    bool bStatisticsSelectedButton = false;
+
 
 private:
 
@@ -11262,6 +11272,13 @@ private:
             }
 
         };
+        auto getFactionBanner = [&](FactionZone faction_zone) ->SDL_Texture* {
+            switch (faction_zone) {
+                case FactionZone::Knight: return settlementKnightBannerTexture;
+                case FactionZone::Viking: return settlementVikingBannerTexture;
+                case FactionZone::Samurai: return settlementSamuraiBannerTexture;
+            }
+        };
 
         //Background
         const float panelW = 1560.f;
@@ -11278,10 +11295,60 @@ private:
         SDL_FRect titleFaction = {960.f - titlePlateW / 2.f,familyHierarchyBackground.y - titlePlateH / 2.f,titlePlateW, titlePlateH};
         SDL_SetRenderDrawColor(renderer, 20, 20, 20, 255);
         SDL_RenderFillRect(renderer, &titleFaction);
-        SDL_SetRenderDrawColor(renderer, 110, 90, 40, 255);
+        SDL_SetRenderDrawColor(renderer, 140, 140, 140, 255);
         SDL_RenderRect(renderer, &titleFaction);
         drawTextCentered(gameFamilyHierarchyTitleText, getFactionName(player.faction), titleFaction, white);
-
+        //sub titles buttons(Family Tree & Politics, Governors & Estates, Records, Statistics)
+        float gapY = 30.f;
+        float gapX = 10.f; //between each buttons and banner
+        float buttonsW = 250.f;
+        float buttonsH = 35.f;
+        //FamilyTree & Politics
+        float navBannerSize = 60.f;
+        float navTotalW = buttonsW * 4.f + navBannerSize + gapX * 4.f; // 4 buttons + banner + 4 gaps
+        float navStartX = familyHierarchyBackground.x + (familyHierarchyBackground.w - navTotalW) / 2.f;
+        SDL_FRect familyTreePoliticsButton = {navStartX, familyHierarchyBackground.y + gapY, buttonsW,buttonsH};
+        SDL_Color familyTreePoliticsSelectedFill = bfamilyTreePoliticsSelectedButton ? SDL_Color{0, 60, 220, 255} : SDL_Color{0, 0, 100, 255};
+        SDL_Color familyTreePoliticsSelectedBorder = bfamilyTreePoliticsSelectedButton ? SDL_Color{80, 150, 255, 255} : SDL_Color{0, 0, 140, 255};
+        SDL_SetRenderDrawColor(renderer, familyTreePoliticsSelectedFill.r, familyTreePoliticsSelectedFill.g, familyTreePoliticsSelectedFill.b, familyTreePoliticsSelectedFill.a);
+        SDL_RenderFillRect(renderer, &familyTreePoliticsButton);
+        SDL_SetRenderDrawColor(renderer, familyTreePoliticsSelectedBorder.r, familyTreePoliticsSelectedBorder.g, familyTreePoliticsSelectedBorder.b, familyTreePoliticsSelectedBorder.a);
+        SDL_RenderRect(renderer, &familyTreePoliticsButton);
+        //text
+        drawTextCentered(gameFamilyHierarchySousTitleText, "Family Tree & Politics", familyTreePoliticsButton, white);
+        //Governors & Estates
+        SDL_FRect governorsAndEstatesButton = {familyTreePoliticsButton.x + familyTreePoliticsButton.w + gapX, familyTreePoliticsButton.y, buttonsW, buttonsH};
+        SDL_Color governorsAndEstatesSelectedFill = bGovernorsAndEstatesSelectedButton ? SDL_Color{0, 60, 220, 255} : SDL_Color{0, 0, 100, 255};
+        SDL_Color governorsAndEstatesSelectedBorder = bGovernorsAndEstatesSelectedButton ? SDL_Color{80, 150, 255, 255} : SDL_Color{0, 0, 140, 255};
+        SDL_SetRenderDrawColor(renderer, governorsAndEstatesSelectedFill.r,governorsAndEstatesSelectedFill.g,governorsAndEstatesSelectedFill.b,governorsAndEstatesSelectedFill.a );
+        SDL_RenderFillRect(renderer, &governorsAndEstatesButton);
+        SDL_SetRenderDrawColor(renderer, governorsAndEstatesSelectedBorder.r,governorsAndEstatesSelectedBorder.g,governorsAndEstatesSelectedBorder.b,governorsAndEstatesSelectedBorder.a );
+        SDL_RenderRect(renderer, &governorsAndEstatesButton);
+        //text
+        drawTextCentered(gameFamilyHierarchySousTitleText, "Governors & Estates", governorsAndEstatesButton, white);
+        //player faction banner logo
+        SDL_FRect playerBannerPosition = {governorsAndEstatesButton.x + governorsAndEstatesButton.w + gapX, governorsAndEstatesButton.y - 10, 60, 60};
+        SDL_RenderTexture(renderer, getFactionBanner(player.faction), nullptr, &playerBannerPosition);
+        //Records,
+        SDL_FRect recordsButton = {playerBannerPosition.x + playerBannerPosition.w + gapX, governorsAndEstatesButton.y, buttonsW, buttonsH};
+        SDL_Color recordsSelectedFill = bRecordsSelectedButton ? SDL_Color{0, 60, 220, 255} : SDL_Color{0, 0, 100, 255};
+        SDL_Color recordsSelectedBorder = bRecordsSelectedButton ? SDL_Color{80, 150, 255, 255} : SDL_Color{0, 0, 140, 255};
+        SDL_SetRenderDrawColor(renderer, recordsSelectedFill.r,recordsSelectedFill.g,recordsSelectedFill.b,recordsSelectedFill.a );
+        SDL_RenderFillRect(renderer, &recordsButton);
+        SDL_SetRenderDrawColor(renderer, recordsSelectedBorder.r,recordsSelectedBorder.g,recordsSelectedBorder.b,recordsSelectedBorder.a );
+        SDL_RenderRect(renderer, &recordsButton);
+        //text
+        drawTextCentered(gameFamilyHierarchySousTitleText, "Records", recordsButton, white);
+        //Statistics
+        SDL_FRect statisticsButton = {recordsButton.x + recordsButton.w + gapX, recordsButton.y, buttonsW, buttonsH};
+        SDL_Color statisticsSelectedFill = bStatisticsSelectedButton ? SDL_Color{0, 60, 220, 255} : SDL_Color{0, 0, 100, 255};
+        SDL_Color statisticsSelectedBorder = bStatisticsSelectedButton ? SDL_Color{80, 150, 255, 255} : SDL_Color{0, 0, 140, 255};
+        SDL_SetRenderDrawColor(renderer, statisticsSelectedFill.r,statisticsSelectedFill.g,statisticsSelectedFill.b,statisticsSelectedFill.a );
+        SDL_RenderFillRect(renderer, &statisticsButton);
+        SDL_SetRenderDrawColor(renderer, statisticsSelectedBorder.r,statisticsSelectedBorder.g,statisticsSelectedBorder.b,statisticsSelectedBorder.a );
+        SDL_RenderRect(renderer, &statisticsButton);
+        //text
+        drawTextCentered(gameFamilyHierarchySousTitleText, "Statistics", statisticsButton, white);
         //Quit button
         FamilyHierarchyButtonReturnGame.circleX = 960.f;
         FamilyHierarchyButtonReturnGame.circleY = familyHierarchyBackground.y + familyHierarchyBackground.h + 3.f;
