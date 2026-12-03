@@ -11363,6 +11363,33 @@ private:
         RenderBoutonCercle(FamilyHierarchyButtonReturnGame, nullptr, gameReturnButtons, 0, 0, 0);
         SDL_SetTextureAlphaMod(gameReturnButtons, 255);
 
+        //LeftPanelArea
+        SDL_FRect selectedLeftPanel = {familyHierarchyBackground.x, familyHierarchyBackground.y + 80.f, 250.f, familyHierarchyBackground.h - 110.f};
+        SDL_SetRenderDrawColor(renderer, 40,40,40,255);
+        SDL_RenderFillRect(renderer, &selectedLeftPanel);
+        SDL_SetRenderDrawColor(renderer, 160,160,160,255);
+        SDL_RenderRect(renderer, &selectedLeftPanel);
+
+        //familyTree Indicator Rect
+        SDL_FRect familyTreeIndicatorPanel = {familyHierarchyBackground.x + selectedLeftPanel.w, selectedLeftPanel.y, familyHierarchyBackground.w - 250.f, 30.f };
+        SDL_SetRenderDrawColor(renderer, 40, 40, 40, 255);
+        SDL_RenderFillRect(renderer, &familyTreeIndicatorPanel);
+        SDL_SetRenderDrawColor(renderer, 160, 160, 160, 255);
+        SDL_RenderRect(renderer, &familyTreeIndicatorPanel);
+
+        //familyTree rect area
+        SDL_FRect familyTreeBackgroundRect = {familyHierarchyBackground.x + selectedLeftPanel.w, familyTreeIndicatorPanel.y + familyTreeIndicatorPanel.h, familyHierarchyBackground.w - 250.f, selectedLeftPanel.h - 30.f}; // -30 from familytree indicator
+        SDL_SetRenderDrawColor(renderer, 40, 40, 40, 255);
+        SDL_RenderFillRect(renderer, &familyTreeBackgroundRect);
+        SDL_SetRenderDrawColor(renderer, 160, 160, 160, 255);
+        SDL_RenderRect(renderer, &familyTreeBackgroundRect);
+
+        //end Bottom indicator rect
+        SDL_FRect bottomIndicatorRect = {familyHierarchyBackground.x, selectedLeftPanel.y + selectedLeftPanel.h, familyHierarchyBackground.w, familyHierarchyBackground.h - selectedLeftPanel.h - 80.f};
+        SDL_SetRenderDrawColor(renderer, 40, 40, 40, 255);
+        SDL_RenderFillRect (renderer, &bottomIndicatorRect);
+        SDL_SetRenderDrawColor(renderer, 160, 160, 160, 255);
+        SDL_RenderRect(renderer, &bottomIndicatorRect);
         //hovered return button
         if (bHoveredReturnButton) {
             const char *quitFamilyHierarchyPanelLabel = "Quit";
