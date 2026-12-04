@@ -2826,16 +2826,63 @@ inline void GameApp::LoadTextures() {
 
 
         //Hierarchy textures
-        hierarchyAssassinationIcon = IMG_LoadTexture (renderer, "assets/AssassinationIcon.png");
+        hierarchyAssassinationIcon = IMG_LoadTexture (renderer, "assets/FamilyHierarchy/AssassinationIcon.png");
         if (hierarchyAssassinationIcon == nullptr) {
             SDL_LogWarn(0, "failed to load texture hierarchyAssassinationIcon", SDL_GetError());
         }
         SDL_SetTextureScaleMode(hierarchyAssassinationIcon, SDL_SCALEMODE_NEAREST);
-        hierarchyFindWifeIcon = IMG_LoadTexture(renderer, "assets/FindWifeIcon.png");
+        hierarchyFeastIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/FeastIcon.png");
+        if (hierarchyFeastIcon == nullptr){
+            SDL_LogWarn(0, "failed to load texture hierarchyFeastIcon",SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyFeastIcon, SDL_SCALEMODE_NEAREST);
+        hierarchyInfluenceIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/InfluenceIcon.png");
+        if (hierarchyInfluenceIcon == nullptr){
+            SDL_LogWarn(0, "failed to load texture hierarchyInfluenceIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyInfluenceIcon, SDL_SCALEMODE_NEAREST);
+
+        hierarchyReduceInfluenceIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/ReduceInfluenceIcon.png");
+        if (hierarchyReduceInfluenceIcon == nullptr){
+            SDL_LogWarn(0, "failed to load texture hierarchyReduceInfluenceIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyReduceInfluenceIcon, SDL_SCALEMODE_NEAREST);
+        hierarchyFindWifeIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/FindWifeIcon.png");
         if (hierarchyFindWifeIcon == nullptr) {
             SDL_LogWarn(0, "failed to load texture hierarchyFindWifeIcon",SDL_GetError());
         }
         SDL_SetTextureScaleMode(hierarchyFindWifeIcon, SDL_SCALEMODE_NEAREST);
+        hierarchyLoyaltyIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/LoyaltyIcon.png");
+        if (hierarchyLoyaltyIcon == nullptr){
+            SDL_LogWarn(0, "failed to load texture hierarchyLoyaltyIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyLoyaltyIcon, SDL_SCALEMODE_NEAREST);
+        hierarchySecureLoyaltyIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/SecureLoyaltyIcon.png");
+        if (hierarchySecureLoyaltyIcon == nullptr){
+            SDL_LogWarn(0, "failed to load texture hierarchySecureLoyaltyIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchySecureLoyaltyIcon, SDL_SCALEMODE_NEAREST);
+        hierarchyBabyTypeInformationIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/BabyTypeInformation.png");
+        if (hierarchyBabyTypeInformationIcon == nullptr){
+            SDL_LogWarn(0, "failed to load texture hierarchyBabyTypeInformationIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyBabyTypeInformationIcon, SDL_SCALEMODE_NEAREST);
+        hierarchyAdoptCharacterIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/AdoptCharacterIcon.png");
+        if (hierarchyAdoptCharacterIcon == nullptr){
+            SDL_LogWarn(0, "failed to load texture hierarchyAdoptCharacterIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyAdoptCharacterIcon, SDL_SCALEMODE_NEAREST);
+        hierarchyEstateIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/EstateIcon.png");
+        if (hierarchyEstateIcon == nullptr){
+            SDL_LogWarn(0, "failed to load texture hierarchyEstateIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyEstateIcon, SDL_SCALEMODE_NEAREST);
+        //game character levels icon + icons of different types
+        gameCharacterLevelIcon = IMG_LoadTexture (renderer, "assets/FamilyHierarchy/CharacterLevelIcon.png");
+        if (gameCharacterLevelIcon == nullptr){
+            SDL_LogWarn(0, "Failed to load texture gameCharacterLevelIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(gameCharacterLevelIcon, SDL_SCALEMODE_NEAREST);
 }
 
 
@@ -2903,6 +2950,14 @@ inline void GameApp::DestroyTextures() {
         &hierarchyAssassinationIcon,
         &hierarchyFindWifeIcon,
         &hierarchyFeastIcon,
+        &hierarchyInfluenceIcon,
+        &hierarchyReduceInfluenceIcon,
+        &hierarchyLoyaltyIcon,
+        &hierarchySecureLoyaltyIcon,
+        &hierarchyBabyTypeInformationIcon,
+        &hierarchyAdoptCharacterIcon,
+        &hierarchyEstateIcon,
+        &gameCharacterLevelIcon,
         //mouse Icons textures
         &hierarchyAssassinationMouseIcon,
         // Diplomacy

@@ -45,10 +45,12 @@
  * ToDo | during a ai faction turn it can propose a treaty with the player or ai.
  * ToDo | can find a wife , pregnency and birth. (Natural,adopted, bastard) baby
  * ToDo | designate the herd
+ * ToDo | Characters has abilities that can be unlocked with level. Level can be gain (over time + fighting battle)
+
  *
  *
- * ToDo | Character Trait
- * ToDo | Intrigue to increase loyalty ex:(Torture or Bribe with words.)
+ * ToDo | Character Trait + Female Trait with the male married + Icons.
+ * ToDo | Intrigue to increase loyalty ex:(Torture or Bribe with words, purification)
  *
  *
  * Bugs :
@@ -61,7 +63,7 @@
  * --------------------------------------------
  * 0.3.9 (Jan)
  * ToDo | Buttons under minimap ,Event Messages, Armies tab, Provinces tab and Factions tab + textures.
- * ToDo | Information when baby born ,desease,
+ * ToDo | Information when character, baby, born/desease,
  * ToDo | Information when trade agreement done
  * ToDO | Information when at war or treaties made
  * --------------------------------------------
@@ -840,15 +842,33 @@ public:
     SDL_Texture *jarlVikingStartOldPortraitTexture = nullptr;
     SDL_Texture *daimyoSamuraiStartYoungPortraitTexture = nullptr;
     SDL_Texture *daimyoSamuraiStartOldPortraitTexture = nullptr;
+
     //Hierarchy icons
     SDL_Texture *hierarchyAssassinationIcon = nullptr;
     SDL_Texture *hierarchyFeastIcon = nullptr;
+    SDL_Texture *hierarchyInfluenceIcon = nullptr;
+    SDL_Texture *hierarchyReduceInfluenceIcon = nullptr;
     SDL_Texture *hierarchyFindWifeIcon = nullptr;
+    SDL_Texture *hierarchyLoyaltyIcon = nullptr;
+    SDL_Texture *hierarchySecureLoyaltyIcon = nullptr;
+    SDL_Texture *hierarchyBabyTypeInformationIcon = nullptr;
+    SDL_Texture *hierarchyAdoptCharacterIcon = nullptr;
+    //Estate, can be given to some characters (a castle and its land)and they become governor of this region(player still upgrade buildings)
+    SDL_Texture *hierarchyEstateIcon = nullptr;
+    //character level
+    SDL_Texture *gameCharacterLevelIcon = nullptr;
+
+    //wife bonuses icons to do
+
+    //Characters
     //different wifes bonuses icon
     //-
     //-
     //-
     //-
+    //characters has abilities that can be deblock
+
+
     //Trade and diplomacy Icons
     SDL_Texture *tradeDiplomacyIconTexture = nullptr;//current trade parters
     SDL_Texture *vassalDiplomacyIconTexture = nullptr;
@@ -11349,19 +11369,6 @@ private:
         SDL_RenderRect(renderer, &statisticsButton);
         //text
         drawTextCentered(gameFamilyHierarchySousTitleText, "Statistics", statisticsButton, white);
-        //Quit button
-        FamilyHierarchyButtonReturnGame.circleX = 960.f;
-        FamilyHierarchyButtonReturnGame.circleY = familyHierarchyBackground.y + familyHierarchyBackground.h + 3.f;
-
-        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 0);
-        float mouseXReturn, mouseYReturn;
-        SDL_GetMouseState(&mouseXReturn, &mouseYReturn);
-        float lenghtXReturn, lenghtYReturn;
-        SDL_RenderCoordinatesFromWindow(renderer, mouseXReturn, mouseYReturn, &lenghtXReturn, &lenghtYReturn);
-        bool bHoveredReturnButton = ClickInsideCircle(lenghtXReturn, lenghtYReturn, FamilyHierarchyButtonReturnGame);
-        SDL_SetTextureAlphaMod(gameReturnButtons, bHoveredReturnButton ? 255 : 200);
-        RenderBoutonCercle(FamilyHierarchyButtonReturnGame, nullptr, gameReturnButtons, 0, 0, 0);
-        SDL_SetTextureAlphaMod(gameReturnButtons, 255);
 
         //LeftPanelArea
         SDL_FRect selectedLeftPanel = {familyHierarchyBackground.x, familyHierarchyBackground.y + 80.f, 250.f, familyHierarchyBackground.h - 110.f};
@@ -11390,6 +11397,21 @@ private:
         SDL_RenderFillRect (renderer, &bottomIndicatorRect);
         SDL_SetRenderDrawColor(renderer, 160, 160, 160, 255);
         SDL_RenderRect(renderer, &bottomIndicatorRect);
+
+        //Quit button
+        FamilyHierarchyButtonReturnGame.circleX = 960.f;
+        FamilyHierarchyButtonReturnGame.circleY = familyHierarchyBackground.y + familyHierarchyBackground.h + 3.f;
+
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 0);
+        float mouseXReturn, mouseYReturn;
+        SDL_GetMouseState(&mouseXReturn, &mouseYReturn);
+        float lenghtXReturn, lenghtYReturn;
+        SDL_RenderCoordinatesFromWindow(renderer, mouseXReturn, mouseYReturn, &lenghtXReturn, &lenghtYReturn);
+        bool bHoveredReturnButton = ClickInsideCircle(lenghtXReturn, lenghtYReturn, FamilyHierarchyButtonReturnGame);
+        SDL_SetTextureAlphaMod(gameReturnButtons, bHoveredReturnButton ? 255 : 200);
+        RenderBoutonCercle(FamilyHierarchyButtonReturnGame, nullptr, gameReturnButtons, 0, 0, 0);
+        SDL_SetTextureAlphaMod(gameReturnButtons, 255);
+
         //hovered return button
         if (bHoveredReturnButton) {
             const char *quitFamilyHierarchyPanelLabel = "Quit";
