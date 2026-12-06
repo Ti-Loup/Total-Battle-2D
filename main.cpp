@@ -36,6 +36,7 @@
  * --------------------------------------------
  * 0.3.75 (December)
  * Add family tree + influence feature + assassination
+ * Done | Task Bar Game Logo icon
  * ToDo | Family Hierarchy UI Base
  * ToDo | Name generator for diversity cultures name
  * ToDo | Fame and Influence
@@ -849,15 +850,17 @@ public:
     SDL_Texture *hierarchyInfluenceIcon = nullptr;
     SDL_Texture *hierarchyReduceInfluenceIcon = nullptr;
     SDL_Texture *hierarchyFindWifeIcon = nullptr;
+    SDL_Texture *hierarchyBreakUpWifeIcon = nullptr;
     SDL_Texture *hierarchyLoyaltyIcon = nullptr;
     SDL_Texture *hierarchySecureLoyaltyIcon = nullptr;
     SDL_Texture *hierarchyBabyTypeInformationIcon = nullptr;
     SDL_Texture *hierarchyAdoptCharacterIcon = nullptr;
     //Estate, can be given to some characters (a castle and its land)and they become governor of this region(player still upgrade buildings)
     SDL_Texture *hierarchyEstateIcon = nullptr;
-    //character level
+    //character level + governance + zeal
     SDL_Texture *gameCharacterLevelIcon = nullptr;
-
+    SDL_Texture *gameCharacterGovernanceIcon = nullptr;
+    SDL_Texture *gameCharacterZealIcon = nullptr;
     //wife bonuses icons to do
 
     //Characters
@@ -1110,6 +1113,7 @@ public:
     void LoadTextures();
     void DestroyTextures();
     SDL_Texture* LoadTex(const char* path);
+
 private://constructor
     GameApp() {
 
@@ -1124,6 +1128,14 @@ private://constructor
             SDL_LogCritical(1,"SDL failed to create the window! &s", SDL_GetError());
             abort();
         }
+        SDL_Surface* iconSurface = IMG_Load("assets/GameLogo.png");
+        if (iconSurface) {
+            SDL_SetWindowIcon(window, iconSurface);
+            SDL_DestroySurface(iconSurface);
+        } else {
+            SDL_LogWarn(0, "Failed to load window icon: %s", SDL_GetError());
+        }
+
         renderer = SDL_CreateRenderer(window, nullptr);
         if (renderer == nullptr) {
             SDL_LogCritical(1,"SDL failed to create the renderer &s", SDL_GetError());
