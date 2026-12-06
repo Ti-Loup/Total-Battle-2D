@@ -2899,6 +2899,22 @@ inline void GameApp::LoadTextures() {
             SDL_LogWarn(0, "Failed to load texture gameCharacterZealIcon ", SDL_GetError());
         }
         SDL_SetTextureScaleMode(gameCharacterZealIcon , SDL_SCALEMODE_NEAREST);
+        //offices
+        hierarchyOfficeChamberlainIcon = IMG_LoadTexture (renderer, "assets/FamilyHierarchy/OfficeChamberlain.png");
+        if (hierarchyOfficeChamberlainIcon == nullptr){
+            SDL_LogWarn(0, "Failed to load texture hierarchyOfficeChamberlainIcon ", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyOfficeChamberlainIcon , SDL_SCALEMODE_NEAREST);
+        hierarchyOfficeJusticarIcon = IMG_LoadTexture (renderer, "assets/FamilyHierarchy/OfficeJusticar.png");
+        if (hierarchyOfficeJusticarIcon == nullptr){
+            SDL_LogWarn(0, "Failed to load texture hierarchyOfficeJusticarIcon ", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyOfficeJusticarIcon , SDL_SCALEMODE_NEAREST);
+        hierarchyOfficeKingCaptainIcon = IMG_LoadTexture (renderer, "assets/FamilyHierarchy/OfficeKingCaptain.png");
+        if (hierarchyOfficeKingCaptainIcon == nullptr){
+            SDL_LogWarn(0, "Failed to load texture hierarchyOfficeKingCaptainIcon ", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyOfficeKingCaptainIcon , SDL_SCALEMODE_NEAREST);
 }
 
 
@@ -2977,6 +2993,9 @@ inline void GameApp::DestroyTextures() {
         &gameCharacterLevelIcon,
         &gameCharacterGovernanceIcon,
         &gameCharacterZealIcon,
+        &hierarchyOfficeChamberlainIcon,
+        &hierarchyOfficeJusticarIcon,
+        &hierarchyOfficeKingCaptainIcon,
         //mouse Icons textures
         &hierarchyAssassinationMouseIcon,
         // Diplomacy

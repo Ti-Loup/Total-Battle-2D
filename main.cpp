@@ -46,6 +46,7 @@
  * ToDo | during a ai faction turn it can propose a treaty with the player or ai.
  * ToDo | can find a wife , pregnency and birth. (Natural,adopted, bastard) baby
  * ToDo | designate the herd
+ * ToDo | Offices bonuses can be given to one character per office
  * ToDo | Characters has abilities that can be unlocked with level. Level can be gain (over time + fighting battle)
 
  *
@@ -861,6 +862,10 @@ public:
     SDL_Texture *gameCharacterLevelIcon = nullptr;
     SDL_Texture *gameCharacterGovernanceIcon = nullptr;
     SDL_Texture *gameCharacterZealIcon = nullptr;
+    //Offices textures
+    SDL_Texture *hierarchyOfficeChamberlainIcon = nullptr;
+    SDL_Texture *hierarchyOfficeJusticarIcon = nullptr;
+    SDL_Texture *hierarchyOfficeKingCaptainIcon = nullptr;//King's Captain
     //wife bonuses icons to do
 
     //Characters
