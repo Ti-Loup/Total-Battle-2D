@@ -24,7 +24,7 @@ inline SDL_Texture* GameApp::LoadTex(const char* path) {
 }
 
 inline void GameApp::LoadTextures() {
-        
+
 //Texture Next Turn
         gameNextTurnTexture = IMG_LoadTexture(renderer, "assets/NextTurnTexture.png");
         if (gameNextTurnTexture == nullptr) {
