@@ -8932,7 +8932,13 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     bool bGovernorsAndEstatesSelectedButton = false;
     bool bRecordsSelectedButton = false;
     bool bStatisticsSelectedButton = false;
-
+    //member type buttons (under the family tree area)
+    bool bMemberGeneralsSelectedButton = true;
+    bool bMemberGovernorsSelectedButton = false;
+    bool bMemberFamilyMembersSelectedButton = false;
+    SDL_FRect memberGeneralsButtonRect = {0.f, 0.f, 0.f, 0.f};
+    SDL_FRect memberGovernorsButtonRect = {0.f, 0.f, 0.f, 0.f};
+    SDL_FRect memberFamilyMembersButtonRect = {0.f, 0.f, 0.f, 0.f};
 
 private:
 
@@ -11278,6 +11284,10 @@ private:
         }
 
     }
+    //enum to show the right ui if clicked on the leader, wife, child, normal (for 4 different ui type)
+    enum class FamilyHierarchyUIType {
+        Leader, Wife, Children, Noble,
+    };
     void RenderFamilyHierarchyInfoPopup() {
         if (!bFamilyHierarchyInfoPopup) return;//protection
         const SDL_Color white = {255,255,255,255};
@@ -11402,12 +11412,65 @@ private:
         SDL_RenderRect(renderer, &familyTreeIndicatorPanel);
 
         //familyTree rect area
-        SDL_FRect familyTreeBackgroundRect = {familyHierarchyBackground.x + selectedLeftPanel.w, familyTreeIndicatorPanel.y + familyTreeIndicatorPanel.h, familyHierarchyBackground.w - 250.f, selectedLeftPanel.h - 30.f}; // -30 from familytree indicator
+        SDL_FRect familyTreeBackgroundRect = {familyHierarchyBackground.x + selectedLeftPanel.w, familyTreeIndicatorPanel.y + familyTreeIndicatorPanel.h, familyHierarchyBackground.w - 250.f, selectedLeftPanel.h - 150.f- 30.f}; // -30 from familytree indicator
         SDL_SetRenderDrawColor(renderer, 40, 40, 40, 255);
         SDL_RenderFillRect(renderer, &familyTreeBackgroundRect);
         SDL_SetRenderDrawColor(renderer, 160, 160, 160, 255);
         SDL_RenderRect(renderer, &familyTreeBackgroundRect);
+        //Generals, governors, family Members buttons
+        //background
+        SDL_FRect memberTypeBackgroundRect = {familyHierarchyBackground.x + selectedLeftPanel.w, familyTreeBackgroundRect.y + familyTreeBackgroundRect.h, familyHierarchyBackground.w - 250.f, 150.f};
+        SDL_SetRenderDrawColor(renderer, 80, 80, 80, 255);
+        SDL_RenderFillRect(renderer, &memberTypeBackgroundRect);
+        SDL_SetRenderDrawColor(renderer, 160, 160, 160, 255);
+        SDL_RenderRect(renderer, &memberTypeBackgroundRect);
+        //buttons generals, governors, familyMembers
+        {
+            const float memberButtonW = 215.f;
+            const float memberButtonH = 36.f;
+            const int memberButtonCount = 3;
+            const float memberTotalW = memberButtonW * memberButtonCount;
 
+            float memberStartX = memberTypeBackgroundRect.x + (memberTypeBackgroundRect.w - memberTotalW) / 2.f;
+            float memberButtonY = memberTypeBackgroundRect.y - memberButtonH / 2.f;
+            // half over the tree area, half over the member area
+
+            memberGeneralsButtonRect = {memberStartX, memberButtonY, memberButtonW, memberButtonH};
+            memberGovernorsButtonRect = {memberStartX + memberButtonW, memberButtonY, memberButtonW, memberButtonH};
+            memberFamilyMembersButtonRect = {
+                memberStartX + memberButtonW * 2.f, memberButtonY, memberButtonW, memberButtonH
+            };
+
+            //dark frame behind the 3 joined buttons
+            SDL_FRect memberButtonsFrame = {
+                memberStartX - 4.f, memberButtonY - 4.f, memberTotalW + 8.f, memberButtonH + 8.f
+            };
+            SDL_SetRenderDrawColor(renderer, 20, 20, 20, 255);
+            SDL_RenderFillRect(renderer, &memberButtonsFrame);
+            SDL_SetRenderDrawColor(renderer, 160, 160, 160, 255);
+            SDL_RenderRect(renderer, &memberButtonsFrame);
+
+            struct MemberTypeButton {
+                const SDL_FRect *rect;
+                const char *label;
+                bool selected;
+            };
+            MemberTypeButton memberButtons[memberButtonCount] = {
+                {&memberGeneralsButtonRect, "Generals", bMemberGeneralsSelectedButton},
+                {&memberGovernorsButtonRect, "Governors", bMemberGovernorsSelectedButton},
+                {&memberFamilyMembersButtonRect, "Family Members", bMemberFamilyMembersSelectedButton},
+            };
+
+            for (const MemberTypeButton &memberButton: memberButtons) {
+                SDL_Color fill = memberButton.selected ? SDL_Color{0, 60, 220, 255} : SDL_Color{0, 0, 100, 255};
+                SDL_Color border = memberButton.selected ? SDL_Color{80, 150, 255, 255} : SDL_Color{0, 0, 140, 255};
+                SDL_SetRenderDrawColor(renderer, fill.r, fill.g, fill.b, fill.a);
+                SDL_RenderFillRect(renderer, memberButton.rect);
+                SDL_SetRenderDrawColor(renderer, border.r, border.g, border.b, border.a);
+                SDL_RenderRect(renderer, memberButton.rect);
+                drawTextCentered(gameFamilyHierarchySousTitleText, memberButton.label, *memberButton.rect, white);
+            }
+        }
         //end Bottom indicator rect
         SDL_FRect bottomIndicatorRect = {familyHierarchyBackground.x, selectedLeftPanel.y + selectedLeftPanel.h, familyHierarchyBackground.w, familyHierarchyBackground.h - selectedLeftPanel.h - 80.f};
         SDL_SetRenderDrawColor(renderer, 40, 40, 40, 255);
@@ -14382,6 +14445,22 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
             if (app.bFamilyHierarchyInfoPopup) {
                 if (app.ClickInsideCircle(nouveauX, nouveauY, app.FamilyHierarchyButtonReturnGame)) {
                     app.bFamilyHierarchyInfoPopup = false;
+                }
+                //member type buttons (placeholder)
+                if (SDL_PointInRectFloat(&MousePT, &app.memberGeneralsButtonRect)) {
+                    app.bMemberGeneralsSelectedButton = true;
+                    app.bMemberGovernorsSelectedButton = false;
+                    app.bMemberFamilyMembersSelectedButton = false;
+                }
+                else if (SDL_PointInRectFloat(&MousePT, &app.memberGovernorsButtonRect)) {
+                    app.bMemberGeneralsSelectedButton = false;
+                    app.bMemberGovernorsSelectedButton = true;
+                    app.bMemberFamilyMembersSelectedButton = false;
+                }
+                else if (SDL_PointInRectFloat(&MousePT, &app.memberFamilyMembersButtonRect)) {
+                    app.bMemberGeneralsSelectedButton = false;
+                    app.bMemberGovernorsSelectedButton = false;
+                    app.bMemberFamilyMembersSelectedButton = true;
                 }
                 return SDL_APP_CONTINUE;
             }
