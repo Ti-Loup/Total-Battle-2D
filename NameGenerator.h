@@ -5,7 +5,9 @@
 #ifndef TOTALBATTLE2D_NAMEGENERATOR_H
 #define TOTALBATTLE2D_NAMEGENERATOR_H
 #include <unordered_map>
-
+#include <vector>
+#include <string>
+#include <SDL3/SDL.h>
 #include "Province.h"
 
 /*
@@ -22,7 +24,7 @@ struct NameGeneratorData {
 };
 
 inline const NameGeneratorData& getNameGeneratorData(FactionZone faction) {
-    static const std::pmr::unordered_map<FactionZone, NameGeneratorData> database = {
+    static const std::unordered_map<FactionZone, NameGeneratorData> database = {
         {
             FactionZone::Knight, {
                 {
@@ -84,6 +86,15 @@ inline const NameGeneratorData& getNameGeneratorData(FactionZone faction) {
     auto it = database.find(faction);
     return (it != database.end()) ? &it->second :nullptr;
 }
-
+// For the wife and the children
+inline std::string GenerateName(FactionZone faction, bool bMale, bool bWithLastName = true) {
+    const NameGeneratorData* data = getNameGeneratorData(faction);
+    if (!data) return "Unknown";
+    const auto& firsts = bMale ? data->firstMaleName : data->firstFemaleName;
+    const auto& lasts = bMale ? data->lastMaleName : data->lastFemaleName;
+    std::string name = firsts.empty() ? "Unknown" : firsts[SDL_rand((int)firsts.size())];
+    if (bWithLastName && !lasts.empty()) name += " " + lasts[SDL_rand((int)lasts.size())];
+    return name;
+}
 
 #endif //TOTALBATTLE2D_NAMEGENERATOR_H

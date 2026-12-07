@@ -1119,6 +1119,15 @@ public:
     void DestroyTextures();
     SDL_Texture* LoadTex(const char* path);
 
+    //to get the leaders name
+    const char* GetLeaderName() {
+        switch (player.faction) {
+            case FactionZone::Knight: return "KingIdea1";
+            case FactionZone::Viking: return "JarlIdea1";
+            case FactionZone::Samurai: return "daimyoIdea1";
+            default: return "Leader";
+        }
+    }
 private://constructor
     GameApp() {
 
@@ -8939,6 +8948,55 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     SDL_FRect memberGeneralsButtonRect = {0.f, 0.f, 0.f, 0.f};
     SDL_FRect memberGovernorsButtonRect = {0.f, 0.f, 0.f, 0.f};
     SDL_FRect memberFamilyMembersButtonRect = {0.f, 0.f, 0.f, 0.f};
+    //FAMILY TREE view (pan + zoom)
+    SDL_FRect familyTreeViewportRect = {0.f, 0.f, 0.f, 0.f}; // filled every frame by RenderFamilyTree
+    float familyTreeZoom = 1.f;
+    float familyTreeMinZoom = 0.75f;
+    float familyTreeMaxZoom = 1.35f;
+    //Size of the tree in world units (leader = 0,0).
+    float familyTreeBoundsMinX = -150.f;
+    float familyTreeBoundsMaxX = 150.f;
+    float familyTreeBoundsMinY = 0.f;
+    float familyTreeBoundsMaxY = 200.f;
+
+    float familyTreePanX = 0.f; // offset in screen pixels
+    float familyTreePanY = 0.f;
+    bool  bIsDraggingFamilyTree = false;
+    float lastFamilyTreeDragX = 0.f;
+    float lastFamilyTreeDragY = 0.f;
+
+    void ResetFamilyTreeView() {
+        familyTreeZoom = 1.f;
+        familyTreePanX = 0.f;
+        familyTreePanY = 0.f;
+        bIsDraggingFamilyTree = false;
+    }
+
+    void ZoomFamilyTree(float factor, float /*mouseX*/, float /*mouseY*/) {
+        float oldZoom = familyTreeZoom;
+        float newZoom = std::clamp(oldZoom * factor, familyTreeMinZoom, familyTreeMaxZoom);
+        if (newZoom == oldZoom) return;
+
+        // World (0,0) is the top-center of the leader card, so the card's middle is cardH/2 below it.
+        // Must match cardH in RenderFamilyTree (82.f).
+        const float cardCenterWorldY = 82.f / 2.f;
+
+        // Keep the card's middle fixed on screen: X is already centered on the origin, only Y needs correcting.
+        familyTreePanY += cardCenterWorldY * (oldZoom - newZoom);
+
+        familyTreeZoom = newZoom;
+        ClampFamilyTreePan();
+    }
+
+    //Keeps the middle of the viewport inside the tree bounds, so you can't drift away forever
+    void ClampFamilyTreePan() {
+        const float z = familyTreeZoom;
+        float worldCenterX = std::clamp(-familyTreePanX / z, familyTreeBoundsMinX, familyTreeBoundsMaxX);
+        familyTreePanX = -worldCenterX * z;
+        float worldCenterY = (familyTreeViewportRect.h / 6.f - familyTreePanY) / z;
+        worldCenterY = std::clamp(worldCenterY, familyTreeBoundsMinY, familyTreeBoundsMaxY);
+        familyTreePanY = familyTreeViewportRect.h / 6.f - worldCenterY * z;
+    }
 
 private:
 
@@ -11284,6 +11342,70 @@ private:
         }
 
     }
+    //Portrait of the current player leader based on faction
+    SDL_Texture *GetLeaderPortraitTexture() {
+        SDL_Texture *texture = nullptr;
+        switch (player.faction) {
+            case FactionZone::Knight: texture= kingKnightStartYoungPortraitTexture;
+                break;
+            case FactionZone::Viking: texture = jarlVikingStartYoungPortraitTexture;
+                break;
+            case FactionZone::Samurai: texture = daimyoSamuraiStartYoungPortraitTexture;
+            default: break;
+        }
+        return texture ? texture: maleKingVariant1CharacterPortraitTexture;
+    }
+//Draws the tree inside the viewport with pan + zoom.
+    void RenderFamilyTree(const SDL_FRect& viewport) {
+        familyTreeViewportRect = viewport;
+
+        //everything is clipped to the tree area
+        SDL_Rect clip = {(int)viewport.x, (int)viewport.y, (int)viewport.w, (int)viewport.h};
+        SDL_SetRenderClipRect(renderer, &clip);
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+
+        const float fTreeZoom = familyTreeZoom;
+        const float originX = viewport.x + viewport.w / 2.f + familyTreePanX;
+        const float originY = viewport.y + viewport.h / 3.f + familyTreePanY;
+
+        const float cardW = 62.f, cardH = 82.f;// world units
+        const float plateW = 80.f, plateH = 20.f;
+
+        //Leader card
+        SDL_FRect portrait = {originX - cardW * fTreeZoom / 2.f, originY, cardW * fTreeZoom, cardH * fTreeZoom};
+
+        SDL_SetRenderDrawColor(renderer, 60, 85, 140, 255);
+        SDL_RenderFillRect(renderer, &portrait);
+        if (SDL_Texture* texture = GetLeaderPortraitTexture()) SDL_RenderTexture(renderer, texture, nullptr, &portrait);
+
+        //selected character card style
+        SDL_SetRenderDrawColor(renderer, 110, 170, 255, 255);
+        SDL_RenderRect(renderer, &portrait);
+        SDL_FRect outer = {portrait.x - 2.f, portrait.y - 2.f, portrait.w + 4.f, portrait.h + 4.f};
+        SDL_RenderRect(renderer, &outer);
+
+        //Name plate under the portrait
+        const bool bMaxZoomOut = fTreeZoom <= familyTreeMinZoom + 0.001f;
+        float plateWidth = std::max(plateW * fTreeZoom, 90.f);
+        float plateY = originY + cardH * fTreeZoom + 2.f;
+        SDL_FRect plate = {originX - plateWidth / 2.f, plateY, plateWidth, plateH};
+        if (!bMaxZoomOut) {//rect being drawn
+            SDL_SetRenderDrawColor(renderer, 25, 25, 25, 240);
+            SDL_RenderFillRect(renderer, &plate);
+            SDL_SetRenderDrawColor(renderer, 160, 160, 160, 255);
+            SDL_RenderRect(renderer, &plate);
+        }
+
+        TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, 0);
+        TTF_SetTextString(gameFamilyHierarchyDescText, GetLeaderName(), 0);
+        TTF_SetTextColor(gameFamilyHierarchyDescText, 240, 240, 240, 255);
+        int tw = 0, th = 0;
+        TTF_GetTextSize(gameFamilyHierarchyDescText, &tw, &th);
+        TTF_DrawRendererText(gameFamilyHierarchyDescText, plate.x + (plate.w - tw) / 2.f, plate.y + (plate.h - th) / 2.f);
+
+        SDL_SetRenderClipRect(renderer, nullptr); // always reset
+    }
+
     //enum to show the right ui if clicked on the leader, wife, child, normal (for 4 different ui type)
     enum class FamilyHierarchyUIType {
         Leader, Wife, Children, Noble,
@@ -11403,6 +11525,8 @@ private:
         SDL_RenderFillRect(renderer, &selectedLeftPanel);
         SDL_SetRenderDrawColor(renderer, 160,160,160,255);
         SDL_RenderRect(renderer, &selectedLeftPanel);
+        //left panel changes based on who's been selected
+
 
         //familyTree Indicator Rect
         SDL_FRect familyTreeIndicatorPanel = {familyHierarchyBackground.x + selectedLeftPanel.w, selectedLeftPanel.y, familyHierarchyBackground.w - 250.f, 30.f };
@@ -11417,6 +11541,8 @@ private:
         SDL_RenderFillRect(renderer, &familyTreeBackgroundRect);
         SDL_SetRenderDrawColor(renderer, 160, 160, 160, 255);
         SDL_RenderRect(renderer, &familyTreeBackgroundRect);
+        RenderFamilyTree(familyTreeBackgroundRect);//call fonction to render on top
+
         //Generals, governors, family Members buttons
         //background
         SDL_FRect memberTypeBackgroundRect = {familyHierarchyBackground.x + selectedLeftPanel.w, familyTreeBackgroundRect.y + familyTreeBackgroundRect.h, familyHierarchyBackground.w - 250.f, 150.f};
@@ -14462,6 +14588,12 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
                     app.bMemberGovernorsSelectedButton = false;
                     app.bMemberFamilyMembersSelectedButton = true;
                 }
+                //FamilyTree viewport input
+                else if (SDL_PointInRectFloat(&MousePT, &app.familyTreeViewportRect)) {
+                    app.bIsDraggingFamilyTree = true;
+                    app.lastFamilyTreeDragX = nouveauX;
+                    app.lastFamilyTreeDragY = nouveauY;
+                }
                 return SDL_APP_CONTINUE;
             }
 
@@ -15004,6 +15136,7 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
         //log message for now -> ui poping on later
         SDL_LogWarn(0, "Clicked FamilyHierarchy");
         app.bFamilyHierarchyInfoPopup = true;
+        app.ResetFamilyTreeView();
         app.bDecreesInfoPopup = false;
         app.bTreasuryInfoPopup = false;
         app.bWinConditionsInfoPopup = false;
@@ -15190,11 +15323,12 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
         }
     }
 
-    if (event->type == SDL_EVENT_MOUSE_BUTTON_UP) {
+    if (event->type == SDL_EVENT_MOUSE_BUTTON_UP) {//to stop the drag
         app.volumeMusicSlider.bCursorIsSliding = false;
         app.bIsDraggingGoodsManagerScroll = false;
         app.draggingGoodsManagerViewport = -1;
         app.bIsDraggingTradeSlider = false;
+        app.bIsDraggingFamilyTree = false;
     }
     //for the slider
     if (event->type == SDL_EVENT_MOUSE_MOTION && app.volumeMusicSlider.bCursorIsSliding) {
@@ -15231,6 +15365,16 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
             }
         }
         app.lastGoodsManagerDragY = my;
+    }
+    //Family tree drag-pan
+    if (event->type == SDL_EVENT_MOUSE_MOTION && app.bIsDraggingFamilyTree) {
+        float mouseX, mouseY;
+        SDL_RenderCoordinatesFromWindow(app.renderer, event->motion.x, event->motion.y, &mouseX, &mouseY);
+        app.familyTreePanX += mouseX - app.lastFamilyTreeDragX;
+        app.familyTreePanY += mouseY - app.lastFamilyTreeDragY;
+        app.lastFamilyTreeDragX = mouseX;
+        app.lastFamilyTreeDragY = mouseY;
+        app.ClampFamilyTreePan();
     }
 
     //holding mouse wheel to move the camera
@@ -15349,6 +15493,9 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
             }
             if (app.bIsTradingWithSpecificFaction && SDL_PointInRectFloat(&wheelPt, &app.dealOffersViewportRect)) {
                 app.dealOffersScrollOffset = std::clamp(app.dealOffersScrollOffset - event->wheel.y * 30.f, 0.f, app.dealOffersMaxScroll);
+            }
+            if (app.bFamilyHierarchyInfoPopup && SDL_PointInRectFloat(&wheelPt, &app.familyTreeViewportRect)) {
+                app.ZoomFamilyTree(event->wheel.y > 0 ? 1.1f : 0.9f, wheelLogicX, wheelLogicY);
             }
             return SDL_APP_CONTINUE;
         }
