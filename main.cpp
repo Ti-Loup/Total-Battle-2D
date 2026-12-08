@@ -805,33 +805,77 @@ public:
     SDL_Texture *gameDecree3SamuraiTexture = nullptr;
 
     //textures Character portraits
-    SDL_Texture *babyCharacterPortraitTexture = nullptr;
+    SDL_Texture *knightBabyCharacterPortraitTexture = nullptr;
     //young (ages 6 - 18)
-    SDL_Texture *youngMaleCharacterPortraitTexture = nullptr;
-    SDL_Texture *youngFemaleCharacterPortraitTexture = nullptr;
+    SDL_Texture *knightYoungMaleCharacterPortraitTexture = nullptr;
+    SDL_Texture *knightYoungFemaleCharacterPortraitTexture = nullptr;
+    //Viking
+    SDL_Texture *vikingBabyCharacterPortraitTexture = nullptr;
+    SDL_Texture *vikingYoungMaleCharacterPortraitTexture = nullptr;
+    SDL_Texture *vikingYoungFemaleCharacterPortraitTexture = nullptr;
+    //Samurai
+    SDL_Texture *samuraiBabyCharacterPortraitTexture = nullptr;
+    SDL_Texture *samuraiYoungMaleCharacterPortraitTexture = nullptr;
+    SDL_Texture *samuraiYoungFemaleCharacterPortraitTexture = nullptr;
+
     //Character variants
 //knight
-    SDL_Texture *maleVariant1CharacterPortraitTexture = nullptr;
-    SDL_Texture *maleKingVariant1CharacterPortraitTexture = nullptr;//if variant 1 is king
-    SDL_Texture *maleOldVariant1CharacterPortraitTexture = nullptr;
-    SDL_Texture *maleKingOldVariant1CharacterPortraitTexture = nullptr;
-    SDL_Texture *maleVariant2CharacterPortraitTexture = nullptr;
-	SDL_Texture *maleKingVariant2CharacterPortraitTexture = nullptr;
-    SDL_Texture *maleOldVariant2CharacterPortraitTexture = nullptr;
-	SDL_Texture *maleKingOldVariant2CharacterPortraitTexture = nullptr;
-    SDL_Texture *maleVariant3CharacterPortraitTexture = nullptr;
-	SDL_Texture *maleKingVariant3CharacterPortraitTexture = nullptr;
-    SDL_Texture *maleOldVariant3CharacterPortraitTexture = nullptr;
-	SDL_Texture *maleKingOldVariant3CharacterPortraitTexture = nullptr;
-    SDL_Texture *femaleVariant1CharacterPortraitTexture = nullptr;
-    SDL_Texture *femaleOldVariant1CharacterPortraitTexture = nullptr;
-    SDL_Texture *femaleVariant2CharacterPortraitTexture = nullptr;
-    SDL_Texture *femaleOldVariant2CharacterPortraitTexture = nullptr;
-    SDL_Texture *femaleVariant3CharacterPortraitTexture = nullptr;
-    SDL_Texture *femaleOldVariant3CharacterPortraitTexture = nullptr;
+    SDL_Texture *knightMaleVariant1CharacterPortraitTexture = nullptr;
+    SDL_Texture *knightMaleLeaderVariant1CharacterPortraitTexture = nullptr;//if variant 1 is king
+    SDL_Texture *knightMaleOldVariant1CharacterPortraitTexture = nullptr;
+    SDL_Texture *knightMaleLeaderOldVariant1CharacterPortraitTexture = nullptr;
+    SDL_Texture *knightMaleVariant2CharacterPortraitTexture = nullptr;
+	SDL_Texture *knightMaleLeaderVariant2CharacterPortraitTexture = nullptr;
+    SDL_Texture *knightMaleOldVariant2CharacterPortraitTexture = nullptr;
+	SDL_Texture *knightMaleLeaderOldVariant2CharacterPortraitTexture = nullptr;
+    SDL_Texture *knightMaleVariant3CharacterPortraitTexture = nullptr;
+	SDL_Texture *knightMaleLeaderVariant3CharacterPortraitTexture = nullptr;
+    SDL_Texture *knightMaleOldVariant3CharacterPortraitTexture = nullptr;
+	SDL_Texture *knightMaleLeaderOldVariant3CharacterPortraitTexture = nullptr;
+    SDL_Texture *knightFemaleVariant1CharacterPortraitTexture = nullptr;
+    SDL_Texture *knightFemaleOldVariant1CharacterPortraitTexture = nullptr;
+    SDL_Texture *knightFemaleVariant2CharacterPortraitTexture = nullptr;
+    SDL_Texture *knightFemaleOldVariant2CharacterPortraitTexture = nullptr;
+    SDL_Texture *knightFemaleVariant3CharacterPortraitTexture = nullptr;
+    SDL_Texture *knightFemaleOldVariant3CharacterPortraitTexture = nullptr;
 //Viking
-
+    SDL_Texture *vikingMaleVariant1CharacterPortraitTexture = nullptr;
+    SDL_Texture *vikingMaleLeaderVariant1CharacterPortraitTexture = nullptr;//if variant 1 is king
+    SDL_Texture *vikingMaleOldVariant1CharacterPortraitTexture = nullptr;
+    SDL_Texture *vikingMaleLeaderOldVariant1CharacterPortraitTexture = nullptr;
+    SDL_Texture *vikingMaleVariant2CharacterPortraitTexture = nullptr;
+    SDL_Texture *vikingMaleLeaderVariant2CharacterPortraitTexture = nullptr;
+    SDL_Texture *vikingMaleOldVariant2CharacterPortraitTexture = nullptr;
+    SDL_Texture *vikingMaleLeaderOldVariant2CharacterPortraitTexture = nullptr;
+    SDL_Texture *vikingMaleVariant3CharacterPortraitTexture = nullptr;
+    SDL_Texture *vikingMaleLeaderVariant3CharacterPortraitTexture = nullptr;
+    SDL_Texture *vikingMaleOldVariant3CharacterPortraitTexture = nullptr;
+    SDL_Texture *vikingMaleLeaderOldVariant3CharacterPortraitTexture = nullptr;
+    SDL_Texture *vikingFemaleVariant1CharacterPortraitTexture = nullptr;
+    SDL_Texture *vikingFemaleOldVariant1CharacterPortraitTexture = nullptr;
+    SDL_Texture *vikingFemaleVariant2CharacterPortraitTexture = nullptr;
+    SDL_Texture *vikingFemaleOldVariant2CharacterPortraitTexture = nullptr;
+    SDL_Texture *vikingFemaleVariant3CharacterPortraitTexture = nullptr;
+    SDL_Texture *vikingFemaleOldVariant3CharacterPortraitTexture = nullptr;
 //Samurai
+    SDL_Texture *samuraiMaleVariant1CharacterPortraitTexture = nullptr;
+    SDL_Texture *samuraiMaleLeaderVariant1CharacterPortraitTexture = nullptr;//if variant 1 is king
+    SDL_Texture *samuraiMaleOldVariant1CharacterPortraitTexture = nullptr;
+    SDL_Texture *samuraiMaleLeaderOldVariant1CharacterPortraitTexture = nullptr;
+    SDL_Texture *samuraiMaleVariant2CharacterPortraitTexture = nullptr;
+    SDL_Texture *samuraiMaleLeaderVariant2CharacterPortraitTexture = nullptr;
+    SDL_Texture *samuraiMaleOldVariant2CharacterPortraitTexture = nullptr;
+    SDL_Texture *samuraiMaleLeaderOldVariant2CharacterPortraitTexture = nullptr;
+    SDL_Texture *samuraiMaleVariant3CharacterPortraitTexture = nullptr;
+    SDL_Texture *samuraiMaleLeaderVariant3CharacterPortraitTexture = nullptr;
+    SDL_Texture *samuraiMaleOldVariant3CharacterPortraitTexture = nullptr;
+    SDL_Texture *samuraiMaleLeaderOldVariant3CharacterPortraitTexture = nullptr;
+    SDL_Texture *samuraiFemaleVariant1CharacterPortraitTexture = nullptr;
+    SDL_Texture *samuraiFemaleOldVariant1CharacterPortraitTexture = nullptr;
+    SDL_Texture *samuraiFemaleVariant2CharacterPortraitTexture = nullptr;
+    SDL_Texture *samuraiFemaleOldVariant2CharacterPortraitTexture = nullptr;
+    SDL_Texture *samuraiFemaleVariant3CharacterPortraitTexture = nullptr;
+    SDL_Texture *samuraiFemaleOldVariant3CharacterPortraitTexture = nullptr;
 
     //mouse icons
     SDL_Texture *hierarchyAssassinationMouseIcon = nullptr;
@@ -9066,9 +9110,9 @@ private:
         };
         auto getLeaderPortrait = [&](FactionZone faction_zone) ->SDL_Texture* {//placeholder
             switch (faction_zone) {
-                case FactionZone::Knight: return maleVariant1CharacterPortraitTexture;
-                case FactionZone::Viking: return maleVariant2CharacterPortraitTexture;
-                case FactionZone::Samurai: return maleVariant3CharacterPortraitTexture;
+                case FactionZone::Knight: return knightMaleVariant1CharacterPortraitTexture;
+                case FactionZone::Viking: return knightMaleVariant2CharacterPortraitTexture;
+                case FactionZone::Samurai: return knightMaleVariant3CharacterPortraitTexture;
                     default: return nullptr;
             }
         };
@@ -11357,7 +11401,7 @@ private:
             case FactionZone::Samurai: texture = bLeaderIsOld? daimyoSamuraiStartYoungPortraitTexture : daimyoSamuraiStartOldPortraitTexture;
             default: break;
         }
-        return texture ? texture: maleKingVariant1CharacterPortraitTexture;
+        return texture ? texture: knightMaleLeaderVariant1CharacterPortraitTexture;
     }
     //randomizer for the wife portrait per faction can be young or old
     void RollWifePortraitVariant() {
@@ -11368,19 +11412,19 @@ private:
     SDL_Texture *GetWifePortraitTexture() {
         if (wifeVariantTextureIndex < 1) return nullptr;
         SDL_Texture* youngWifeVariants[3] = {
-            femaleVariant1CharacterPortraitTexture,
-            femaleVariant2CharacterPortraitTexture,
-            femaleVariant3CharacterPortraitTexture
+            knightFemaleVariant1CharacterPortraitTexture,
+            knightFemaleVariant2CharacterPortraitTexture,
+            knightFemaleVariant3CharacterPortraitTexture
         };
         SDL_Texture* oldWifeVariants[3] = {
-            femaleOldVariant1CharacterPortraitTexture,
-            femaleOldVariant2CharacterPortraitTexture,
-            femaleOldVariant3CharacterPortraitTexture
+            knightFemaleOldVariant1CharacterPortraitTexture,
+            knightFemaleOldVariant2CharacterPortraitTexture,
+            knightFemaleOldVariant3CharacterPortraitTexture
         };
         int i = std::clamp(wifeVariantTextureIndex, 1, 3);
         SDL_Texture* texture = bWifeIsOld ? oldWifeVariants[i] : youngWifeVariants[i];
 
-        return texture ? texture : femaleVariant1CharacterPortraitTexture;
+        return texture ? texture : knightFemaleVariant1CharacterPortraitTexture;
     }
 //Draws the tree inside the viewport with pan + zoom.
     void RenderFamilyTree(const SDL_FRect& viewport) {

@@ -813,23 +813,62 @@ inline void GameApp::LoadTextures() {
         SDL_SetTextureScaleMode(gameTreasuryTaxRateIndicatorTexture, SDL_SCALEMODE_NEAREST);
 
         // |~ Character portraits ~|
+        // Knight baby/ young
         //baby
-        babyCharacterPortraitTexture = IMG_LoadTexture (renderer, "assets/Characters/BabyPortrait.png");
-        if (babyCharacterPortraitTexture == nullptr) {
-            SDL_LogWarn(0, "failed to load texture babyCharacterPortraitTexture", SDL_GetError());
+        knightBabyCharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/BabyPortrait.png");
+        if (knightBabyCharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightBabyCharacterPortraitTexture", SDL_GetError());
         }
-        SDL_SetTextureScaleMode(babyCharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        SDL_SetTextureScaleMode(knightBabyCharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
         //young
-        youngMaleCharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/YoungMalePortrait.png");
-        if (youngMaleCharacterPortraitTexture == nullptr) {
-            SDL_LogWarn(0,"failed to load texture youngMaleCharacterPortraitTexture", SDL_GetError());
+        knightYoungMaleCharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/YoungMalePortrait.png");
+        if (knightYoungMaleCharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightYoungMaleCharacterPortraitTexture", SDL_GetError());
         }
-        SDL_SetTextureScaleMode(youngMaleCharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
-        youngFemaleCharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/YoungFemalePortrait.png");
-        if (youngFemaleCharacterPortraitTexture == nullptr) {
-            SDL_LogWarn(0,"failed to load texture youngFemaleCharacterPortraitTexture", SDL_GetError());
+        SDL_SetTextureScaleMode(knightYoungMaleCharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        knightYoungFemaleCharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/YoungFemalePortrait.png");
+        if (knightYoungFemaleCharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightYoungFemaleCharacterPortraitTexture", SDL_GetError());
         }
-        SDL_SetTextureScaleMode(youngFemaleCharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        SDL_SetTextureScaleMode(knightYoungFemaleCharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+
+        // Viking baby / young 
+        //baby
+        vikingBabyCharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/BabyPortrait.png");
+        if (vikingBabyCharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingBabyCharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingBabyCharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        //young
+        vikingYoungMaleCharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/YoungMalePortrait.png");
+        if (vikingYoungMaleCharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingYoungMaleCharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingYoungMaleCharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        vikingYoungFemaleCharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/YoungFemalePortrait.png");
+        if (vikingYoungFemaleCharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingYoungFemaleCharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingYoungFemaleCharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+
+        // samurai baby/young
+        //baby
+        samuraiBabyCharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/BabyPortrait.png");
+        if (samuraiBabyCharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiBabyCharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiBabyCharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        //young
+        samuraiYoungMaleCharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/YoungMalePortrait.png");
+        if (samuraiYoungMaleCharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiYoungMaleCharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiYoungMaleCharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        samuraiYoungFemaleCharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/YoungFemalePortrait.png");
+        if (samuraiYoungFemaleCharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiYoungFemaleCharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiYoungFemaleCharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
         //variants
         //kings
         kingKnightStartYoungPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/KingKnightStartYoung.png");
@@ -863,68 +902,281 @@ inline void GameApp::LoadTextures() {
         }
         SDL_SetTextureScaleMode(daimyoSamuraiStartOldPortraitTexture, SDL_SCALEMODE_NEAREST);
 
-        //male
-        maleVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/MaleVariant1Portrait.png");
-        if (maleVariant1CharacterPortraitTexture == nullptr) {
-            SDL_LogWarn(0, "failed to load texture maleVariant1CharacterPortraitTexture", SDL_GetError());
+        // knight portrait
+        knightMaleVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/MaleVariant1Portrait.png");
+        if (knightMaleVariant1CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightMaleVariant1CharacterPortraitTexture", SDL_GetError());
         }
-        SDL_SetTextureScaleMode(maleVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
-        maleOldVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/MaleOldVariant1Portrait.png");
-        if (maleOldVariant1CharacterPortraitTexture == nullptr) {
-            SDL_LogWarn(0, "failed to load texture maleOldVariant1CharacterPortraitTexture", SDL_GetError());
+        SDL_SetTextureScaleMode(knightMaleVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        knightMaleLeaderVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/MaleLeaderVariant1Portrait.png");
+        if (knightMaleLeaderVariant1CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightMaleLeaderVariant1CharacterPortraitTexture", SDL_GetError());
         }
-        SDL_SetTextureScaleMode(maleOldVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
-        maleVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/MaleVariant2Portrait.png");
-        if (maleVariant2CharacterPortraitTexture == nullptr) {
-            SDL_LogWarn(0, "failed to load texture maleVariant2CharacterPortraitTexture", SDL_GetError());
+        SDL_SetTextureScaleMode(knightMaleLeaderVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        knightMaleOldVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/MaleOldVariant1Portrait.png");
+        if (knightMaleOldVariant1CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightMaleOldVariant1CharacterPortraitTexture", SDL_GetError());
         }
-        SDL_SetTextureScaleMode(maleVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
-        maleOldVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/MaleOldVariant2Portrait.png");
-        if (maleOldVariant2CharacterPortraitTexture == nullptr) {
-            SDL_LogWarn(0, "failed to load texture maleOldVariant2CharacterPortraitTexture", SDL_GetError());
+        SDL_SetTextureScaleMode(knightMaleOldVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        knightMaleLeaderOldVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/MaleLeaderOldVariant1Portrait.png");
+        if (knightMaleLeaderOldVariant1CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightMaleLeaderOldVariant1CharacterPortraitTexture", SDL_GetError());
         }
-        SDL_SetTextureScaleMode(maleOldVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
-        maleVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/MaleVariant3Portrait.png");
-        if (maleVariant3CharacterPortraitTexture == nullptr) {
-            SDL_LogWarn(0, "failed to load texture maleVariant3CharacterPortraitTexture", SDL_GetError());
+        SDL_SetTextureScaleMode(knightMaleLeaderOldVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        knightMaleVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/MaleVariant2Portrait.png");
+        if (knightMaleVariant2CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightMaleVariant2CharacterPortraitTexture", SDL_GetError());
         }
-        SDL_SetTextureScaleMode(maleVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
-        maleOldVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/MaleOldVariant3Portrait.png");
-        if (maleOldVariant3CharacterPortraitTexture == nullptr) {
-            SDL_LogWarn(0, "failed to load texture maleOldVariant3CharacterPortraitTexture", SDL_GetError());
+        SDL_SetTextureScaleMode(knightMaleVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        knightMaleLeaderVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/MaleLeaderVariant2Portrait.png");
+        if (knightMaleLeaderVariant2CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightMaleLeaderVariant2CharacterPortraitTexture", SDL_GetError());
         }
-        SDL_SetTextureScaleMode(maleOldVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
-        //female
-        femaleVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/FemaleVariant1Portrait.png");
-        if (femaleVariant1CharacterPortraitTexture == nullptr) {
-            SDL_LogWarn(0, "failed to load texture femaleVariant1CharacterPortraitTexture", SDL_GetError());
+        SDL_SetTextureScaleMode(knightMaleLeaderVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        knightMaleOldVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/MaleOldVariant2Portrait.png");
+        if (knightMaleOldVariant2CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightMaleOldVariant2CharacterPortraitTexture", SDL_GetError());
         }
-        SDL_SetTextureScaleMode(femaleVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
-        femaleOldVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/FemaleOldVariant1Portrait.png");
-        if (femaleOldVariant1CharacterPortraitTexture == nullptr) {
-            SDL_LogWarn(0, "failed to load texture femaleOldVariant1CharacterPortraitTexture", SDL_GetError());
+        SDL_SetTextureScaleMode(knightMaleOldVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        knightMaleLeaderOldVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/MaleLeaderOldVariant2Portrait.png");
+        if (knightMaleLeaderOldVariant2CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightMaleLeaderOldVariant2CharacterPortraitTexture", SDL_GetError());
         }
-        SDL_SetTextureScaleMode(femaleOldVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
-        femaleVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/FemaleVariant2Portrait.png");
-        if (femaleVariant2CharacterPortraitTexture == nullptr) {
-            SDL_LogWarn(0, "failed to load texture femaleVariant2CharacterPortraitTexture", SDL_GetError());
+        SDL_SetTextureScaleMode(knightMaleLeaderOldVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        knightMaleVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/MaleVariant3Portrait.png");
+        if (knightMaleVariant3CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightMaleVariant3CharacterPortraitTexture", SDL_GetError());
         }
-        SDL_SetTextureScaleMode(femaleVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
-        femaleOldVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/FemaleOldVariant2Portrait.png");
-        if (femaleOldVariant2CharacterPortraitTexture == nullptr) {
-            SDL_LogWarn(0, "failed to load texture femaleOldVariant2CharacterPortraitTexture", SDL_GetError());
+        SDL_SetTextureScaleMode(knightMaleVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        knightMaleLeaderVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/MaleLeaderVariant3Portrait.png");
+        if (knightMaleLeaderVariant3CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightMaleLeaderVariant3CharacterPortraitTexture", SDL_GetError());
         }
-        SDL_SetTextureScaleMode(femaleOldVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
-        femaleVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/FemaleVariant3Portrait.png");
-        if (femaleVariant3CharacterPortraitTexture == nullptr) {
-            SDL_LogWarn(0, "failed to load texture femaleVariant3CharacterPortraitTexture", SDL_GetError());
+        SDL_SetTextureScaleMode(knightMaleLeaderVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        knightMaleOldVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/MaleOldVariant3Portrait.png");
+        if (knightMaleOldVariant3CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightMaleOldVariant3CharacterPortraitTexture", SDL_GetError());
         }
-        SDL_SetTextureScaleMode(femaleVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
-        femaleOldVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/FemaleOldVariant3Portrait.png");
-        if (femaleOldVariant3CharacterPortraitTexture == nullptr) {
-            SDL_LogWarn(0, "failed to load texture femaleOldVariant3CharacterPortraitTexture", SDL_GetError());
+        SDL_SetTextureScaleMode(knightMaleOldVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        knightMaleLeaderOldVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/MaleLeaderOldVariant3Portrait.png");
+        if (knightMaleLeaderOldVariant3CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightMaleLeaderOldVariant3CharacterPortraitTexture", SDL_GetError());
         }
-        SDL_SetTextureScaleMode(femaleOldVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        SDL_SetTextureScaleMode(knightMaleLeaderOldVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        knightFemaleVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/FemaleVariant1Portrait.png");
+        if (knightFemaleVariant1CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightFemaleVariant1CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(knightFemaleVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        knightFemaleOldVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/FemaleOldVariant1Portrait.png");
+        if (knightFemaleOldVariant1CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightFemaleOldVariant1CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(knightFemaleOldVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        knightFemaleVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/FemaleVariant2Portrait.png");
+        if (knightFemaleVariant2CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightFemaleVariant2CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(knightFemaleVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        knightFemaleOldVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/FemaleOldVariant2Portrait.png");
+        if (knightFemaleOldVariant2CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightFemaleOldVariant2CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(knightFemaleOldVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        knightFemaleVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/FemaleVariant3Portrait.png");
+        if (knightFemaleVariant3CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightFemaleVariant3CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(knightFemaleVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        knightFemaleOldVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/FemaleOldVariant3Portrait.png");
+        if (knightFemaleOldVariant3CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture knightFemaleOldVariant3CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(knightFemaleOldVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+
+        // viking portraits
+        vikingMaleVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/MaleVariant1Portrait.png");
+        if (vikingMaleVariant1CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingMaleVariant1CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingMaleVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        vikingMaleLeaderVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/MaleLeaderVariant1Portrait.png");
+        if (vikingMaleLeaderVariant1CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingMaleLeaderVariant1CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingMaleLeaderVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        vikingMaleOldVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/MaleOldVariant1Portrait.png");
+        if (vikingMaleOldVariant1CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingMaleOldVariant1CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingMaleOldVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        vikingMaleLeaderOldVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/MaleLeaderOldVariant1Portrait.png");
+        if (vikingMaleLeaderOldVariant1CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingMaleLeaderOldVariant1CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingMaleLeaderOldVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        vikingMaleVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/MaleVariant2Portrait.png");
+        if (vikingMaleVariant2CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingMaleVariant2CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingMaleVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        vikingMaleLeaderVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/MaleLeaderVariant2Portrait.png");
+        if (vikingMaleLeaderVariant2CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingMaleLeaderVariant2CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingMaleLeaderVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        vikingMaleOldVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/MaleOldVariant2Portrait.png");
+        if (vikingMaleOldVariant2CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingMaleOldVariant2CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingMaleOldVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        vikingMaleLeaderOldVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/MaleLeaderOldVariant2Portrait.png");
+        if (vikingMaleLeaderOldVariant2CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingMaleLeaderOldVariant2CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingMaleLeaderOldVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        vikingMaleVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/MaleVariant3Portrait.png");
+        if (vikingMaleVariant3CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingMaleVariant3CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingMaleVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        vikingMaleLeaderVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/MaleLeaderVariant3Portrait.png");
+        if (vikingMaleLeaderVariant3CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingMaleLeaderVariant3CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingMaleLeaderVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        vikingMaleOldVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/MaleOldVariant3Portrait.png");
+        if (vikingMaleOldVariant3CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingMaleOldVariant3CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingMaleOldVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        vikingMaleLeaderOldVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/MaleLeaderOldVariant3Portrait.png");
+        if (vikingMaleLeaderOldVariant3CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingMaleLeaderOldVariant3CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingMaleLeaderOldVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        vikingFemaleVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/FemaleVariant1Portrait.png");
+        if (vikingFemaleVariant1CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingFemaleVariant1CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingFemaleVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        vikingFemaleOldVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/FemaleOldVariant1Portrait.png");
+        if (vikingFemaleOldVariant1CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingFemaleOldVariant1CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingFemaleOldVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        vikingFemaleVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/FemaleVariant2Portrait.png");
+        if (vikingFemaleVariant2CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingFemaleVariant2CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingFemaleVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        vikingFemaleOldVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/FemaleOldVariant2Portrait.png");
+        if (vikingFemaleOldVariant2CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingFemaleOldVariant2CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingFemaleOldVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        vikingFemaleVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/FemaleVariant3Portrait.png");
+        if (vikingFemaleVariant3CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingFemaleVariant3CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingFemaleVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        vikingFemaleOldVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/FemaleOldVariant3Portrait.png");
+        if (vikingFemaleOldVariant3CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture vikingFemaleOldVariant3CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(vikingFemaleOldVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+
+        // samurai portraits
+        samuraiMaleVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/MaleVariant1Portrait.png");
+        if (samuraiMaleVariant1CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiMaleVariant1CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiMaleVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        samuraiMaleLeaderVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/MaleLeaderVariant1Portrait.png");
+        if (samuraiMaleLeaderVariant1CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiMaleLeaderVariant1CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiMaleLeaderVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        samuraiMaleOldVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/MaleOldVariant1Portrait.png");
+        if (samuraiMaleOldVariant1CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiMaleOldVariant1CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiMaleOldVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        samuraiMaleLeaderOldVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/MaleLeaderOldVariant1Portrait.png");
+        if (samuraiMaleLeaderOldVariant1CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiMaleLeaderOldVariant1CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiMaleLeaderOldVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        samuraiMaleVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/MaleVariant2Portrait.png");
+        if (samuraiMaleVariant2CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiMaleVariant2CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiMaleVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        samuraiMaleLeaderVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/MaleLeaderVariant2Portrait.png");
+        if (samuraiMaleLeaderVariant2CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiMaleLeaderVariant2CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiMaleLeaderVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        samuraiMaleOldVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/MaleOldVariant2Portrait.png");
+        if (samuraiMaleOldVariant2CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiMaleOldVariant2CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiMaleOldVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        samuraiMaleLeaderOldVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/MaleLeaderOldVariant2Portrait.png");
+        if (samuraiMaleLeaderOldVariant2CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiMaleLeaderOldVariant2CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiMaleLeaderOldVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        samuraiMaleVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/MaleVariant3Portrait.png");
+        if (samuraiMaleVariant3CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiMaleVariant3CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiMaleVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        samuraiMaleLeaderVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/MaleLeaderVariant3Portrait.png");
+        if (samuraiMaleLeaderVariant3CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiMaleLeaderVariant3CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiMaleLeaderVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        samuraiMaleOldVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/MaleOldVariant3Portrait.png");
+        if (samuraiMaleOldVariant3CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiMaleOldVariant3CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiMaleOldVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        samuraiMaleLeaderOldVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/MaleLeaderOldVariant3Portrait.png");
+        if (samuraiMaleLeaderOldVariant3CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiMaleLeaderOldVariant3CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiMaleLeaderOldVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        samuraiFemaleVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/FemaleVariant1Portrait.png");
+        if (samuraiFemaleVariant1CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiFemaleVariant1CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiFemaleVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        samuraiFemaleOldVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/FemaleOldVariant1Portrait.png");
+        if (samuraiFemaleOldVariant1CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiFemaleOldVariant1CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiFemaleOldVariant1CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        samuraiFemaleVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/FemaleVariant2Portrait.png");
+        if (samuraiFemaleVariant2CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiFemaleVariant2CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiFemaleVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        samuraiFemaleOldVariant2CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/FemaleOldVariant2Portrait.png");
+        if (samuraiFemaleOldVariant2CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiFemaleOldVariant2CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiFemaleOldVariant2CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        samuraiFemaleVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/FemaleVariant3Portrait.png");
+        if (samuraiFemaleVariant3CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiFemaleVariant3CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiFemaleVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        samuraiFemaleOldVariant3CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/FemaleOldVariant3Portrait.png");
+        if (samuraiFemaleOldVariant3CharacterPortraitTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture samuraiFemaleOldVariant3CharacterPortraitTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(samuraiFemaleOldVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
 
         //Under Minimap buttons UI
         gameEventMessagesButtonIconTexture = IMG_LoadTexture(renderer, "assets/EventMessagesButtonIcon.png");
@@ -2965,13 +3217,41 @@ inline void GameApp::DestroyTextures() {
         &gameDecree1SamuraiTexture, &gameDecree2SamuraiTexture, &gameDecree3SamuraiTexture,
 
         // Character portraits
-        &babyCharacterPortraitTexture, &youngMaleCharacterPortraitTexture, &youngFemaleCharacterPortraitTexture,
-        &maleVariant1CharacterPortraitTexture, &maleOldVariant1CharacterPortraitTexture,
-        &maleVariant2CharacterPortraitTexture, &maleOldVariant2CharacterPortraitTexture,
-        &maleVariant3CharacterPortraitTexture, &maleOldVariant3CharacterPortraitTexture,
-        &femaleVariant1CharacterPortraitTexture, &femaleOldVariant1CharacterPortraitTexture,
-        &femaleVariant2CharacterPortraitTexture, &femaleOldVariant2CharacterPortraitTexture,
-        &femaleVariant3CharacterPortraitTexture, &femaleOldVariant3CharacterPortraitTexture,
+        &knightBabyCharacterPortraitTexture, &knightYoungMaleCharacterPortraitTexture, &knightYoungFemaleCharacterPortraitTexture,
+        &vikingBabyCharacterPortraitTexture, &vikingYoungMaleCharacterPortraitTexture, &vikingYoungFemaleCharacterPortraitTexture,
+        &samuraiBabyCharacterPortraitTexture, &samuraiYoungMaleCharacterPortraitTexture, &samuraiYoungFemaleCharacterPortraitTexture,
+        // Knight portraits
+        &knightMaleVariant1CharacterPortraitTexture, &knightMaleLeaderVariant1CharacterPortraitTexture,
+        &knightMaleOldVariant1CharacterPortraitTexture, &knightMaleLeaderOldVariant1CharacterPortraitTexture,
+        &knightMaleVariant2CharacterPortraitTexture, &knightMaleLeaderVariant2CharacterPortraitTexture,
+        &knightMaleOldVariant2CharacterPortraitTexture, &knightMaleLeaderOldVariant2CharacterPortraitTexture,
+        &knightMaleVariant3CharacterPortraitTexture, &knightMaleLeaderVariant3CharacterPortraitTexture,
+        &knightMaleOldVariant3CharacterPortraitTexture, &knightMaleLeaderOldVariant3CharacterPortraitTexture,
+        &knightFemaleVariant1CharacterPortraitTexture, &knightFemaleOldVariant1CharacterPortraitTexture,
+        &knightFemaleVariant2CharacterPortraitTexture, &knightFemaleOldVariant2CharacterPortraitTexture,
+        &knightFemaleVariant3CharacterPortraitTexture, &knightFemaleOldVariant3CharacterPortraitTexture,
+
+        // Viking portraits
+        &vikingMaleVariant1CharacterPortraitTexture, &vikingMaleLeaderVariant1CharacterPortraitTexture,
+        &vikingMaleOldVariant1CharacterPortraitTexture, &vikingMaleLeaderOldVariant1CharacterPortraitTexture,
+        &vikingMaleVariant2CharacterPortraitTexture, &vikingMaleLeaderVariant2CharacterPortraitTexture,
+        &vikingMaleOldVariant2CharacterPortraitTexture, &vikingMaleLeaderOldVariant2CharacterPortraitTexture,
+        &vikingMaleVariant3CharacterPortraitTexture, &vikingMaleLeaderVariant3CharacterPortraitTexture,
+        &vikingMaleOldVariant3CharacterPortraitTexture, &vikingMaleLeaderOldVariant3CharacterPortraitTexture,
+        &vikingFemaleVariant1CharacterPortraitTexture, &vikingFemaleOldVariant1CharacterPortraitTexture,
+        &vikingFemaleVariant2CharacterPortraitTexture, &vikingFemaleOldVariant2CharacterPortraitTexture,
+        &vikingFemaleVariant3CharacterPortraitTexture, &vikingFemaleOldVariant3CharacterPortraitTexture,
+
+        // Samurai portraits
+        &samuraiMaleVariant1CharacterPortraitTexture, &samuraiMaleLeaderVariant1CharacterPortraitTexture,
+        &samuraiMaleOldVariant1CharacterPortraitTexture, &samuraiMaleLeaderOldVariant1CharacterPortraitTexture,
+        &samuraiMaleVariant2CharacterPortraitTexture, &samuraiMaleLeaderVariant2CharacterPortraitTexture,
+        &samuraiMaleOldVariant2CharacterPortraitTexture, &samuraiMaleLeaderOldVariant2CharacterPortraitTexture,
+        &samuraiMaleVariant3CharacterPortraitTexture, &samuraiMaleLeaderVariant3CharacterPortraitTexture,
+        &samuraiMaleOldVariant3CharacterPortraitTexture, &samuraiMaleLeaderOldVariant3CharacterPortraitTexture,
+        &samuraiFemaleVariant1CharacterPortraitTexture, &samuraiFemaleOldVariant1CharacterPortraitTexture,
+        &samuraiFemaleVariant2CharacterPortraitTexture, &samuraiFemaleOldVariant2CharacterPortraitTexture,
+        &samuraiFemaleVariant3CharacterPortraitTexture, &samuraiFemaleOldVariant3CharacterPortraitTexture,
 
         //Start king, jarl, daimyo
         &kingKnightStartYoungPortraitTexture, &kingKnightStartOldPortraitTexture,
