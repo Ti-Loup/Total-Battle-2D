@@ -8998,6 +8998,10 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
         familyTreePanY = familyTreeViewportRect.h / 6.f - worldCenterY * z;
     }
 
+    int wifeVariantTextureIndex= 0;
+    bool bLeaderIsOld = false;
+    bool bWifeIsOld = false; //if wife old she has a new portrait.
+
 private:
 
     void RenderDiplomacyInfoPopup() {
@@ -11346,14 +11350,37 @@ private:
     SDL_Texture *GetLeaderPortraitTexture() {
         SDL_Texture *texture = nullptr;
         switch (player.faction) {
-            case FactionZone::Knight: texture= kingKnightStartYoungPortraitTexture;
+            case FactionZone::Knight: texture= bLeaderIsOld? kingKnightStartYoungPortraitTexture : kingKnightStartOldPortraitTexture;
                 break;
-            case FactionZone::Viking: texture = jarlVikingStartYoungPortraitTexture;
+            case FactionZone::Viking: texture = bLeaderIsOld? jarlVikingStartYoungPortraitTexture : jarlVikingStartOldPortraitTexture;
                 break;
-            case FactionZone::Samurai: texture = daimyoSamuraiStartYoungPortraitTexture;
+            case FactionZone::Samurai: texture = bLeaderIsOld? daimyoSamuraiStartYoungPortraitTexture : daimyoSamuraiStartOldPortraitTexture;
             default: break;
         }
         return texture ? texture: maleKingVariant1CharacterPortraitTexture;
+    }
+    //randomizer for the wife portrait per faction can be young or old
+    void RollWifePortraitVariant() {
+        wifeVariantTextureIndex = (int)SDL_rand(4);//only 3 variants for now
+        SDL_Log("Wife portrait variant: %d", wifeVariantTextureIndex);//verification
+    }
+    //Portrait of a random wife when ask for marriage
+    SDL_Texture *GetWifePortraitTexture() {
+        if (wifeVariantTextureIndex < 1) return nullptr;
+        SDL_Texture* youngWifeVariants[3] = {
+            femaleVariant1CharacterPortraitTexture,
+            femaleVariant2CharacterPortraitTexture,
+            femaleVariant3CharacterPortraitTexture
+        };
+        SDL_Texture* oldWifeVariants[3] = {
+            femaleOldVariant1CharacterPortraitTexture,
+            femaleOldVariant2CharacterPortraitTexture,
+            femaleOldVariant3CharacterPortraitTexture
+        };
+        int i = std::clamp(wifeVariantTextureIndex, 1, 3);
+        SDL_Texture* texture = bWifeIsOld ? oldWifeVariants[i] : youngWifeVariants[i];
+
+        return texture ? texture : femaleVariant1CharacterPortraitTexture;
     }
 //Draws the tree inside the viewport with pan + zoom.
     void RenderFamilyTree(const SDL_FRect& viewport) {
@@ -11402,6 +11429,9 @@ private:
         int tw = 0, th = 0;
         TTF_GetTextSize(gameFamilyHierarchyDescText, &tw, &th);
         TTF_DrawRendererText(gameFamilyHierarchyDescText, plate.x + (plate.w - tw) / 2.f, plate.y + (plate.h - th) / 2.f);
+
+        //Wife square area find wife. when none
+
 
         SDL_SetRenderClipRect(renderer, nullptr); // always reset
     }
