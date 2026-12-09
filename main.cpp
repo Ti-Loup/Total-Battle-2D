@@ -8993,6 +8993,7 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     SDL_FRect memberGovernorsButtonRect = {0.f, 0.f, 0.f, 0.f};
     SDL_FRect memberFamilyMembersButtonRect = {0.f, 0.f, 0.f, 0.f};
     //FAMILY TREE view (pan + zoom)
+    SDL_FRect arrangeMBreakUpMButtonRect = {0.f, 0.f, 0.f, 0.f};
     SDL_FRect familyTreeViewportRect = {0.f, 0.f, 0.f, 0.f}; // filled every frame by RenderFamilyTree
     float familyTreeZoom = 1.f;
     float familyTreeMinZoom = 0.75f;
@@ -11405,12 +11406,13 @@ private:
     }
     //randomizer for the wife portrait per faction can be young or old
     void RollWifePortraitVariant() {
-        wifeVariantTextureIndex = (int)SDL_rand(4);//only 3 variants for now
+        wifeVariantTextureIndex = 1 +(int)SDL_rand(4);//only 3 variants for now
         SDL_Log("Wife portrait variant: %d", wifeVariantTextureIndex);//verification
     }
     //Portrait of a random wife when ask for marriage
     SDL_Texture *GetWifePortraitTexture() {
-        if (wifeVariantTextureIndex < 1) return nullptr;
+        if (wifeVariantTextureIndex < 1) return nullptr; // 0 = no wife yet
+
         SDL_Texture* youngWifeVariants[3] = {
             knightFemaleVariant1CharacterPortraitTexture,
             knightFemaleVariant2CharacterPortraitTexture,
@@ -11421,8 +11423,9 @@ private:
             knightFemaleOldVariant2CharacterPortraitTexture,
             knightFemaleOldVariant3CharacterPortraitTexture
         };
+
         int i = std::clamp(wifeVariantTextureIndex, 1, 3);
-        SDL_Texture* texture = bWifeIsOld ? oldWifeVariants[i] : youngWifeVariants[i];
+        SDL_Texture* texture = bWifeIsOld ? oldWifeVariants[i - 1] : youngWifeVariants[i - 1];
 
         return texture ? texture : knightFemaleVariant1CharacterPortraitTexture;
     }
@@ -11434,25 +11437,26 @@ private:
         SDL_Rect clip = {(int)viewport.x, (int)viewport.y, (int)viewport.w, (int)viewport.h};
         SDL_SetRenderClipRect(renderer, &clip);
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-
-        const float fTreeZoom = familyTreeZoom;
-        const float originX = viewport.x + viewport.w / 2.f + familyTreePanX;
-        const float originY = viewport.y + viewport.h / 3.f + familyTreePanY;
-
         const float cardW = 62.f, cardH = 82.f;// world units
         const float plateW = 80.f, plateH = 20.f;
+        const float fTreeZoom = familyTreeZoom;
+        const float coupleShift = (14.f + 34.f + 14.f + cardW) / 2.f;
+        const float originX = viewport.x + viewport.w / 2.f + familyTreePanX - coupleShift * fTreeZoom;
+        const float originY = viewport.y + viewport.h / 3.f + familyTreePanY;
+
+
 
         //Leader card
-        SDL_FRect portrait = {originX - cardW * fTreeZoom / 2.f, originY, cardW * fTreeZoom, cardH * fTreeZoom};
+        SDL_FRect leaderPortrait = {originX - cardW * fTreeZoom / 2.f, originY, cardW * fTreeZoom, cardH * fTreeZoom};
 
         SDL_SetRenderDrawColor(renderer, 60, 85, 140, 255);
-        SDL_RenderFillRect(renderer, &portrait);
-        if (SDL_Texture* texture = GetLeaderPortraitTexture()) SDL_RenderTexture(renderer, texture, nullptr, &portrait);
+        SDL_RenderFillRect(renderer, &leaderPortrait);
+        if (SDL_Texture* texture = GetLeaderPortraitTexture()) SDL_RenderTexture(renderer, texture, nullptr, &leaderPortrait);
 
         //selected character card style
         SDL_SetRenderDrawColor(renderer, 110, 170, 255, 255);
-        SDL_RenderRect(renderer, &portrait);
-        SDL_FRect outer = {portrait.x - 2.f, portrait.y - 2.f, portrait.w + 4.f, portrait.h + 4.f};
+        SDL_RenderRect(renderer, &leaderPortrait);
+        SDL_FRect outer = {leaderPortrait.x - 2.f, leaderPortrait.y - 2.f, leaderPortrait.w + 4.f, leaderPortrait.h + 4.f};
         SDL_RenderRect(renderer, &outer);
 
         //Name plate under the portrait
@@ -11474,8 +11478,32 @@ private:
         TTF_GetTextSize(gameFamilyHierarchyDescText, &tw, &th);
         TTF_DrawRendererText(gameFamilyHierarchyDescText, plate.x + (plate.w - tw) / 2.f, plate.y + (plate.h - th) / 2.f);
 
-        //Wife square area find wife. when none
 
+        // Everything is derived from leaderPortrait, so it pans and zooms as a single block.
+        const float marriageBreakUpGap = 14.f * fTreeZoom;
+        const float marriageBreakUPButtonSize = 34.f * fTreeZoom;
+        const float leaderCenterY = leaderPortrait.y + leaderPortrait.h / 2.f;
+
+        //arrange marriage button (become break up when already with a wife)
+        arrangeMBreakUpMButtonRect = {leaderPortrait.x + leaderPortrait.w + marriageBreakUpGap,leaderCenterY - marriageBreakUPButtonSize / 2.f,marriageBreakUPButtonSize, marriageBreakUPButtonSize};
+        //Wife square area find wife. when none just a empty square otherwise the wife texture
+        SDL_FRect wifeSlot = { arrangeMBreakUpMButtonRect.x + arrangeMBreakUpMButtonRect.w + marriageBreakUpGap, leaderPortrait.y, leaderPortrait.w, leaderPortrait.h};
+
+        //button becomes the break-up icon when married
+        SDL_Texture* marriageIcon = GetWifePortraitTexture() ? hierarchyBreakUpWifeIcon : hierarchyFindWifeIcon;
+        SDL_RenderTexture(renderer, marriageIcon, nullptr, &arrangeMBreakUpMButtonRect);
+
+        // Wife slot portrait if married, otherwise an empty outlined square
+        if (SDL_Texture* wifeTexture = GetWifePortraitTexture()) {
+            SDL_SetRenderDrawColor(renderer, 60, 85, 140, 255);
+            SDL_RenderFillRect(renderer, &wifeSlot);
+            SDL_RenderTexture(renderer, wifeTexture, nullptr, &wifeSlot);
+        } else {
+            SDL_SetRenderDrawColor(renderer, 45, 45, 45, 255);
+            SDL_RenderFillRect(renderer, &wifeSlot);
+        }
+        SDL_SetRenderDrawColor(renderer, 110, 120, 150, 255);
+        SDL_RenderRect(renderer, &wifeSlot);
 
         SDL_SetRenderClipRect(renderer, nullptr); // always reset
     }
@@ -14661,6 +14689,10 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
                     app.bMemberGeneralsSelectedButton = false;
                     app.bMemberGovernorsSelectedButton = false;
                     app.bMemberFamilyMembersSelectedButton = true;
+                }
+                else if (SDL_PointInRectFloat(&MousePT, &app.arrangeMBreakUpMButtonRect)) {
+                    // marriage / break up logic
+                    SDL_LogWarn(0, "pressed button arrangeMBreakUp",SDL_GetError());
                 }
                 //FamilyTree viewport input
                 else if (SDL_PointInRectFloat(&MousePT, &app.familyTreeViewportRect)) {
