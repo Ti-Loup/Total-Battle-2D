@@ -8993,7 +8993,15 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     SDL_FRect memberGovernorsButtonRect = {0.f, 0.f, 0.f, 0.f};
     SDL_FRect memberFamilyMembersButtonRect = {0.f, 0.f, 0.f, 0.f};
     //FAMILY TREE view (pan + zoom)
+    //enum to show the right ui if clicked on the leader, wife, child, normal (for 4 different ui type)
+    enum class FamilyHierarchyUIType {
+        Leader, Wife, Children, Noble,
+    };
     SDL_FRect arrangeMBreakUpMButtonRect = {0.f, 0.f, 0.f, 0.f};
+    FamilyHierarchyUIType selectedFamilyCharacter = FamilyHierarchyUIType::Leader;//default selecting the Leader
+    SDL_FRect leaderCardRect = {0.f, 0.f, 0.f, 0.f};
+    SDL_FRect wifeCardRect = {0.f, 0.f, 0.f, 0.f};
+    SDL_FRect outerCharacterSelectRect = {0.f, 0.f, 0.f, 0.f};
     SDL_FRect familyTreeViewportRect = {0.f, 0.f, 0.f, 0.f}; // filled every frame by RenderFamilyTree
     float familyTreeZoom = 1.f;
     float familyTreeMinZoom = 0.75f;
@@ -11453,12 +11461,6 @@ private:
         SDL_RenderFillRect(renderer, &leaderPortrait);
         if (SDL_Texture* texture = GetLeaderPortraitTexture()) SDL_RenderTexture(renderer, texture, nullptr, &leaderPortrait);
 
-        //selected character card style
-        SDL_SetRenderDrawColor(renderer, 110, 170, 255, 255);
-        SDL_RenderRect(renderer, &leaderPortrait);
-        SDL_FRect outer = {leaderPortrait.x - 2.f, leaderPortrait.y - 2.f, leaderPortrait.w + 4.f, leaderPortrait.h + 4.f};
-        SDL_RenderRect(renderer, &outer);
-
         //Name plate under the portrait
         const bool bMaxZoomOut = fTreeZoom <= familyTreeMinZoom + 0.001f;
         float plateWidth = std::max(plateW * fTreeZoom, 90.f);
@@ -11505,13 +11507,27 @@ private:
         SDL_SetRenderDrawColor(renderer, 110, 120, 150, 255);
         SDL_RenderRect(renderer, &wifeSlot);
 
+        //save rects position
+        leaderCardRect = leaderPortrait;
+        wifeCardRect = wifeSlot;
+
+        //selected character card style can change based on the one selected
+        //start already selected the leader
+        if (selectedFamilyCharacter == FamilyHierarchyUIType::Wife && !GetWifePortraitTexture()) {//if the wife is selected but theres no wife leader instead
+            selectedFamilyCharacter = FamilyHierarchyUIType::Leader;
+        }
+        const SDL_FRect& selectedCard = (selectedFamilyCharacter == FamilyHierarchyUIType::Wife) ? wifeCardRect : leaderCardRect;
+
+        SDL_SetRenderDrawColor(renderer, 110, 170, 255, 255);
+        SDL_RenderRect(renderer, &selectedCard);
+        outerCharacterSelectRect = {selectedCard.x - 2.f, selectedCard.y - 2.f, selectedCard.w + 4.f, selectedCard.h + 4.f};
+        SDL_RenderRect(renderer, &outerCharacterSelectRect);
+
+
+
         SDL_SetRenderClipRect(renderer, nullptr); // always reset
     }
 
-    //enum to show the right ui if clicked on the leader, wife, child, normal (for 4 different ui type)
-    enum class FamilyHierarchyUIType {
-        Leader, Wife, Children, Noble,
-    };
     void RenderFamilyHierarchyInfoPopup() {
         if (!bFamilyHierarchyInfoPopup) return;//protection
         const SDL_Color white = {255,255,255,255};
@@ -14694,6 +14710,13 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
                     // marriage / break up logic
                     SDL_LogWarn(0, "pressed button arrangeMBreakUp",SDL_GetError());
                 }
+                //select a character
+                else if (SDL_PointInRectFloat(&MousePT, &app.leaderCardRect)) {
+                    app.selectedFamilyCharacter = GameApp::FamilyHierarchyUIType::Leader;
+                }
+                else if (app.wifeVariantTextureIndex >= 1 && SDL_PointInRectFloat(&MousePT, &app.wifeCardRect)) {
+                    app.selectedFamilyCharacter = GameApp::FamilyHierarchyUIType::Wife;
+                }
                 //FamilyTree viewport input
                 else if (SDL_PointInRectFloat(&MousePT, &app.familyTreeViewportRect)) {
                     app.bIsDraggingFamilyTree = true;
@@ -15247,6 +15270,8 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
         app.bTreasuryInfoPopup = false;
         app.bWinConditionsInfoPopup = false;
         app.bDiplomacyInfoPopup = false;
+        //reset the selected character after escaping the tab
+        app.selectedFamilyCharacter = GameApp::FamilyHierarchyUIType::Leader;//defualt
     }
     //Camera Zoom reset Ui Button Pressed
     if (app.ClickInsideCircle(nouveauX, nouveauY, app.CameraResetPannel)) {
