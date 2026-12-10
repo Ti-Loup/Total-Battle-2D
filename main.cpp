@@ -9055,6 +9055,39 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     bool bLeaderIsOld = false;
     bool bWifeIsOld = false; //if wife old she has a new portrait.
 
+    static constexpr int wifeMarriageCost = 500; //price to get married
+    bool HasAlreadyWife() const{
+        return wifeVariantTextureIndex >= 1;
+    }
+    //bool fonction to determine if can buy a wife
+    bool bCanPurchaseWifeAmount() const {
+        return player.currentGold >= wifeMarriageCost;
+    }
+
+    //randomizer for the wife portrait per faction can be young or old
+    void RollWifePortraitVariant() {
+        wifeVariantTextureIndex = 1 +(int)SDL_rand(4);//only 3 variants for now
+        bWifeIsOld = false;
+        SDL_Log("Wife portrait variant: %d", wifeVariantTextureIndex);//verification
+    }
+    //fonction to call RollWifeVariant if true
+    bool TryArrangeMarriage() {
+        //false
+        if (HasAlreadyWife()) return false;
+        if (!bCanPurchaseWifeAmount()) return false;
+        if (!player.SpendGold(wifeMarriageCost))return false;
+        //call fonction (true)
+        RollWifePortraitVariant();
+        return true;
+    }
+
+    //break up marriage
+    void BreakUpMarriage() {
+        wifeVariantTextureIndex = 0;
+        bWifeIsOld = false;
+        selectedFamilyCharacter = FamilyHierarchyUIType::Leader;
+    }
+
 private:
 
     void RenderDiplomacyInfoPopup() {
@@ -11412,11 +11445,7 @@ private:
         }
         return texture ? texture: knightMaleLeaderVariant1CharacterPortraitTexture;
     }
-    //randomizer for the wife portrait per faction can be young or old
-    void RollWifePortraitVariant() {
-        wifeVariantTextureIndex = 1 +(int)SDL_rand(4);//only 3 variants for now
-        SDL_Log("Wife portrait variant: %d", wifeVariantTextureIndex);//verification
-    }
+
     //Portrait of a random wife when ask for marriage
     SDL_Texture *GetWifePortraitTexture() {
         if (wifeVariantTextureIndex < 1) return nullptr; // 0 = no wife yet
@@ -14707,7 +14736,8 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
                     app.bMemberFamilyMembersSelectedButton = true;
                 }
                 else if (SDL_PointInRectFloat(&MousePT, &app.arrangeMBreakUpMButtonRect)) {
-                    // marriage / break up logic
+                    if (app.HasAlreadyWife()) app.BreakUpMarriage();//break up
+                    else app.TryArrangeMarriage();
                     SDL_LogWarn(0, "pressed button arrangeMBreakUp",SDL_GetError());
                 }
                 //select a character
