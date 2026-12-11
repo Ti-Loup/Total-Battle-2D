@@ -11517,6 +11517,7 @@ private:
 
         //arrange marriage button (become break up when already with a wife)
         arrangeMBreakUpMButtonRect = {leaderPortrait.x + leaderPortrait.w + marriageBreakUpGap,leaderCenterY - marriageBreakUPButtonSize / 2.f,marriageBreakUPButtonSize, marriageBreakUPButtonSize};
+
         //Wife square area find wife. when none just a empty square otherwise the wife texture
         SDL_FRect wifeSlot = { arrangeMBreakUpMButtonRect.x + arrangeMBreakUpMButtonRect.w + marriageBreakUpGap, leaderPortrait.y, leaderPortrait.w, leaderPortrait.h};
 
@@ -11552,8 +11553,81 @@ private:
         outerCharacterSelectRect = {selectedCard.x - 2.f, selectedCard.y - 2.f, selectedCard.w + 4.f, selectedCard.h + 4.f};
         SDL_RenderRect(renderer, &outerCharacterSelectRect);
 
+        //hovered tooltip when seeking wife button
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+        float mouseXArrangeMBreakUpM, mouseYArrangeMBreakUpM;
+        SDL_GetMouseState(&mouseXArrangeMBreakUpM, &mouseYArrangeMBreakUpM);
+        float lenghtXArrangeMBreakUpM, lenghtYArrangeMBreakUpM;
+        SDL_RenderCoordinatesFromWindow(renderer, mouseXArrangeMBreakUpM, mouseYArrangeMBreakUpM, &lenghtXArrangeMBreakUpM, &lenghtYArrangeMBreakUpM);
+        SDL_FPoint arrangeMBreakUpMousePt = {lenghtXArrangeMBreakUpM, lenghtYArrangeMBreakUpM};
+        bool bHoveredArrangeMBreakUpButton = SDL_PointInRectFloat(&arrangeMBreakUpMousePt, &arrangeMBreakUpMButtonRect) && SDL_PointInRectFloat(&arrangeMBreakUpMousePt, &viewport);
+        //Tooltip for the arrange marriage and breakup button
+        if (bHoveredArrangeMBreakUpButton) {
+            struct TooltipLine { std::string text; SDL_Color color; };
+            const SDL_Color tipYellow = {235, 200, 0, 255};
+            const SDL_Color tipWhite = {240, 240, 240, 255};
+            const SDL_Color tipGreen = {70, 200, 70, 255};
 
+            std::vector<TooltipLine> tooltipLines;
+            if (HasAlreadyWife()) {
+                tooltipLines = {
+                    {"Break Up Marriage", tipYellow},
+                    {"", tipWhite},
+                    {"End the marriage of this character.", tipWhite},
+                };
+            } else {
+                tooltipLines = {
+                    {"Seek Wife", tipYellow},
+                    {"", tipWhite},
+                    {"Find this character a suitable bride\namongst the ladies at court.", tipWhite},
+                    {"", tipWhite},
+                    {"This political action can be resolved instantly.", tipGreen},
+                    {"", tipWhite},
+                    {"Treasury cost: " + std::to_string(wifeMarriageCost), tipWhite},
+                };
+            }
 
+            //measure every line to size the background
+            const float padX = 10.f, padY = 8.f, blankGap = 10.f;
+            float maxLineW = 0.f;
+            float totalH = 0.f;
+            TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, 0);
+            for (const TooltipLine& line : tooltipLines) {
+                if (line.text.empty()) { totalH += blankGap; continue; }
+                TTF_SetTextString(gameFamilyHierarchyDescText, line.text.c_str(), 0);
+                int lw = 0, lh = 0;
+                TTF_GetTextSize(gameFamilyHierarchyDescText, &lw, &lh);
+                maxLineW = std::max(maxLineW, (float)lw);
+                totalH += (float)lh;
+            }
+
+            float textW = maxLineW + padX * 2.f;
+            float textH = totalH + padY * 2.f;
+            float textX = lenghtXArrangeMBreakUpM + 15.f;
+            float textY = lenghtYArrangeMBreakUpM - textH / 2.f;
+            if (textX + textW > 1915.f) textX = lenghtXArrangeMBreakUpM - textW - 15.f;
+            if (textY < 5.f) textY = 5.f;
+            if (textY + textH > 1075.f) textY = 1075.f - textH;
+
+            SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+            SDL_SetRenderDrawColor(renderer, 12, 10, 8, 240);
+            SDL_FRect tooltipArrangeMBreakUpBackground = {textX, textY, textW, textH};
+            SDL_RenderFillRect(renderer, &tooltipArrangeMBreakUpBackground);
+            SDL_SetRenderDrawColor(renderer, 40, 90, 110, 255);
+            SDL_RenderRect(renderer, &tooltipArrangeMBreakUpBackground);
+
+            //draw each line with its own color
+            float tooltipLineY = textY + padY;
+            for (const TooltipLine& line : tooltipLines) {
+                if (line.text.empty()) { tooltipLineY += blankGap; continue; }
+                TTF_SetTextString(gameFamilyHierarchyDescText, line.text.c_str(), 0);
+                TTF_SetTextColor(gameFamilyHierarchyDescText, line.color.r, line.color.g, line.color.b, 255);
+                int lw = 0, lh = 0;
+                TTF_GetTextSize(gameFamilyHierarchyDescText, &lw, &lh);
+                TTF_DrawRendererText(gameFamilyHierarchyDescText, textX + padX, tooltipLineY);
+                tooltipLineY += (float)lh;
+            }
+        }
         SDL_SetRenderClipRect(renderer, nullptr); // always reset
     }
 
