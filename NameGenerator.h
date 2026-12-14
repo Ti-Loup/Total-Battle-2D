@@ -23,13 +23,13 @@ struct NameGeneratorData {
     std::vector<std::string> lastFemaleName;
 };
 
-inline const NameGeneratorData& getNameGeneratorData(FactionZone faction) {
+inline const NameGeneratorData* getNameGeneratorData(FactionZone faction) {
     static const std::unordered_map<FactionZone, NameGeneratorData> database = {
         {
-            FactionZone::Knight, {
+            FactionZone::Knight, NameGeneratorData{
                 {
                     "firstName1", "firstName2", "firstName3", "firstName4", "firstName5",
-                    "firstName6", "firstName7", "firstName8", "firstName9", "firstName10",
+                    "firstName6", "firstName7", "firstName8", "firstName9", "firstName10"
                 },
                 {
                     "lastName1", "lastName2", "lastName3", "lastName4", "lastName5",
@@ -43,48 +43,52 @@ inline const NameGeneratorData& getNameGeneratorData(FactionZone faction) {
                     "lastFemaleName1", "lastFemaleName2", "lastFemaleName3", "lastFemaleName4", "lastFemaleName5",
                     "lastFemaleName6", "lastFemaleName7", "lastFemaleName8", "lastFemaleName9", "lastFemaleName10"
                 }
-            },
-            FactionZone::Viking, {
-                    {
-                        "firstName1", "firstName2", "firstName3", "firstName4", "firstName5",
-                        "firstName6", "firstName7", "firstName8", "firstName9", "firstName10",
-                    },
-                    {
-                        "lastName1", "lastName2", "lastName3", "lastName4", "lastName5",
-                        "lastName6", "lastName7", "lastName8", "lastName9", "lastName10"
-                    },
-                    {
-                        "firstFemaleName1", "firstFemaleName2", "firstFemaleName3", "firstFemaleName4", "firstFemaleName5",
-                        "firstFemaleName6", "firstFemaleName7", "firstFemaleName8", "firstFemaleName9", "firstFemaleName10"
-                    },
-                    {
-                        "lastFemaleName1", "lastFemaleName2", "lastFemaleName3", "lastFemaleName4", "lastFemaleName5",
-                        "lastFemaleName6", "lastFemaleName7", "lastFemaleName8", "lastFemaleName9", "lastFemaleName10"
-                    }
-            },
-            FactionZone::Samurai, {
-                    {
-                        "firstName1", "firstName2", "firstName3", "firstName4", "firstName5",
-                        "firstName6", "firstName7", "firstName8", "firstName9", "firstName10",
-                    },
-                    {
-                        "lastName1", "lastName2", "lastName3", "lastName4", "lastName5",
-                        "lastName6", "lastName7", "lastName8", "lastName9", "lastName10"
-                    },
-                    {
-                        "firstFemaleName1", "firstFemaleName2", "firstFemaleName3", "firstFemaleName4", "firstFemaleName5",
-                        "firstFemaleName6", "firstFemaleName7", "firstFemaleName8", "firstFemaleName9", "firstFemaleName10"
-                    },
-                    {
-                        "lastFemaleName1", "lastFemaleName2", "lastFemaleName3", "lastFemaleName4", "lastFemaleName5",
-                        "lastFemaleName6", "lastFemaleName7", "lastFemaleName8", "lastFemaleName9", "lastFemaleName10"
-                    }
-            },
-
+            }
+        },
+        {
+            FactionZone::Viking, NameGeneratorData{
+                {
+                    "firstName1", "firstName2", "firstName3", "firstName4", "firstName5",
+                    "firstName6", "firstName7", "firstName8", "firstName9", "firstName10"
+                },
+                {
+                    "lastName1", "lastName2", "lastName3", "lastName4", "lastName5",
+                    "lastName6", "lastName7", "lastName8", "lastName9", "lastName10"
+                },
+                {
+                    "firstFemaleName1", "firstFemaleName2", "firstFemaleName3", "firstFemaleName4", "firstFemaleName5",
+                    "firstFemaleName6", "firstFemaleName7", "firstFemaleName8", "firstFemaleName9", "firstFemaleName10"
+                },
+                {
+                    "lastFemaleName1", "lastFemaleName2", "lastFemaleName3", "lastFemaleName4", "lastFemaleName5",
+                    "lastFemaleName6", "lastFemaleName7", "lastFemaleName8", "lastFemaleName9", "lastFemaleName10"
+                }
+            }
+        },
+        {
+            FactionZone::Samurai, NameGeneratorData{
+                {
+                    "firstName1", "firstName2", "firstName3", "firstName4", "firstName5",
+                    "firstName6", "firstName7", "firstName8", "firstName9", "firstName10"
+                },
+                {
+                    "lastName1", "lastName2", "lastName3", "lastName4", "lastName5",
+                    "lastName6", "lastName7", "lastName8", "lastName9", "lastName10"
+                },
+                {
+                    "firstFemaleName1", "firstFemaleName2", "firstFemaleName3", "firstFemaleName4", "firstFemaleName5",
+                    "firstFemaleName6", "firstFemaleName7", "firstFemaleName8", "firstFemaleName9", "firstFemaleName10"
+                },
+                {
+                    "lastFemaleName1", "lastFemaleName2", "lastFemaleName3", "lastFemaleName4", "lastFemaleName5",
+                    "lastFemaleName6", "lastFemaleName7", "lastFemaleName8", "lastFemaleName9", "lastFemaleName10"
+                }
+            }
         }
     };
+
     auto it = database.find(faction);
-    return (it != database.end()) ? &it->second :nullptr;
+    return (it != database.end()) ? &it->second : nullptr;
 }
 // For the wife and the children
 inline std::string GenerateName(FactionZone faction, bool bMale, bool bWithLastName = true) {

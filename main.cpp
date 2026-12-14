@@ -30,6 +30,7 @@
 #include "Decrees.h"
 #include "WinConditions.h"
 #include "FactionsAttributes.h"
+#include "NameGenerator.h"
 
 /*
 
@@ -9069,6 +9070,8 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     }
 
     int wifeVariantTextureIndex= 0;
+    std::string wifeName;// name of the current wife
+    std::string popupWifeName;// name shown in the bride / divorce panel
     bool bLeaderIsOld = false;
     bool bWifeIsOld = false; //if wife old she has a new portrait.
 
@@ -9084,7 +9087,8 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     //randomizer for the wife portrait per faction can be young or old
     void RollWifePortraitVariant() {
         popupWifeVariant = 1 + (int)SDL_rand(3); // 1 to 3
-        SDL_Log("Bride candidate variant: %d", popupWifeVariant);
+        popupWifeName = GenerateName(player.faction, false, false);
+        SDL_Log("Bride candidate variant: %d (%s)", popupWifeVariant, popupWifeName.c_str());
     }
     //fonction to call RollWifeVariant if true
     bool TryArrangeMarriage() {
@@ -9159,7 +9163,8 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     //placeholder ages until characters have a real age
     const int leaderAge = bLeaderIsOld ? 55 : 28;
     const int wifeAge = bWifeIsOld ? 45 : 20;
-    drawCharacter(leftFrame, bOffer ? "Bride" : "Former wife", GetWifePortraitTexture(popupWifeVariant), wifeAge);
+    const char* wifeLabel = popupWifeName.empty() ? (bOffer ? "Bride" : "Former wife") : popupWifeName.c_str();
+    drawCharacter(leftFrame, wifeLabel, GetWifePortraitTexture(popupWifeVariant), wifeAge);
     drawCharacter(rightFrame, GetLeaderName(), GetLeaderPortraitTexture(), leaderAge);
 
     //Buttons right under the frames, side by side
@@ -9253,6 +9258,7 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
                 marriagePopup = MarriagePopup::BrideOffer;
             } else {
                 popupWifeVariant = wifeVariantTextureIndex;
+                popupWifeName = wifeName;//same name for divorce
                 BreakUpMarriage();
                 marriagePopup = MarriagePopup::DivorceDone;
             }
@@ -9302,6 +9308,7 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     //break up marriage
     void BreakUpMarriage() {
         wifeVariantTextureIndex = 0;
+        wifeName.clear();//save space vector
         bWifeIsOld = false;
         bWifeIsPregnant = false;
         pregnancyTurnsRemaining = 0;
@@ -11798,6 +11805,24 @@ private:
             SDL_SetRenderDrawColor(renderer, 60, 85, 140, 255);
             SDL_RenderFillRect(renderer, &wifeSlot);
             SDL_RenderTexture(renderer, wifeTexture, nullptr, &wifeSlot);
+
+            //name plate for the wife same has leader
+            const float wifeCenterX = wifeSlot.x + wifeSlot.w / 2.f;
+            SDL_FRect wifeNamePlate = {wifeCenterX - plateWidth / 2.f, plateY, plateWidth, plateH};
+            if (!bMaxZoomOut) {
+                SDL_SetRenderDrawColor(renderer, 25, 25, 25, 240);
+                SDL_RenderFillRect(renderer, &wifeNamePlate);
+                SDL_SetRenderDrawColor(renderer, 160, 160, 160, 255);
+                SDL_RenderRect(renderer, &wifeNamePlate);
+            }
+            TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, 0);
+            TTF_SetTextString(gameFamilyHierarchyDescText, wifeName.c_str(), 0);
+            TTF_SetTextColor(gameFamilyHierarchyDescText, 240, 240, 240, 255);
+            int wifeTextWidth = 0, wifeTextHeight = 0;
+            TTF_GetTextSize(gameFamilyHierarchyDescText, &wifeTextWidth, &wifeTextHeight);
+            TTF_DrawRendererText(gameFamilyHierarchyDescText,
+                wifeNamePlate.x + (wifeNamePlate.w - wifeTextWidth) / 2.f,
+                wifeNamePlate.y + (wifeNamePlate.h - wifeTextHeight) / 2.f);
         } else {
             SDL_SetRenderDrawColor(renderer, 45, 45, 45, 255);
             SDL_RenderFillRect(renderer, &wifeSlot);
@@ -15074,6 +15099,7 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
                         if (SDL_PointInRectFloat(&MousePT, &app.takeHandButtonRect)) {
                             //gold was already spent at "Are you sure"
                             app.wifeVariantTextureIndex = app.popupWifeVariant;
+                            app.wifeName = app.popupWifeName;
                             app.bWifeIsOld = false;
                             app.marriagePopup = Popup::None;
                         }
