@@ -9002,6 +9002,13 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     SDL_FRect takeHandButtonRect = {665.f, 730.f, 285.f, 50.f};
     SDL_FRect turnDownButtonRect = {970.f, 730.f, 285.f, 50.f};
     Circle divorceDoneOkButton = {960.f, 800.f, 30.f};
+
+    //creation of baby
+    bool bWifeIsPregnant = false;
+    int pregnancyTurnsRemaining = 0;//time left
+    static constexpr int pregnancyDurationTurns = 9;//months/turns
+    static constexpr int pregnancyBaseChance = 2;//20 % chance base to be pregnant
+    static constexpr int pregnancyChanceOutOf = 10;//out of 10
     //FAMILY TREE view (pan + zoom)
     //enum to show the right ui if clicked on the leader, wife, child, normal (for 4 different ui type)
     enum class FamilyHierarchyUIType {
@@ -9296,7 +9303,56 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     void BreakUpMarriage() {
         wifeVariantTextureIndex = 0;
         bWifeIsOld = false;
+        bWifeIsPregnant = false;
+        pregnancyTurnsRemaining = 0;
         selectedFamilyCharacter = FamilyHierarchyUIType::Leader;
+    }
+
+    //function that verify if married or if already pregnant, each turn there will be a chance for the wife to be pregnant with baby
+    bool WifeCanBePregnant() {
+        return HasAlreadyWife() && !bWifeIsPregnant; //already has a wife and is not pregnant yet
+    }
+    //each turn, the wife has a chance to be pregnant around ~20% and some character trait (wife) will could increase this chance or reduce this chance amount.
+    bool PregnancyRandomizer() {
+        int baseChance = pregnancyBaseChance;
+        //TODO: TRAIT CWOMEN CAN INCREASE THE CHANCE OR REDUCE IT
+        baseChance = std::clamp(baseChance, 0, pregnancyChanceOutOf);
+
+        int roll = (int)SDL_rand(pregnancyChanceOutOf);//roll a number between 1 and 10
+        return roll < baseChance;
+    }
+    void StartPregnancy() {
+        bWifeIsPregnant = true;
+        pregnancyTurnsRemaining = pregnancyDurationTurns;
+        SDL_Log("The wife is pregnant baby in %d turns", pregnancyTurnsRemaining);
+    }
+    //BABY BORN natural, adopted, bastard
+    void OnBabyBorn() {
+        bWifeIsPregnant = false;
+        pregnancyTurnsRemaining = 0;
+        SDL_Log("A baby is born");
+        //TODO ADD A CHANCE FOR THE BABY TO BE A BASTARD
+    }
+
+    //TO call at the end of each turn to decrease the turn amount.
+    void ProcessPregnancyEachTurn() {
+        //character has no wife return
+        if (!HasAlreadyWife()) {
+            bWifeIsPregnant = false;
+            pregnancyTurnsRemaining = 0;
+            return;
+        }
+        //already pregnant
+        if (bWifeIsPregnant) {
+            pregnancyTurnsRemaining --;
+            SDL_Log("Pregnancy: %d turn(s) remaining", pregnancyTurnsRemaining);
+            if (pregnancyTurnsRemaining <= 0) OnBabyBorn();//when no longer turn remainings calls the OnBabyBorn
+            return;
+        }
+        //not pregnant yet but has a wife
+        if (WifeCanBePregnant() && PregnancyRandomizer()) {
+            StartPregnancy();
+        }
     }
 
 private:
@@ -14316,6 +14372,8 @@ public:
         }
 
         ProcessTradeAgreementsForTurn();
+        ProcessPregnancyEachTurn();
+
         //POPULATION
         //population increase each turn based on base random bonus + building bonus
         int buildingPeasantryBonus = 0;
