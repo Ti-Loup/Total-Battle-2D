@@ -11830,6 +11830,28 @@ private:
         SDL_SetRenderDrawColor(renderer, 110, 120, 150, 255);
         SDL_RenderRect(renderer, &wifeSlot);
 
+        //bottom rect to show this binome (leader + wife)
+        {
+            const float binomeLineThickness = std::max(1.f, std::round(2.f * fTreeZoom));
+            const float binomeGapBelowPlate = 6.f * fTreeZoom;// space between the name plates and the bar
+            const float binomeStemLength= 28.f * fTreeZoom;// vertical line going down to the children bar
+
+            const float binomeLeft = leaderPortrait.x;
+            const float binomeRight = wifeSlot.x + wifeSlot.w;
+            const float binomeY = std::round(plateY + plateH + binomeGapBelowPlate);
+
+            SDL_SetRenderDrawColor(renderer, 170, 170, 170, 255);
+
+            // horizontal bar under both characters
+            SDL_FRect bottomOneFamilyRect = {binomeLeft, binomeY, binomeRight - binomeLeft, binomeLineThickness};
+            SDL_RenderFillRect(renderer, &bottomOneFamilyRect);
+
+            // vertical stem in the middle of the bar
+            float binomeCenterX = binomeLeft + (binomeRight - binomeLeft) / 2.f;
+            SDL_FRect binomeStemRect = {std::round(binomeCenterX - binomeLineThickness / 2.f),binomeY,binomeLineThickness,binomeStemLength};
+            SDL_RenderFillRect(renderer, &binomeStemRect);
+        }
+
         //save rects position
         leaderCardRect = leaderPortrait;
         wifeCardRect = wifeSlot;
