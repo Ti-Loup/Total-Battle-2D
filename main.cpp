@@ -9088,11 +9088,13 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     }
 
     int wifeVariantTextureIndex= 0;
+    int nobleVariantTextureIndex = 0;//for textures of the nobles
     std::string wifeName;// name of the current wife
     std::string popupWifeName;// name shown in the bride / divorce panel
 
     bool bLeaderIsOld = false;
     bool bWifeIsOld = false; //if wife old she has a new portrait.
+    bool bNobleIsOld = false; //if the noble is old
 
     static constexpr int wifeMarriageCost = 500; //price to get married
     bool HasAlreadyWife() const{
@@ -9356,11 +9358,11 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     void OnBabyBorn() {
         bWifeIsPregnant = false;
         pregnancyTurnsRemaining = 0;
-        FamilyChild baby;
-        baby.bMale = (SDL_rand(2) == 0);//1 chance out of 2 to be a male or a female
-        baby.babyName = GenerateName(player.faction, baby.bMale, false);
-        baby.push_back(baby);
-        SDL_Log("A baby is born: %s", baby.babyName.c_str());
+        FamilyChild newBaby;
+        newBaby.bMale = (SDL_rand(2) == 0);//1 chance out of 2 to be a male or a female
+        newBaby.babyName = GenerateName(player.faction, newBaby.bMale, false);
+        baby.push_back(newBaby);
+        SDL_Log("A baby is born: %s", newBaby.babyName.c_str());
         //TODO ADD A CHANCE FOR THE BABY TO BE A BASTARD
     }
 
@@ -11745,25 +11747,46 @@ private:
 
     //Portrait of a random wife when ask for marriage
     SDL_Texture *GetWifePortraitTexture(int variant = -1) {
-        if (variant == -1) variant = wifeVariantTextureIndex;
-        if (variant < 1) return nullptr;
+    if (variant == -1) variant = wifeVariantTextureIndex;
+    if (variant < 1) return nullptr;
 
-        SDL_Texture* youngWifeVariants[3] = {
-            knightFemaleVariant1CharacterPortraitTexture,
-            knightFemaleVariant2CharacterPortraitTexture,
-            knightFemaleVariant3CharacterPortraitTexture
-        };
-        SDL_Texture* oldWifeVariants[3] = {
-            knightFemaleOldVariant1CharacterPortraitTexture,
-            knightFemaleOldVariant2CharacterPortraitTexture,
-            knightFemaleOldVariant3CharacterPortraitTexture
-        };
+    const int i = std::clamp(variant, 1, 3) - 1;
 
-        int i = std::clamp(variant, 1, 3);
-        SDL_Texture* texture = bWifeIsOld ? oldWifeVariants[i - 1] : youngWifeVariants[i - 1];
+    SDL_Texture* youngWifeVariants[3] = {nullptr, nullptr, nullptr};
+    SDL_Texture* oldWifeVariants[3]   = {nullptr, nullptr, nullptr};
 
-        return texture ? texture : knightFemaleVariant1CharacterPortraitTexture;
+    switch (player.faction) {
+        case FactionZone::Knight:
+            youngWifeVariants[0] = knightFemaleVariant1CharacterPortraitTexture;
+            youngWifeVariants[1] = knightFemaleVariant2CharacterPortraitTexture;
+            youngWifeVariants[2] = knightFemaleVariant3CharacterPortraitTexture;
+            oldWifeVariants[0] = knightFemaleOldVariant1CharacterPortraitTexture;
+            oldWifeVariants[1] = knightFemaleOldVariant2CharacterPortraitTexture;
+            oldWifeVariants[2] = knightFemaleOldVariant3CharacterPortraitTexture;
+            break;
+        case FactionZone::Viking:
+            youngWifeVariants[0] = vikingFemaleVariant1CharacterPortraitTexture;
+            youngWifeVariants[1] = vikingFemaleVariant2CharacterPortraitTexture;
+            youngWifeVariants[2] = vikingFemaleVariant3CharacterPortraitTexture;
+            oldWifeVariants[0] = vikingFemaleOldVariant1CharacterPortraitTexture;
+            oldWifeVariants[1] = vikingFemaleOldVariant2CharacterPortraitTexture;
+            oldWifeVariants[2] = vikingFemaleOldVariant3CharacterPortraitTexture;
+            break;
+        case FactionZone::Samurai:
+            youngWifeVariants[0] = samuraiFemaleVariant1CharacterPortraitTexture;
+            youngWifeVariants[1] = samuraiFemaleVariant2CharacterPortraitTexture;
+            youngWifeVariants[2] = samuraiFemaleVariant3CharacterPortraitTexture;
+            oldWifeVariants[0] = samuraiFemaleOldVariant1CharacterPortraitTexture;
+            oldWifeVariants[1] = samuraiFemaleOldVariant2CharacterPortraitTexture;
+            oldWifeVariants[2] = samuraiFemaleOldVariant3CharacterPortraitTexture;
+            break;
+        default: break;
     }
+
+    SDL_Texture* texture = bWifeIsOld ? oldWifeVariants[i] : youngWifeVariants[i];
+    if (!texture) texture = youngWifeVariants[0];//first young variant of the same faction
+    return texture ? texture : knightFemaleVariant1CharacterPortraitTexture;
+}
 
     //Portrait of the baby
     SDL_Texture *GetBabyPortraitTexture() {
@@ -11775,9 +11798,86 @@ private:
         }
     }
     //portrait of the young to do after
+    SDL_Texture *GetYoungPortraitTexture(bool bYoungIsMale) {
+        switch (player.faction) {
+            case FactionZone::Knight: return bYoungIsMale ? knightYoungMaleCharacterPortraitTexture : knightYoungFemaleCharacterPortraitTexture;
+            case FactionZone::Viking: return bYoungIsMale ? vikingYoungMaleCharacterPortraitTexture : vikingYoungFemaleCharacterPortraitTexture;
+            case FactionZone::Samurai: return bYoungIsMale ? samuraiYoungMaleCharacterPortraitTexture : samuraiYoungFemaleCharacterPortraitTexture;
+            default: return nullptr;
+        }
+    }
+    //portrait of the young general variants && old general variants when old. only male ...females become female variants in wife portrait
+    SDL_Texture *GetNoblePortraitTexture(int variant = -1, bool bNobleIsLeader = false) {
+        if (variant == -1) variant = nobleVariantTextureIndex;
+        if (variant < 1) return nullptr;
+        const int i = std::clamp(variant, 1, 3) - 1;
 
-    //portrait of the young general variants && old general variants when old.
+        SDL_Texture *youngVariants[3] = {nullptr, nullptr, nullptr};
+        SDL_Texture *oldVariants[3] = {nullptr, nullptr, nullptr};
 
+        switch (player.faction) {
+            case FactionZone::Knight:
+                if (bNobleIsLeader) {
+                    //only male can be leader
+                    youngVariants[0] = knightMaleLeaderVariant1CharacterPortraitTexture;
+                    youngVariants[1] = knightMaleLeaderVariant2CharacterPortraitTexture;
+                    youngVariants[2] = knightMaleLeaderVariant3CharacterPortraitTexture;
+                    oldVariants[0] = knightMaleLeaderOldVariant1CharacterPortraitTexture;
+                    oldVariants[1] = knightMaleLeaderOldVariant2CharacterPortraitTexture;
+                    oldVariants[2] = knightMaleLeaderOldVariant3CharacterPortraitTexture;
+                } else {
+                    youngVariants[0] = knightMaleVariant1CharacterPortraitTexture;
+                    youngVariants[1] = knightMaleVariant2CharacterPortraitTexture;
+                    youngVariants[2] = knightMaleVariant3CharacterPortraitTexture;
+                    oldVariants[0] = knightMaleOldVariant1CharacterPortraitTexture;
+                    oldVariants[1] = knightMaleOldVariant2CharacterPortraitTexture;
+                    oldVariants[2] = knightMaleOldVariant3CharacterPortraitTexture;
+                }
+                break;
+            case FactionZone::Viking:
+                if (bNobleIsLeader) {
+                    youngVariants[0] = vikingMaleLeaderVariant1CharacterPortraitTexture;
+                    youngVariants[1] = vikingMaleLeaderVariant2CharacterPortraitTexture;
+                    youngVariants[2] = vikingMaleLeaderVariant3CharacterPortraitTexture;
+                    oldVariants[0] = vikingMaleLeaderOldVariant1CharacterPortraitTexture;
+                    oldVariants[1] = vikingMaleLeaderOldVariant2CharacterPortraitTexture;
+                    oldVariants[2] = vikingMaleLeaderOldVariant3CharacterPortraitTexture;
+                } else {
+                    youngVariants[0] = vikingMaleVariant1CharacterPortraitTexture;
+                    youngVariants[1] = vikingMaleVariant2CharacterPortraitTexture;
+                    youngVariants[2] = vikingMaleVariant3CharacterPortraitTexture;
+                    oldVariants[0] = vikingMaleOldVariant1CharacterPortraitTexture;
+                    oldVariants[1] = vikingMaleOldVariant2CharacterPortraitTexture;
+                    oldVariants[2] = vikingMaleOldVariant3CharacterPortraitTexture;
+                }
+                break;
+            case FactionZone::Samurai:
+                if (bNobleIsLeader) {
+                    youngVariants[0] = samuraiMaleLeaderVariant1CharacterPortraitTexture;
+                    youngVariants[1] = samuraiMaleLeaderVariant2CharacterPortraitTexture;
+                    youngVariants[2] = samuraiMaleLeaderVariant3CharacterPortraitTexture;
+                    oldVariants[0] = samuraiMaleLeaderOldVariant1CharacterPortraitTexture;
+                    oldVariants[1] = samuraiMaleLeaderOldVariant2CharacterPortraitTexture;
+                    oldVariants[2] = samuraiMaleLeaderOldVariant3CharacterPortraitTexture;
+                } else {
+                    youngVariants[0] = samuraiMaleVariant1CharacterPortraitTexture;
+                    youngVariants[1] = samuraiMaleVariant2CharacterPortraitTexture;
+                    youngVariants[2] = samuraiMaleVariant3CharacterPortraitTexture;
+                    oldVariants[0] = samuraiMaleOldVariant1CharacterPortraitTexture;
+                    oldVariants[1] = samuraiMaleOldVariant2CharacterPortraitTexture;
+                    oldVariants[2] = samuraiMaleOldVariant3CharacterPortraitTexture;
+                }
+                break;
+            default: break;
+        }
+
+        SDL_Texture *texture = bNobleIsOld ? oldVariants[i] : youngVariants[i];
+        if (!texture) texture = youngVariants[i]; // old texture missing
+        if (!texture) texture = youngVariants[0]; // first young variant of the same faction
+        if (texture) return texture;
+
+        return bNobleIsLeader? knightMaleLeaderVariant1CharacterPortraitTexture: knightMaleVariant1CharacterPortraitTexture;
+    }
 
 //Draws the tree inside the viewport with pan + zoom.
     void RenderFamilyTree(const SDL_FRect& viewport) {
@@ -11909,7 +12009,7 @@ private:
                 const float babyStartX = binomeCenterX - babyTotalW / 2.f;
 
                 // male is left slot, female right slot
-                auto childCardX = [&](int i) {
+                auto babyCardX = [&](int i) {
                     float coupleX = babyStartX + i * (babyCoupleW + babyGap);
                     return baby[i].bMale ? coupleX : coupleX + babyCoupleW - babyCardW;
                 };
@@ -11918,7 +12018,7 @@ private:
                 float barLeft = binomeCenterX;
                 float barRight = binomeCenterX;
                 for (int i = 0; i < babyCount; i++) {
-                    float cx = childCardX(i) + babyCardW / 2.f;
+                    float cx = babyCardX(i) + babyCardW / 2.f;
                     barLeft = std::min(barLeft, cx);
                     barRight = std::max(barRight, cx);
                 }
@@ -11930,7 +12030,7 @@ private:
 
                 for (int i = 0; i < babyCount; i++) {
                     const float coupleX = babyStartX + i * (babyCoupleW + babyGap);
-                    const float cardX = childCardX(i);
+                    const float cardX = babyCardX(i);
                     const float babyCenterX = cardX + babyCardW / 2.f;
                     const bool bBabyMale = baby[i].bMale;
 
