@@ -9010,15 +9010,33 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     static constexpr int pregnancyDurationTurns = 9;//months/turns
     static constexpr int pregnancyBaseChance = 2;//20 % chance base to be pregnant
     static constexpr int pregnancyChanceOutOf = 10;//out of 10
+    struct FamilyChild {
+        std::string babyName;
+        bool bMale = true;
+    };
+    std::vector<FamilyChild> baby;
     //FAMILY TREE view (pan + zoom)
     //enum to show the right ui if clicked on the leader, wife, child, normal (for 4 different ui type)
     enum class FamilyHierarchyUIType {
-        Leader, Wife, Children, Noble,
+        Leader, Wife, BabyChild, YoungChild, Noble,
     };
     SDL_FRect arrangeMBreakUpMButtonRect = {0.f, 0.f, 0.f, 0.f};
     FamilyHierarchyUIType selectedFamilyCharacter = FamilyHierarchyUIType::Leader;//default selecting the Leader
     SDL_FRect leaderCardRect = {0.f, 0.f, 0.f, 0.f};
     SDL_FRect wifeCardRect = {0.f, 0.f, 0.f, 0.f};
+    //baby
+    int selectedBabyIndex = -1;
+    std::vector<SDL_FRect> babyCardRects;
+    //index of the child card under the point, -1 if none
+    int GetBabyCardIndexAt(const SDL_FPoint& pt) const {
+        if (!SDL_PointInRectFloat(&pt, &familyTreeViewportRect)) return -1; // cards clipped by the viewport aren't clickable
+        for (int i = 0; i < (int)babyCardRects.size(); i++) {
+            if (SDL_PointInRectFloat(&pt, &babyCardRects[i])) return i;
+        }
+        return -1;
+    }
+    //young
+    //adults
     SDL_FRect outerCharacterSelectRect = {0.f, 0.f, 0.f, 0.f};
     SDL_FRect familyTreeViewportRect = {0.f, 0.f, 0.f, 0.f}; // filled every frame by RenderFamilyTree
     float familyTreeZoom = 1.f;
@@ -9072,6 +9090,7 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     int wifeVariantTextureIndex= 0;
     std::string wifeName;// name of the current wife
     std::string popupWifeName;// name shown in the bride / divorce panel
+
     bool bLeaderIsOld = false;
     bool bWifeIsOld = false; //if wife old she has a new portrait.
 
@@ -9337,7 +9356,11 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     void OnBabyBorn() {
         bWifeIsPregnant = false;
         pregnancyTurnsRemaining = 0;
-        SDL_Log("A baby is born");
+        FamilyChild baby;
+        baby.bMale = (SDL_rand(2) == 0);//1 chance out of 2 to be a male or a female
+        baby.babyName = GenerateName(player.faction, baby.bMale, false);
+        baby.push_back(baby);
+        SDL_Log("A baby is born: %s", baby.babyName.c_str());
         //TODO ADD A CHANCE FOR THE BABY TO BE A BASTARD
     }
 
@@ -11741,6 +11764,21 @@ private:
 
         return texture ? texture : knightFemaleVariant1CharacterPortraitTexture;
     }
+
+    //Portrait of the baby
+    SDL_Texture *GetBabyPortraitTexture() {
+        switch (player.faction) {
+            case FactionZone::Knight: return knightBabyCharacterPortraitTexture;
+            case FactionZone::Viking: return vikingBabyCharacterPortraitTexture;
+            case FactionZone::Samurai: return samuraiBabyCharacterPortraitTexture;
+            default: return nullptr;
+        }
+    }
+    //portrait of the young to do after
+
+    //portrait of the young general variants && old general variants when old.
+
+
 //Draws the tree inside the viewport with pan + zoom.
     void RenderFamilyTree(const SDL_FRect& viewport) {
         familyTreeViewportRect = viewport;
@@ -11850,18 +11888,119 @@ private:
             float binomeCenterX = binomeLeft + (binomeRight - binomeLeft) / 2.f;
             SDL_FRect binomeStemRect = {std::round(binomeCenterX - binomeLineThickness / 2.f),binomeY,binomeLineThickness,binomeStemLength};
             SDL_RenderFillRect(renderer, &binomeStemRect);
+
+
+            //Next binome for the baby. baby must have a name depending on gender.
+
+            babyCardRects.clear();
+            const int babyCount = (int)baby.size();
+            if (babyCount > 0) {
+                const float babyCardW = cardW * fTreeZoom;
+                const float babyCardH = cardH * fTreeZoom;
+                const float babyButtonSize = marriageBreakUPButtonSize;
+                // same layout as leader + wife.
+                // card, gap, button space, for the baby
+                const float babyCoupleW = babyCardW * 2.f + marriageBreakUpGap * 2.f + babyButtonSize;
+                const float babyGap = 40.f * fTreeZoom;
+                const float babyDropLength = 22.f * fTreeZoom;
+                const float babyBarY = std::round(binomeY + binomeStemLength);
+                const float babyTopY = babyBarY + babyDropLength;
+                const float babyTotalW = babyCount * babyCoupleW + (babyCount - 1) * babyGap;
+                const float babyStartX = binomeCenterX - babyTotalW / 2.f;
+
+                // male is left slot, female right slot
+                auto childCardX = [&](int i) {
+                    float coupleX = babyStartX + i * (babyCoupleW + babyGap);
+                    return baby[i].bMale ? coupleX : coupleX + babyCoupleW - babyCardW;
+                };
+
+                // Horizontal bar
+                float barLeft = binomeCenterX;
+                float barRight = binomeCenterX;
+                for (int i = 0; i < babyCount; i++) {
+                    float cx = childCardX(i) + babyCardW / 2.f;
+                    barLeft = std::min(barLeft, cx);
+                    barRight = std::max(barRight, cx);
+                }
+                SDL_SetRenderDrawColor(renderer, 170, 170, 170, 255);
+                if (barRight - barLeft > 0.5f) {
+                    SDL_FRect childrenBar = {std::round(barLeft - binomeLineThickness / 2.f), babyBarY, (barRight - barLeft) + binomeLineThickness, binomeLineThickness};
+                    SDL_RenderFillRect(renderer, &childrenBar);
+                }
+
+                for (int i = 0; i < babyCount; i++) {
+                    const float coupleX = babyStartX + i * (babyCoupleW + babyGap);
+                    const float cardX = childCardX(i);
+                    const float babyCenterX = cardX + babyCardW / 2.f;
+                    const bool bBabyMale = baby[i].bMale;
+
+                    //vertical drop from the bar down to this child's card
+                    SDL_SetRenderDrawColor(renderer, 170, 170, 170, 255);
+                    SDL_FRect babyDrop = {std::round(babyCenterX - binomeLineThickness / 2.f), babyBarY, binomeLineThickness, babyDropLength};
+                    SDL_RenderFillRect(renderer, &babyDrop);
+
+                    SDL_FRect babyCard = {cardX, babyTopY, babyCardW, babyCardH};
+                    float emptyX = bBabyMale ? (coupleX + babyCoupleW - babyCardW) : coupleX;
+                    SDL_FRect emptySlot = {emptyX, babyTopY, babyCardW, babyCardH};
+
+                    // empty slot (future spouse), no marriage icon for babies / young people
+                    SDL_SetRenderDrawColor(renderer, 45, 45, 45, 255);
+                    SDL_RenderFillRect(renderer, &emptySlot);
+                    SDL_SetRenderDrawColor(renderer, 110, 120, 150, 255);
+                    SDL_RenderRect(renderer, &emptySlot);
+
+                    // the child
+                    SDL_SetRenderDrawColor(renderer, 60, 85, 140, 255);
+                    SDL_RenderFillRect(renderer, &babyCard);
+                    if (SDL_Texture* babyTexture = GetBabyPortraitTexture()) SDL_RenderTexture(renderer, babyTexture, nullptr, &babyCard);
+                    SDL_SetRenderDrawColor(renderer, 110, 120, 150, 255);
+                    SDL_RenderRect(renderer, &babyCard);
+                    babyCardRects.push_back(babyCard);
+
+                    //name plate under the child
+                    const float babyPlateY = babyTopY + babyCardH + 2.f;
+                    SDL_FRect babyPlate = {babyCenterX - plateWidth / 2.f, babyPlateY, plateWidth, plateH};
+                    if (!bMaxZoomOut) {
+                        SDL_SetRenderDrawColor(renderer, 25, 25, 25, 240);
+                        SDL_RenderFillRect(renderer, &babyPlate);
+                        SDL_SetRenderDrawColor(renderer, 160, 160, 160, 255);
+                        SDL_RenderRect(renderer, &babyPlate);
+                    }
+                    TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, 0);
+                    TTF_SetTextString(gameFamilyHierarchyDescText, baby[i].babyName.c_str(), 0);
+                    TTF_SetTextColor(gameFamilyHierarchyDescText, 240, 240, 240, 255);
+                    int babyNameW = 0,  babyNameH = 0;
+                    TTF_GetTextSize(gameFamilyHierarchyDescText, &babyNameW, & babyNameH);
+                    TTF_DrawRendererText(gameFamilyHierarchyDescText,babyPlate.x + (babyPlate.w - babyNameW) / 2.f,babyPlate.y + (babyPlate.h - babyNameH) / 2.f);
+
+                    // line under the baby's binome
+                    const float  babyBinomeY = std::round(babyPlateY + plateH + binomeGapBelowPlate);
+                    SDL_SetRenderDrawColor(renderer, 170, 170, 170, 255);
+                    SDL_FRect childBinomeBar = {coupleX, babyBinomeY, babyCoupleW, binomeLineThickness};
+                    SDL_RenderFillRect(renderer, &childBinomeBar);
+                }
+            }
         }
 
         //save rects position
         leaderCardRect = leaderPortrait;
         wifeCardRect = wifeSlot;
 
+
         //selected character card style can change based on the one selected
         //start already selected the leader
-        if (selectedFamilyCharacter == FamilyHierarchyUIType::Wife && !GetWifePortraitTexture()) {//if the wife is selected but theres no wife leader instead
+        if (selectedFamilyCharacter == FamilyHierarchyUIType::Wife && !GetWifePortraitTexture()) {
             selectedFamilyCharacter = FamilyHierarchyUIType::Leader;
         }
-        const SDL_FRect& selectedCard = (selectedFamilyCharacter == FamilyHierarchyUIType::Wife) ? wifeCardRect : leaderCardRect;
+        if (selectedFamilyCharacter == FamilyHierarchyUIType::BabyChild &&
+            (selectedBabyIndex < 0 || selectedBabyIndex >= (int)babyCardRects.size())) {
+            selectedFamilyCharacter = FamilyHierarchyUIType::Leader;
+            }
+        // pick the card after valide
+        const SDL_FRect* selectedCardPtr = &leaderCardRect;
+        if (selectedFamilyCharacter == FamilyHierarchyUIType::Wife) selectedCardPtr = &wifeCardRect;
+        else if (selectedFamilyCharacter == FamilyHierarchyUIType::BabyChild) selectedCardPtr = &babyCardRects[selectedBabyIndex];
+        const SDL_FRect& selectedCard = *selectedCardPtr;
 
         SDL_SetRenderDrawColor(renderer, 110, 170, 255, 255);
         SDL_RenderRect(renderer, &selectedCard);
@@ -15163,6 +15302,10 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
                 }
                 else if (app.wifeVariantTextureIndex >= 1 && SDL_PointInRectFloat(&MousePT, &app.wifeCardRect)) {
                     app.selectedFamilyCharacter = GameApp::FamilyHierarchyUIType::Wife;
+                }//select a child
+                else if (int clickedBaby = app.GetBabyCardIndexAt(MousePT); clickedBaby >= 0) {
+                    app.selectedFamilyCharacter = GameApp::FamilyHierarchyUIType::BabyChild;
+                    app.selectedBabyIndex = clickedBaby;
                 }
                 //FamilyTree viewport input
                 else if (SDL_PointInRectFloat(&MousePT, &app.familyTreeViewportRect)) {
