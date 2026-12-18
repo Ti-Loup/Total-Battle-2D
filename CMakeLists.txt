@@ -46,6 +46,8 @@ add_executable(TotalBattle2D main.cpp
         FactionsAttributes.h
         TextureLoader.h
         NameGenerator.h
+        Characters.cpp
+        Characters.h
 )
 
 target_include_directories(TotalBattle2D PRIVATE "${MIXER_PATH}/include")

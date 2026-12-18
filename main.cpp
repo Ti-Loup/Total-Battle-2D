@@ -31,6 +31,7 @@
 #include "WinConditions.h"
 #include "FactionsAttributes.h"
 #include "NameGenerator.h"
+#include "Characters.h"
 
 /*
 
