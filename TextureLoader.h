@@ -3168,116 +3168,116 @@ inline void GameApp::LoadTextures() {
         }
         SDL_SetTextureScaleMode(hierarchyOfficeKingCaptainIcon , SDL_SCALEMODE_NEAREST);
         //Wife traits icons
-                wifeTraitMidWifeIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/MidWife.png");
-                if (wifeTraitMidWifeIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitMidWifeIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitMidWifeIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitStrictIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Strict.png");
-                if (wifeTraitStrictIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitStrictIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitStrictIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitLoyalIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Loyal.png");
-                if (wifeTraitLoyalIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitLoyalIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitLoyalIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitFaithfulIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Faithful.png");
-                if (wifeTraitFaithfulIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitFaithfulIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitFaithfulIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitUnfaithfulIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Unfaithful.png");
-                if (wifeTraitUnfaithfulIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitUnfaithfulIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitUnfaithfulIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitWiseIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Wise.png");
-                if (wifeTraitWiseIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitWiseIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitWiseIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitDemandingIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Demanding.png");
-                if (wifeTraitDemandingIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitDemandingIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitDemandingIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitWastefulIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Wasteful.png");
-                if (wifeTraitWastefulIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitWastefulIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitWastefulIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitNaturalBeautyIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/NaturalBeauty.png");
-                if (wifeTraitNaturalBeautyIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitNaturalBeautyIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitNaturalBeautyIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitEducatedIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Educated.png");
-                if (wifeTraitEducatedIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitEducatedIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitEducatedIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitWellConnectedIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/WellConnected.png");
-                if (wifeTraitWellConnectedIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitWellConnectedIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitWellConnectedIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitSensibleIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Sensible.png");
-                if (wifeTraitSensibleIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitSensibleIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitSensibleIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitRenownedIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Renowned.png");
-                if (wifeTraitRenownedIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitRenownedIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitRenownedIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitWealthyIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Wealthy.png");
-                if (wifeTraitWealthyIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitWealthyIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitWealthyIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitCharmingIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Charming.png");
-                if (wifeTraitCharmingIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitCharmingIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitCharmingIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitUglyIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Ugly.png");
-                if (wifeTraitUglyIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitUglyIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitUglyIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitGossipIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Gossip.png");
-                if (wifeTraitGossipIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitGossipIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitGossipIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitArrogantIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Arrogant.png");
-                if (wifeTraitArrogantIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitArrogantIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitArrogantIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitNobleIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Noble.png");
-                if (wifeTraitNobleIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitNobleIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitNobleIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitAmbitiousIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Ambitious.png");
-                if (wifeTraitAmbitiousIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitAmbitiousIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitAmbitiousIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitOrganisedIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Organised.png");
-                if (wifeTraitOrganisedIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitOrganisedIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitOrganisedIconTexture, SDL_SCALEMODE_NEAREST);
-                wifeTraitBrutalIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Brutal.png");
-                if (wifeTraitBrutalIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wifeTraitBrutalIconTexture", SDL_GetError());
-                }
-                SDL_SetTextureScaleMode(wifeTraitBrutalIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitMidWifeIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/MidWife.png");
+        if (wifeTraitMidWifeIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitMidWifeIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitMidWifeIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitStrictIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Strict.png");
+        if (wifeTraitStrictIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitStrictIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitStrictIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitLoyalIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Loyal.png");
+        if (wifeTraitLoyalIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitLoyalIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitLoyalIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitFaithfulIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Faithful.png");
+        if (wifeTraitFaithfulIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitFaithfulIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitFaithfulIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitUnfaithfulIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Unfaithful.png");
+        if (wifeTraitUnfaithfulIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitUnfaithfulIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitUnfaithfulIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitWiseIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Wise.png");
+        if (wifeTraitWiseIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitWiseIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitWiseIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitDemandingIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Demanding.png");
+        if (wifeTraitDemandingIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitDemandingIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitDemandingIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitWastefulIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Wasteful.png");
+        if (wifeTraitWastefulIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitWastefulIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitWastefulIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitNaturalBeautyIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/NaturalBeauty.png");
+        if (wifeTraitNaturalBeautyIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitNaturalBeautyIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitNaturalBeautyIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitEducatedIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Educated.png");
+        if (wifeTraitEducatedIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitEducatedIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitEducatedIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitWellConnectedIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/WellConnected.png");
+        if (wifeTraitWellConnectedIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitWellConnectedIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitWellConnectedIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitSensibleIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Sensible.png");
+        if (wifeTraitSensibleIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitSensibleIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitSensibleIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitRenownedIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Renowned.png");
+        if (wifeTraitRenownedIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitRenownedIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitRenownedIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitWealthyIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Wealthy.png");
+        if (wifeTraitWealthyIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitWealthyIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitWealthyIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitCharmingIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Charming.png");
+        if (wifeTraitCharmingIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitCharmingIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitCharmingIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitUglyIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Ugly.png");
+        if (wifeTraitUglyIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitUglyIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitUglyIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitGossipIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Gossip.png");
+        if (wifeTraitGossipIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitGossipIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitGossipIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitArrogantIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Arrogant.png");
+        if (wifeTraitArrogantIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitArrogantIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitArrogantIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitNobleIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Noble.png");
+        if (wifeTraitNobleIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitNobleIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitNobleIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitAmbitiousIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Ambitious.png");
+        if (wifeTraitAmbitiousIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitAmbitiousIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitAmbitiousIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitOrganisedIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Organised.png");
+        if (wifeTraitOrganisedIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitOrganisedIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitOrganisedIconTexture, SDL_SCALEMODE_NEAREST);
+        wifeTraitBrutalIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Brutal.png");
+        if (wifeTraitBrutalIconTexture == nullptr) {
+            SDL_LogWarn(0, "failed to load texture wifeTraitBrutalIconTexture", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(wifeTraitBrutalIconTexture, SDL_SCALEMODE_NEAREST);
 }
 
 
