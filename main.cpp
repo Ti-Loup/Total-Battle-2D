@@ -916,10 +916,28 @@ public:
 
     //Characters
     //different wifes bonuses icon
-    //-
-    //-
-    //-
-    //-
+    SDL_Texture *wifeTraitMidWifeIconTexture = nullptr;//increase the chance to be pregnant(+20%) and if husband governor + 2 public order.
+    SDL_Texture *wifeTraitStrictIconTexture = nullptr;//+1 Command, +1 zeal, +1 loyalty
+    SDL_Texture *wifeTraitLoyalIconTexture = nullptr; //+2 Loyalty +2 faction Allegiance (local province)
+    SDL_Texture *wifeTraitFaithfulIconTexture = nullptr;//+2 public order (when husband governor), +1 Zeal, -50% Chance of having illegitimate children.
+    SDL_Texture *wifeTraitUnfaithfulIconTexture = nullptr;// -1 zeal -1 loyalty (husband) + +50% Chance of having illegitimate children.
+    SDL_Texture *wifeTraitWiseIconTexture = nullptr; //-2 zeal, -1 loyalty, minor diplomatic bonus towatds other factions
+    SDL_Texture *wifeTraitDemandingIconTexture = nullptr; // +2 zeal, -2 loyalty;
+    SDL_Texture *wifeTraitWastefulIconTexture = nullptr;//-1 Governance, + 20% corruption (husband when governing)
+    SDL_Texture *wifeTraitNaturalBeautyIconTexture = nullptr;//+1 Zeal, +20% change to have children
+    SDL_Texture *wifeTraitEducatedIconTexture = nullptr;//+1 Command +1 Governance + 20% ResearchRate (husband)
+    SDL_Texture *wifeTraitWellConnectedIconTexture = nullptr;//+1 Governance , +10% income (all) when husband governor
+    SDL_Texture *wifeTraitSensibleIconTexture = nullptr;//+1 Governance, +1 Zeal, +1 Loyalty
+    SDL_Texture *wifeTraitRenownedIconTexture = nullptr;// +1 Command +1 Governance
+    SDL_Texture *wifeTraitWealthyIconTexture = nullptr;//-10% Corruption (Husband governor), -1 loyalty, +10% Income (Commerce)(Husband governor)
+    SDL_Texture *wifeTraitCharmingIconTexture = nullptr;// +1 Influence
+    SDL_Texture *wifeTraitUglyIconTexture = nullptr;//-1 zeal, -20% having children , +20% having illegitimate children (husband)
+    SDL_Texture *wifeTraitGossipIconTexture = nullptr;//+2 usurper allegiance(local region), -1 Loyalty
+    SDL_Texture *wifeTraitArrogantIconTexture = nullptr;//+1 Command, -1 Governace, +1 Zeal
+    SDL_Texture *wifeTraitNobleIconTexture = nullptr;//+1 Influence, -1 Loyalty
+    SDL_Texture *wiseTraitAmbitiousIconTexture = nullptr;//+3 public order(governor), +2 to Usurper allegiance(local region), Minor diplomatic penalty towards all other factions
+    SDL_Texture *wiseTraitOrganisedIconTexture = nullptr;//+5 supplies(husband when commanding), +1 Siege holdout time
+    SDL_Texture *wiseTraitBrutalIconTexture = nullptr;//-3 public order, +1 Command, -1 loyalty
     //characters has abilities that can be deblock
 
 
