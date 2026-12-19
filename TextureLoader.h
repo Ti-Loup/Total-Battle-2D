@@ -3263,21 +3263,21 @@ inline void GameApp::LoadTextures() {
                     SDL_LogWarn(0, "failed to load texture wifeTraitNobleIconTexture", SDL_GetError());
                 }
                 SDL_SetTextureScaleMode(wifeTraitNobleIconTexture, SDL_SCALEMODE_NEAREST);
-                wiseTraitAmbitiousIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Ambitious.png");
-                if (wiseTraitAmbitiousIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wiseTraitAmbitiousIconTexture", SDL_GetError());
+                wifeTraitAmbitiousIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Ambitious.png");
+                if (wifeTraitAmbitiousIconTexture == nullptr) {
+                    SDL_LogWarn(0, "failed to load texture wifeTraitAmbitiousIconTexture", SDL_GetError());
                 }
-                SDL_SetTextureScaleMode(wiseTraitAmbitiousIconTexture, SDL_SCALEMODE_NEAREST);
-                wiseTraitOrganisedIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Organised.png");
-                if (wiseTraitOrganisedIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wiseTraitOrganisedIconTexture", SDL_GetError());
+                SDL_SetTextureScaleMode(wifeTraitAmbitiousIconTexture, SDL_SCALEMODE_NEAREST);
+                wifeTraitOrganisedIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Organised.png");
+                if (wifeTraitOrganisedIconTexture == nullptr) {
+                    SDL_LogWarn(0, "failed to load texture wifeTraitOrganisedIconTexture", SDL_GetError());
                 }
-                SDL_SetTextureScaleMode(wiseTraitOrganisedIconTexture, SDL_SCALEMODE_NEAREST);
-                wiseTraitBrutalIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Brutal.png");
-                if (wiseTraitBrutalIconTexture == nullptr) {
-                    SDL_LogWarn(0, "failed to load texture wiseTraitBrutalIconTexture", SDL_GetError());
+                SDL_SetTextureScaleMode(wifeTraitOrganisedIconTexture, SDL_SCALEMODE_NEAREST);
+                wifeTraitBrutalIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/Brutal.png");
+                if (wifeTraitBrutalIconTexture == nullptr) {
+                    SDL_LogWarn(0, "failed to load texture wifeTraitBrutalIconTexture", SDL_GetError());
                 }
-                SDL_SetTextureScaleMode(wiseTraitBrutalIconTexture, SDL_SCALEMODE_NEAREST);
+                SDL_SetTextureScaleMode(wifeTraitBrutalIconTexture, SDL_SCALEMODE_NEAREST);
 }
 
 
@@ -3370,8 +3370,8 @@ inline void GameApp::DestroyTextures() {
         &wifeTraitEducatedIconTexture, &wifeTraitWellConnectedIconTexture, &wifeTraitSensibleIconTexture,
         &wifeTraitRenownedIconTexture, &wifeTraitWealthyIconTexture, &wifeTraitCharmingIconTexture,
         &wifeTraitUglyIconTexture, &wifeTraitGossipIconTexture, &wifeTraitArrogantIconTexture,
-        &wifeTraitNobleIconTexture, &wiseTraitAmbitiousIconTexture, &wiseTraitOrganisedIconTexture,
-        &wiseTraitBrutalIconTexture,
+        &wifeTraitNobleIconTexture, &wifeTraitAmbitiousIconTexture, &wifeTraitOrganisedIconTexture,
+        &wifeTraitBrutalIconTexture,
 
         //Start king, jarl, daimyo
         &kingKnightStartYoungPortraitTexture, &kingKnightStartOldPortraitTexture,

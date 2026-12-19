@@ -935,9 +935,9 @@ public:
     SDL_Texture *wifeTraitGossipIconTexture = nullptr;//+2 usurper allegiance(local region), -1 Loyalty
     SDL_Texture *wifeTraitArrogantIconTexture = nullptr;//+1 Command, -1 Governace, +1 Zeal
     SDL_Texture *wifeTraitNobleIconTexture = nullptr;//+1 Influence, -1 Loyalty
-    SDL_Texture *wiseTraitAmbitiousIconTexture = nullptr;//+3 public order(governor), +2 to Usurper allegiance(local region), Minor diplomatic penalty towards all other factions
-    SDL_Texture *wiseTraitOrganisedIconTexture = nullptr;//+5 supplies(husband when commanding), +1 Siege holdout time
-    SDL_Texture *wiseTraitBrutalIconTexture = nullptr;//-3 public order, +1 Command, -1 loyalty
+    SDL_Texture *wifeTraitAmbitiousIconTexture = nullptr;//+3 public order(governor), +2 to Usurper allegiance(local region), Minor diplomatic penalty towards all other factions
+    SDL_Texture *wifeTraitOrganisedIconTexture = nullptr;//+5 supplies(husband when commanding), +1 Siege holdout time
+    SDL_Texture *wifeTraitBrutalIconTexture = nullptr;//-3 public order, +1 Command, -1 loyalty
     //characters has abilities that can be deblock
 
 
@@ -2250,6 +2250,37 @@ int GetWinConditionProgress(WinConditionCategory category, int objectiveIndex) {
         auto it = worldEventsIconTextures.find(currentWorldsEvent);
         return (it != worldEventsIconTextures.end()) ? it->second : nullptr;
     }
+    //Wife Trait Icon texture based on the enum
+    SDL_Texture *GetWifeTraitIcon(WifeTraitType iconType) {
+        switch (iconType) {
+            case WifeTraitType::MidWife: return wifeTraitMidWifeIconTexture;
+            case WifeTraitType::Strict: return wifeTraitStrictIconTexture;
+            case WifeTraitType::Loyal: return wifeTraitLoyalIconTexture;
+            case WifeTraitType::Faithful: return wifeTraitFaithfulIconTexture;
+            case WifeTraitType::Unfaithful: return wifeTraitUnfaithfulIconTexture;
+            case WifeTraitType::Wise: return wifeTraitWiseIconTexture;
+            case WifeTraitType::Demanding: return wifeTraitDemandingIconTexture;
+            case WifeTraitType::Wasteful: return wifeTraitWastefulIconTexture;
+            case WifeTraitType::NaturalBeauty: return wifeTraitNaturalBeautyIconTexture;
+            case WifeTraitType::Educated: return wifeTraitEducatedIconTexture;
+            case WifeTraitType::WellConnected: return wifeTraitWellConnectedIconTexture;
+            case WifeTraitType::Sensible: return wifeTraitSensibleIconTexture;
+            case WifeTraitType::Renowned: return wifeTraitRenownedIconTexture;
+            case WifeTraitType::Wealthy: return wifeTraitWealthyIconTexture;
+            case WifeTraitType::Charming: return wifeTraitCharmingIconTexture;
+            case WifeTraitType::Ugly: return wifeTraitUglyIconTexture;
+            case WifeTraitType::Gossip: return wifeTraitGossipIconTexture;
+            case WifeTraitType::Arrogant: return wifeTraitArrogantIconTexture;
+            case WifeTraitType::Noble: return wifeTraitNobleIconTexture;
+            case WifeTraitType::Ambitious: return wifeTraitAmbitiousIconTexture;
+            case WifeTraitType::Organised: return wifeTraitOrganisedIconTexture;
+            case WifeTraitType::Brutal: return wifeTraitBrutalIconTexture;
+        }
+        return nullptr;
+    }
+
+
+
 
     //To know if a building can be constructed here to show the hammer on settlement
     bool CanSettlementConstruct(const Settlement &s) {
