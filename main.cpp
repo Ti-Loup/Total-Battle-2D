@@ -2278,7 +2278,10 @@ int GetWinConditionProgress(WinConditionCategory category, int objectiveIndex) {
         }
         return nullptr;
     }
-
+    SDL_Texture *GetWifeTraitIconFromVariant(int textureVariant) {
+        if (textureVariant < 1 || textureVariant > 22) return nullptr;//if not a texture
+        return GetWifeTraitIcon((WifeTraitType)(textureVariant - 1));
+    }
 
 
 
@@ -9053,6 +9056,7 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     SDL_FRect takeHandButtonRect = {665.f, 730.f, 285.f, 50.f};
     SDL_FRect turnDownButtonRect = {970.f, 730.f, 285.f, 50.f};
     Circle divorceDoneOkButton = {960.f, 800.f, 30.f};
+    int popupWifeTraitVariant = 0;
 
     //creation of baby
     bool bWifeIsPregnant = false;
@@ -9138,6 +9142,7 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     }
 
     int wifeVariantTextureIndex= 0;
+    int wifeTraitVariantIndex = 0; //trait of the current wife
     int nobleVariantTextureIndex = 0;//for textures of the nobles
     std::string wifeName;// name of the current wife
     std::string popupWifeName;// name shown in the bride / divorce panel
@@ -9168,6 +9173,11 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
         if (!bCanPurchaseWifeAmount()) return false;
         marriagePopup = MarriagePopup::SeekWife;
         return true;
+    }
+    //Randomizer for the wife Trait
+    void RollWifeTraitVariant() {
+        popupWifeTraitVariant = 1 + (int)SDL_rand(22);//1 to 22 textures
+        SDL_Log("Wife Trait gain: %d", popupWifeTraitVariant);
     }
 
     void RenderMarriageResultPanel() {
@@ -9237,6 +9247,19 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     const char* wifeLabel = popupWifeName.empty() ? (bOffer ? "Bride" : "Former wife") : popupWifeName.c_str();
     drawCharacter(leftFrame, wifeLabel, GetWifePortraitTexture(popupWifeVariant), wifeAge);
     drawCharacter(rightFrame, GetLeaderName(), GetLeaderPortraitTexture(), leaderAge);
+
+    //TODO: Add the current level of the character. (influence, loyalty, governor)
+
+    //wife trait texture showing
+    const float wifeTraitIconSize = 50.f;
+    const float wifePortraitX = leftFrame.x + 35.f;
+    const float wifePortraitY = leftFrame.y + (leftFrame.h - 172.f) / 2.f;
+    const float wifePortraitW = 130.f;
+
+    SDL_FRect wifeTraitRect = {wifePortraitX + wifePortraitW + 14.f, wifePortraitY + wifePortraitW - 9.f, wifeTraitIconSize, wifeTraitIconSize};
+    if (SDL_Texture* traitTexture = GetWifeTraitIconFromVariant(popupWifeTraitVariant))
+        SDL_RenderTexture(renderer, traitTexture, nullptr, &wifeTraitRect);
+
 
     //Buttons right under the frames, side by side
     const float buttonW = 240.f, buttonH = 40.f, buttonGap = 6.f;
@@ -9326,10 +9349,12 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
                     return;
                 }
                 RollWifePortraitVariant();
+                RollWifeTraitVariant();
                 marriagePopup = MarriagePopup::BrideOffer;
             } else {
                 popupWifeVariant = wifeVariantTextureIndex;
                 popupWifeName = wifeName;//same name for divorce
+                popupWifeTraitVariant = wifeTraitVariantIndex;
                 BreakUpMarriage();
                 marriagePopup = MarriagePopup::DivorceDone;
             }
@@ -9379,6 +9404,7 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
     //break up marriage
     void BreakUpMarriage() {
         wifeVariantTextureIndex = 0;
+        wifeTraitVariantIndex = 0;//remove the trait variant
         wifeName.clear();//save space vector
         bWifeIsOld = false;
         bWifeIsPregnant = false;
@@ -15410,6 +15436,7 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
                         if (SDL_PointInRectFloat(&MousePT, &app.takeHandButtonRect)) {
                             //gold was already spent at "Are you sure"
                             app.wifeVariantTextureIndex = app.popupWifeVariant;
+                            app.wifeTraitVariantIndex = app.popupWifeTraitVariant;
                             app.wifeName = app.popupWifeName;
                             app.bWifeIsOld = false;
                             app.marriagePopup = Popup::None;
