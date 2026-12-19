@@ -9029,440 +9029,6 @@ bool HasCommonEnemyWithPlayer(FactionZone other) {
         return {220,60,60,255};
     }
 
-
-
-    //family tree& diplomacy connect
-    int playerFame = 0;//fame is general and for the player
-    int characterInfluence = 0;//influence per character. different for each
-    //when buttons are selected
-    bool bfamilyTreePoliticsSelectedButton = true; //for now
-    bool bGovernorsAndEstatesSelectedButton = false;
-    bool bRecordsSelectedButton = false;
-    bool bStatisticsSelectedButton = false;
-    //member type buttons (under the family tree area)
-    bool bMemberGeneralsSelectedButton = true;
-    bool bMemberGovernorsSelectedButton = false;
-    bool bMemberFamilyMembersSelectedButton = false;
-    SDL_FRect memberGeneralsButtonRect = {0.f, 0.f, 0.f, 0.f};
-    SDL_FRect memberGovernorsButtonRect = {0.f, 0.f, 0.f, 0.f};
-    SDL_FRect memberFamilyMembersButtonRect = {0.f, 0.f, 0.f, 0.f};
-
-    bool bPlayerConfirmSeekingWifeBrokeUp = false;
-    Circle confirmSeekingWifeBrokeUpButton = {0.f, 0.f, 0.f,};
-    enum class MarriagePopup { None, SeekWife, Divorce, BrideOffer, DivorceDone };
-    MarriagePopup marriagePopup = MarriagePopup::None;
-    Circle cancelSeekingWifeBrokeUpButton = {0.f, 0.f, 0.f};
-    int popupWifeVariant = 0; // woman shown in the second panel
-    SDL_FRect takeHandButtonRect = {665.f, 730.f, 285.f, 50.f};
-    SDL_FRect turnDownButtonRect = {970.f, 730.f, 285.f, 50.f};
-    Circle divorceDoneOkButton = {960.f, 800.f, 30.f};
-    int popupWifeTraitVariant = 0;
-
-    //creation of baby
-    bool bWifeIsPregnant = false;
-    int pregnancyTurnsRemaining = 0;//time left
-    static constexpr int pregnancyDurationTurns = 9;//months/turns
-    static constexpr int pregnancyBaseChance = 2;//20 % chance base to be pregnant
-    static constexpr int pregnancyChanceOutOf = 10;//out of 10
-    struct FamilyChild {
-        std::string babyName;
-        bool bMale = true;
-    };
-    std::vector<FamilyChild> baby;
-    //FAMILY TREE view (pan + zoom)
-    //enum to show the right ui if clicked on the leader, wife, child, normal (for 4 different ui type)
-    enum class FamilyHierarchyUIType {
-        Leader, Wife, BabyChild, YoungChild, Noble,
-    };
-    SDL_FRect arrangeMBreakUpMButtonRect = {0.f, 0.f, 0.f, 0.f};
-    FamilyHierarchyUIType selectedFamilyCharacter = FamilyHierarchyUIType::Leader;//default selecting the Leader
-    SDL_FRect leaderCardRect = {0.f, 0.f, 0.f, 0.f};
-    SDL_FRect wifeCardRect = {0.f, 0.f, 0.f, 0.f};
-    //baby
-    int selectedBabyIndex = -1;
-    std::vector<SDL_FRect> babyCardRects;
-    //index of the child card under the point, -1 if none
-    int GetBabyCardIndexAt(const SDL_FPoint& pt) const {
-        if (!SDL_PointInRectFloat(&pt, &familyTreeViewportRect)) return -1; // cards clipped by the viewport aren't clickable
-        for (int i = 0; i < (int)babyCardRects.size(); i++) {
-            if (SDL_PointInRectFloat(&pt, &babyCardRects[i])) return i;
-        }
-        return -1;
-    }
-    //young
-    //adults
-    SDL_FRect outerCharacterSelectRect = {0.f, 0.f, 0.f, 0.f};
-    SDL_FRect familyTreeViewportRect = {0.f, 0.f, 0.f, 0.f}; // filled every frame by RenderFamilyTree
-    float familyTreeZoom = 1.f;
-    float familyTreeMinZoom = 0.75f;
-    float familyTreeMaxZoom = 1.35f;
-    //Size of the tree in world units (leader = 0,0).
-    float familyTreeBoundsMinX = -150.f;
-    float familyTreeBoundsMaxX = 150.f;
-    float familyTreeBoundsMinY = 0.f;
-    float familyTreeBoundsMaxY = 200.f;
-
-    float familyTreePanX = 0.f; // offset in screen pixels
-    float familyTreePanY = 0.f;
-    bool  bIsDraggingFamilyTree = false;
-    float lastFamilyTreeDragX = 0.f;
-    float lastFamilyTreeDragY = 0.f;
-
-    void ResetFamilyTreeView() {
-        familyTreeZoom = 1.f;
-        familyTreePanX = 0.f;
-        familyTreePanY = 0.f;
-        bIsDraggingFamilyTree = false;
-    }
-
-    void ZoomFamilyTree(float factor, float /*mouseX*/, float /*mouseY*/) {
-        float oldZoom = familyTreeZoom;
-        float newZoom = std::clamp(oldZoom * factor, familyTreeMinZoom, familyTreeMaxZoom);
-        if (newZoom == oldZoom) return;
-
-        // World (0,0) is the top-center of the leader card, so the card's middle is cardH/2 below it.
-        // Must match cardH in RenderFamilyTree (82.f).
-        const float cardCenterWorldY = 82.f / 2.f;
-
-        // Keep the card's middle fixed on screen: X is already centered on the origin, only Y needs correcting.
-        familyTreePanY += cardCenterWorldY * (oldZoom - newZoom);
-
-        familyTreeZoom = newZoom;
-        ClampFamilyTreePan();
-    }
-
-    //Keeps the middle of the viewport inside the tree bounds, so you can't drift away forever
-    void ClampFamilyTreePan() {
-        const float z = familyTreeZoom;
-        float worldCenterX = std::clamp(-familyTreePanX / z, familyTreeBoundsMinX, familyTreeBoundsMaxX);
-        familyTreePanX = -worldCenterX * z;
-        float worldCenterY = (familyTreeViewportRect.h / 6.f - familyTreePanY) / z;
-        worldCenterY = std::clamp(worldCenterY, familyTreeBoundsMinY, familyTreeBoundsMaxY);
-        familyTreePanY = familyTreeViewportRect.h / 6.f - worldCenterY * z;
-    }
-
-    int wifeVariantTextureIndex= 0;
-    int wifeTraitVariantIndex = 0; //trait of the current wife
-    int nobleVariantTextureIndex = 0;//for textures of the nobles
-    std::string wifeName;// name of the current wife
-    std::string popupWifeName;// name shown in the bride / divorce panel
-
-    bool bLeaderIsOld = false;
-    bool bWifeIsOld = false; //if wife old she has a new portrait.
-    bool bNobleIsOld = false; //if the noble is old
-
-    static constexpr int wifeMarriageCost = 500; //price to get married
-    bool HasAlreadyWife() const{
-        return wifeVariantTextureIndex >= 1;
-    }
-    //bool fonction to determine if can buy a wife
-    bool bCanPurchaseWifeAmount() const {
-        return player.currentGold >= wifeMarriageCost;
-    }
-
-    //randomizer for the wife portrait per faction can be young or old
-    void RollWifePortraitVariant() {
-        popupWifeVariant = 1 + (int)SDL_rand(3); // 1 to 3
-        popupWifeName = GenerateName(player.faction, false, false);
-        SDL_Log("Bride candidate variant: %d (%s)", popupWifeVariant, popupWifeName.c_str());
-    }
-    //fonction to call RollWifeVariant if true
-    bool TryArrangeMarriage() {
-        //false
-        if (HasAlreadyWife()) return false;
-        if (!bCanPurchaseWifeAmount()) return false;
-        marriagePopup = MarriagePopup::SeekWife;
-        return true;
-    }
-    //Randomizer for the wife Trait
-    void RollWifeTraitVariant() {
-        popupWifeTraitVariant = 1 + (int)SDL_rand(22);//1 to 22 textures
-        SDL_Log("Wife Trait gain: %d", popupWifeTraitVariant);
-    }
-
-    void RenderMarriageResultPanel() {
-    const bool bOffer = marriagePopup == MarriagePopup::BrideOffer;
-    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-
-    //Main panel
-    SDL_FRect backgroundMarriageResultRect = {510.f, 230.f, 900.f, 550.f};
-    SDL_Texture* panel = knightBuildingConstructionBackgroundUITexture;
-    if (player.faction == FactionZone::Viking) panel = vikingBuildingConstructionBackgroundUITexture;
-    if (player.faction == FactionZone::Samurai) panel = samuraiBuildingConstructionBackgroundUITexture;
-    Render9GridTextureTiled(panel, backgroundMarriageResultRect, player.faction == FactionZone::Knight ? 12.f : 16.f, 2.f, 255);
-
-    auto centered = [&](const char* str, float cx, float cy) {
-        TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 0);
-        TTF_SetTextString(gameFamilyHierarchySousTitleText, str, 0);
-        TTF_SetTextColor(gameFamilyHierarchySousTitleText, 230, 225, 200, 255);
-        int w = 0, h = 0;
-        TTF_GetTextSize(gameFamilyHierarchySousTitleText, &w, &h);
-        TTF_DrawRendererText(gameFamilyHierarchySousTitleText, cx - w / 2.f, cy - h / 2.f);
-    };
-
-    //Title plate sitting on the top edge of the panel
-    SDL_FRect titlePlate = {960.f - 190.f, backgroundMarriageResultRect.y - 20.f, 380.f, 40.f};
-    SDL_SetRenderDrawColor(renderer, 20, 20, 20, 255);
-    SDL_RenderFillRect(renderer, &titlePlate);
-    SDL_SetRenderDrawColor(renderer, 140, 140, 140, 255);
-    SDL_RenderRect(renderer, &titlePlate);
-    centered(bOffer ? "A Worthy Bride" : "Divorce", 960.f, titlePlate.y + titlePlate.h / 2.f);
-
-    //One framed rect per character
-    const float frameW = 280.f, frameH = 250.f, frameGap = 30.f;
-    const float frameY = backgroundMarriageResultRect.y + 75.f;
-    SDL_FRect leftFrame  = {960.f - frameGap / 2.f - frameW, frameY, frameW, frameH};
-    SDL_FRect rightFrame = {960.f + frameGap / 2.f, frameY, frameW, frameH};
-
-    auto drawCharacter = [&](const SDL_FRect& frame, const char* name, SDL_Texture* portrait, int age) {
-        //name above the frame
-        centered(name, frame.x + frame.w / 2.f, frame.y - 25.f);
-
-        //frame
-        SDL_SetRenderDrawColor(renderer, 30, 30, 30, 255);
-        SDL_RenderFillRect(renderer, &frame);
-        SDL_SetRenderDrawColor(renderer, 140, 140, 140, 255);
-        SDL_RenderRect(renderer, &frame);
-
-        //portrait inside the frame
-        SDL_FRect portraitRect = {frame.x + 35.f, frame.y + (frame.h - 172.f) / 2.f, 130.f, 172.f};
-        SDL_SetRenderDrawColor(renderer, 60, 85, 140, 255);
-        SDL_RenderFillRect(renderer, &portraitRect);
-        if (portrait) SDL_RenderTexture(renderer, portrait, nullptr, &portraitRect);
-        SDL_SetRenderDrawColor(renderer, 140, 140, 140, 255);
-        SDL_RenderRect(renderer, &portraitRect);
-
-        //age next to the portrait ony place holder for now need character script
-        SDL_FRect ageIconRect = {portraitRect.x + portraitRect.w + 14.f, portraitRect.y, 18.f, 18.f};
-        if (gameTurnAmountTexture) SDL_RenderTexture(renderer, gameTurnAmountTexture, nullptr, &ageIconRect);
-        TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, 0);
-        TTF_SetTextString(gameFamilyHierarchyDescText, std::to_string(age).c_str(), 0);
-        TTF_SetTextColor(gameFamilyHierarchyDescText, 240, 240, 240, 255);
-        TTF_DrawRendererText(gameFamilyHierarchyDescText, ageIconRect.x + ageIconRect.w + 6.f, ageIconRect.y + 1.f);
-    };
-
-    //placeholder ages until characters have a real age
-    const int leaderAge = bLeaderIsOld ? 55 : 28;
-    const int wifeAge = bWifeIsOld ? 45 : 20;
-    const char* wifeLabel = popupWifeName.empty() ? (bOffer ? "Bride" : "Former wife") : popupWifeName.c_str();
-    drawCharacter(leftFrame, wifeLabel, GetWifePortraitTexture(popupWifeVariant), wifeAge);
-    drawCharacter(rightFrame, GetLeaderName(), GetLeaderPortraitTexture(), leaderAge);
-
-    //TODO: Add the current level of the character. (influence, loyalty, governor)
-
-    //wife trait texture showing
-    const float wifeTraitIconSize = 50.f;
-    const float wifePortraitX = leftFrame.x + 35.f;
-    const float wifePortraitY = leftFrame.y + (leftFrame.h - 172.f) / 2.f;
-    const float wifePortraitW = 130.f;
-
-    SDL_FRect wifeTraitRect = {wifePortraitX + wifePortraitW + 14.f, wifePortraitY + wifePortraitW - 9.f, wifeTraitIconSize, wifeTraitIconSize};
-    if (SDL_Texture* traitTexture = GetWifeTraitIconFromVariant(popupWifeTraitVariant))
-        SDL_RenderTexture(renderer, traitTexture, nullptr, &wifeTraitRect);
-
-
-    //Buttons right under the frames, side by side
-    const float buttonW = 240.f, buttonH = 40.f, buttonGap = 6.f;
-    const float buttonsY = frameY + frameH + 20.f;
-    takeHandButtonRect = {960.f - buttonGap / 2.f - buttonW, buttonsY, buttonW, buttonH};
-    turnDownButtonRect = {960.f + buttonGap / 2.f, buttonsY, buttonW, buttonH};
-    divorceDoneOkButton = {960.f, buttonsY + buttonH / 2.f, 30.f};
-
-    //Separator bar + message section at the bottom
-    //Separator bar under the buttons
-    SDL_FRect separatorBar = {backgroundMarriageResultRect.x + 4.f, buttonsY + buttonH + 18.f, backgroundMarriageResultRect.w - 8.f, 8.f};
-    SDL_SetRenderDrawColor(renderer, 70, 70, 70, 255);
-    SDL_RenderFillRect(renderer, &separatorBar);
-    SDL_SetRenderDrawColor(renderer, 120, 120, 120, 255);
-    SDL_RenderRect(renderer, &separatorBar);
-
-    //Section line that sits under the separator (top of the "Characters marry" area)
-    SDL_SetRenderDrawColor(renderer, 90, 90, 90, 255);
-    SDL_RenderLine(renderer, backgroundMarriageResultRect.x + 4.f, separatorBar.y + separatorBar.h + 6.f,
-                             backgroundMarriageResultRect.x + backgroundMarriageResultRect.w - 4.f, separatorBar.y + separatorBar.h + 6.f);
-
-    //Characters marry box icon + label
-    SDL_FRect actionBox = {960.f - 240.f, separatorBar.y + separatorBar.h + 16.f, 240.f, 62.f};
-    SDL_SetRenderDrawColor(renderer, 15, 15, 15, 255);
-    SDL_RenderFillRect(renderer, &actionBox);
-    SDL_SetRenderDrawColor(renderer, 150, 150, 150, 255);
-    SDL_RenderRect(renderer, &actionBox);
-
-    SDL_FRect actionIconRect = {actionBox.x + 10.f, actionBox.y + (actionBox.h - 24.f) / 2.f, 24.f, 24.f};
-    if (hierarchyFindWifeIcon) SDL_RenderTexture(renderer, hierarchyFindWifeIcon, nullptr, &actionIconRect);
-
-    const char* actionStr = bOffer ? "Characters marry" : "Characters divorce";
-    TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 0);
-    TTF_SetTextString(gameFamilyHierarchySousTitleText, actionStr, 0);
-    TTF_SetTextColor(gameFamilyHierarchySousTitleText, 240, 240, 240, 255);
-    int actionW = 0, actionH = 0;
-    TTF_GetTextSize(gameFamilyHierarchySousTitleText, &actionW, &actionH);
-    TTF_DrawRendererText(gameFamilyHierarchySousTitleText, actionIconRect.x + actionIconRect.w + 10.f, actionBox.y + (actionBox.h - actionH) / 2.f);
-
-    //Divider line then the message at the very bottom
-    float messageLineY = actionBox.y + actionBox.h + 16.f;
-    SDL_SetRenderDrawColor(renderer, 90, 90, 90, 255);
-    SDL_RenderLine(renderer, backgroundMarriageResultRect.x + 4.f, messageLineY, backgroundMarriageResultRect.x + backgroundMarriageResultRect.w - 4.f, messageLineY);
-
-    const char* messageStr = bOffer ? "This bride seems suitable! Will you take her hand?": "For good or ill, this marriage has been dissolved.";
-    TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 0);
-    TTF_SetTextString(gameFamilyHierarchySousTitleText, messageStr, 0);
-    TTF_SetTextColor(gameFamilyHierarchySousTitleText, 230, 225, 200, 255);
-    TTF_DrawRendererText(gameFamilyHierarchySousTitleText, backgroundMarriageResultRect.x + 30.f, messageLineY + 14.f);
-
-    if (!bOffer) {
-        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
-        RenderBoutonCercle(divorceDoneOkButton, nullptr, gameMakeDealTexture, 0, 0, 0);
-        return;
-    }
-
-    float mx, my, lx, ly;
-    SDL_GetMouseState(&mx, &my);
-    SDL_RenderCoordinatesFromWindow(renderer, mx, my, &lx, &ly);
-    SDL_FPoint mouse = {lx, ly};
-
-    auto drawButton = [&](const SDL_FRect& rect, const char* label) {
-        bool hovered = SDL_PointInRectFloat(&mouse, &rect);
-        SDL_SetRenderDrawColor(renderer, 0, hovered ? 60 : 0, hovered ? 220 : 100, 255);
-        SDL_RenderFillRect(renderer, &rect);
-        SDL_SetRenderDrawColor(renderer, 80, 150, 255, 255);
-        SDL_RenderRect(renderer, &rect);
-        centered(label, rect.x + rect.w / 2.f, rect.y + rect.h / 2.f);
-    };
-    drawButton(takeHandButtonRect, "Take her hand");
-    drawButton(turnDownButtonRect, "Turn her down");
-}
-
-
-    //makes a UI verification for the player if TryArrangeMarriage is true
-    void arrangeBrokeMarriageUiVerification() {
-        if (marriagePopup == MarriagePopup::None) return;
-
-        // accept check for both seeking and break up marriage
-        if (bPlayerConfirmSeekingWifeBrokeUp) {
-            if (marriagePopup == MarriagePopup::SeekWife) {
-                //the cost is paid as soon as the player accepts to seek a wife
-                if (!player.SpendGold(wifeMarriageCost)) {
-                    SDL_Log("Not enough gold to seek a wife! Need: %d", wifeMarriageCost);
-                    marriagePopup = MarriagePopup::None;
-                    bPlayerConfirmSeekingWifeBrokeUp = false;
-                    return;
-                }
-                RollWifePortraitVariant();
-                RollWifeTraitVariant();
-                marriagePopup = MarriagePopup::BrideOffer;
-            } else {
-                popupWifeVariant = wifeVariantTextureIndex;
-                popupWifeName = wifeName;//same name for divorce
-                popupWifeTraitVariant = wifeTraitVariantIndex;
-                BreakUpMarriage();
-                marriagePopup = MarriagePopup::DivorceDone;
-            }
-            bPlayerConfirmSeekingWifeBrokeUp = false;
-        }
-
-        // darken the background
-        SDL_FRect darkRect = {0.f, 0.f, 1920.f, 1080.f};
-        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 150);
-        SDL_RenderFillRect(renderer, &darkRect);
-
-        if (marriagePopup == MarriagePopup::BrideOffer || marriagePopup == MarriagePopup::DivorceDone) {
-            RenderMarriageResultPanel();
-            return;
-        }
-
-        // popup panel
-        SDL_FRect popupRect = {675.f, 380.f, 570.f, 310.f};
-        SDL_Texture* panel = knightBuildingConstructionBackgroundUITexture;
-        if (player.faction == FactionZone::Viking) panel = vikingBuildingConstructionBackgroundUITexture;
-        if (player.faction == FactionZone::Samurai) panel = samuraiBuildingConstructionBackgroundUITexture;
-        Render9GridTextureTiled(panel, popupRect, player.faction == FactionZone::Knight ? 12.f : 16.f, 2.f, 255);
-
-        // question
-        std::string question = marriagePopup == MarriagePopup::SeekWife
-            ? "Are you sure you want to seek a wife for " + std::string(GetLeaderName()) + "?"
-            : "Are you sure you want to divorce your wife?";
-        TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 420);
-        TTF_SetFontWrapAlignment(gameFamilyHierarchySousTitleFont, TTF_HORIZONTAL_ALIGN_CENTER);
-        TTF_SetTextString(gameFamilyHierarchySousTitleText, question.c_str(), 0);
-        TTF_SetTextColor(gameFamilyHierarchySousTitleText, 230, 225, 200, 255);
-        int w = 0, h = 0;
-        TTF_GetTextSize(gameFamilyHierarchySousTitleText, &w, &h);
-        TTF_DrawRendererText(gameFamilyHierarchySousTitleText,
-            popupRect.x + (popupRect.w - w) / 2.f, popupRect.y + (popupRect.h - h) / 2.f);
-        TTF_SetFontWrapAlignment(gameFamilyHierarchySousTitleFont, TTF_HORIZONTAL_ALIGN_LEFT);
-        TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 0);
-
-        // accept / cancel buttons
-        confirmSeekingWifeBrokeUpButton = {922.f, 692.f, 30.f};
-        cancelSeekingWifeBrokeUpButton  = {998.f, 692.f, 30.f};
-        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
-        RenderBoutonCercle(confirmSeekingWifeBrokeUpButton, nullptr, gameMakeDealTexture, 0, 0, 0);
-        RenderBoutonCercle(cancelSeekingWifeBrokeUpButton, nullptr, gameQuitDealTexture, 0, 0, 0);
-    }
-    //break up marriage
-    void BreakUpMarriage() {
-        wifeVariantTextureIndex = 0;
-        wifeTraitVariantIndex = 0;//remove the trait variant
-        wifeName.clear();//save space vector
-        bWifeIsOld = false;
-        bWifeIsPregnant = false;
-        pregnancyTurnsRemaining = 0;
-        selectedFamilyCharacter = FamilyHierarchyUIType::Leader;
-    }
-
-    //function that verify if married or if already pregnant, each turn there will be a chance for the wife to be pregnant with baby
-    bool WifeCanBePregnant() {
-        return HasAlreadyWife() && !bWifeIsPregnant; //already has a wife and is not pregnant yet
-    }
-    //each turn, the wife has a chance to be pregnant around ~20% and some character trait (wife) will could increase this chance or reduce this chance amount.
-    bool PregnancyRandomizer() {
-        int baseChance = pregnancyBaseChance;
-        //TODO: TRAIT CWOMEN CAN INCREASE THE CHANCE OR REDUCE IT
-        baseChance = std::clamp(baseChance, 0, pregnancyChanceOutOf);
-
-        int roll = (int)SDL_rand(pregnancyChanceOutOf);//roll a number between 1 and 10
-        return roll < baseChance;
-    }
-    void StartPregnancy() {
-        bWifeIsPregnant = true;
-        pregnancyTurnsRemaining = pregnancyDurationTurns;
-        SDL_Log("The wife is pregnant baby in %d turns", pregnancyTurnsRemaining);
-    }
-    //BABY BORN natural, adopted, bastard
-    void OnBabyBorn() {
-        bWifeIsPregnant = false;
-        pregnancyTurnsRemaining = 0;
-        FamilyChild newBaby;
-        newBaby.bMale = (SDL_rand(2) == 0);//1 chance out of 2 to be a male or a female
-        newBaby.babyName = GenerateName(player.faction, newBaby.bMale, false);
-        baby.push_back(newBaby);
-        SDL_Log("A baby is born: %s", newBaby.babyName.c_str());
-        //TODO ADD A CHANCE FOR THE BABY TO BE A BASTARD
-    }
-
-    //TO call at the end of each turn to decrease the turn amount.
-    void ProcessPregnancyEachTurn() {
-        //character has no wife return
-        if (!HasAlreadyWife()) {
-            bWifeIsPregnant = false;
-            pregnancyTurnsRemaining = 0;
-            return;
-        }
-        //already pregnant
-        if (bWifeIsPregnant) {
-            pregnancyTurnsRemaining --;
-            SDL_Log("Pregnancy: %d turn(s) remaining", pregnancyTurnsRemaining);
-            if (pregnancyTurnsRemaining <= 0) OnBabyBorn();//when no longer turn remainings calls the OnBabyBorn
-            return;
-        }
-        //not pregnant yet but has a wife
-        if (WifeCanBePregnant() && PregnancyRandomizer()) {
-            StartPregnancy();
-        }
-    }
-
 private:
 
     void RenderDiplomacyInfoPopup() {
@@ -11807,6 +11373,440 @@ private:
         }
 
     }
+
+public:
+     //family tree
+    //when buttons are selected
+    bool bfamilyTreePoliticsSelectedButton = true; //for now
+    bool bGovernorsAndEstatesSelectedButton = false;
+    bool bRecordsSelectedButton = false;
+    bool bStatisticsSelectedButton = false;
+    //member type buttons (under the family tree area)
+    bool bMemberGeneralsSelectedButton = true;
+    bool bMemberGovernorsSelectedButton = false;
+    bool bMemberFamilyMembersSelectedButton = false;
+    SDL_FRect memberGeneralsButtonRect = {0.f, 0.f, 0.f, 0.f};
+    SDL_FRect memberGovernorsButtonRect = {0.f, 0.f, 0.f, 0.f};
+    SDL_FRect memberFamilyMembersButtonRect = {0.f, 0.f, 0.f, 0.f};
+
+    bool bPlayerConfirmSeekingWifeBrokeUp = false;
+    Circle confirmSeekingWifeBrokeUpButton = {0.f, 0.f, 0.f,};
+    enum class MarriagePopup { None, SeekWife, Divorce, BrideOffer, DivorceDone };
+    MarriagePopup marriagePopup = MarriagePopup::None;
+    Circle cancelSeekingWifeBrokeUpButton = {0.f, 0.f, 0.f};
+    int popupWifeVariant = 0; // woman shown in the second panel
+    SDL_FRect takeHandButtonRect = {665.f, 730.f, 285.f, 50.f};
+    SDL_FRect turnDownButtonRect = {970.f, 730.f, 285.f, 50.f};
+    Circle divorceDoneOkButton = {960.f, 800.f, 30.f};
+    int popupWifeTraitVariant = 0;
+
+    //creation of baby
+    bool bWifeIsPregnant = false;
+    int pregnancyTurnsRemaining = 0;//time left
+    static constexpr int pregnancyDurationTurns = 9;//months/turns
+    static constexpr int pregnancyBaseChance = 2;//20 % chance base to be pregnant
+    static constexpr int pregnancyChanceOutOf = 10;//out of 10
+    struct FamilyChild {
+        std::string babyName;
+        bool bMale = true;
+    };
+    std::vector<FamilyChild> baby;
+    //FAMILY TREE view (pan + zoom)
+    //enum to show the right ui if clicked on the leader, wife, child, normal (for 4 different ui type)
+    enum class FamilyHierarchyUIType {
+        Leader, Wife, BabyChild, YoungChild, Noble,
+    };
+    SDL_FRect arrangeMBreakUpMButtonRect = {0.f, 0.f, 0.f, 0.f};
+    FamilyHierarchyUIType selectedFamilyCharacter = FamilyHierarchyUIType::Leader;//default selecting the Leader
+    SDL_FRect leaderCardRect = {0.f, 0.f, 0.f, 0.f};
+    SDL_FRect wifeCardRect = {0.f, 0.f, 0.f, 0.f};
+    //baby
+    int selectedBabyIndex = -1;
+    std::vector<SDL_FRect> babyCardRects;
+    //index of the child card under the point, -1 if none
+    int GetBabyCardIndexAt(const SDL_FPoint& pt) const {
+        if (!SDL_PointInRectFloat(&pt, &familyTreeViewportRect)) return -1; // cards clipped by the viewport aren't clickable
+        for (int i = 0; i < (int)babyCardRects.size(); i++) {
+            if (SDL_PointInRectFloat(&pt, &babyCardRects[i])) return i;
+        }
+        return -1;
+    }
+    //young
+    //adults
+    SDL_FRect outerCharacterSelectRect = {0.f, 0.f, 0.f, 0.f};
+    SDL_FRect familyTreeViewportRect = {0.f, 0.f, 0.f, 0.f}; // filled every frame by RenderFamilyTree
+    float familyTreeZoom = 1.f;
+    float familyTreeMinZoom = 0.75f;
+    float familyTreeMaxZoom = 1.35f;
+    //Size of the tree in world units (leader = 0,0).
+    float familyTreeBoundsMinX = -150.f;
+    float familyTreeBoundsMaxX = 150.f;
+    float familyTreeBoundsMinY = 0.f;
+    float familyTreeBoundsMaxY = 200.f;
+
+    float familyTreePanX = 0.f; // offset in screen pixels
+    float familyTreePanY = 0.f;
+    bool  bIsDraggingFamilyTree = false;
+    float lastFamilyTreeDragX = 0.f;
+    float lastFamilyTreeDragY = 0.f;
+
+    void ResetFamilyTreeView() {
+        familyTreeZoom = 1.f;
+        familyTreePanX = 0.f;
+        familyTreePanY = 0.f;
+        bIsDraggingFamilyTree = false;
+    }
+
+    void ZoomFamilyTree(float factor, float /*mouseX*/, float /*mouseY*/) {
+        float oldZoom = familyTreeZoom;
+        float newZoom = std::clamp(oldZoom * factor, familyTreeMinZoom, familyTreeMaxZoom);
+        if (newZoom == oldZoom) return;
+
+        // World (0,0) is the top-center of the leader card, so the card's middle is cardH/2 below it.
+        // Must match cardH in RenderFamilyTree (82.f).
+        const float cardCenterWorldY = 82.f / 2.f;
+
+        // Keep the card's middle fixed on screen: X is already centered on the origin, only Y needs correcting.
+        familyTreePanY += cardCenterWorldY * (oldZoom - newZoom);
+
+        familyTreeZoom = newZoom;
+        ClampFamilyTreePan();
+    }
+
+    //Keeps the middle of the viewport inside the tree bounds, so you can't drift away forever
+    void ClampFamilyTreePan() {
+        const float z = familyTreeZoom;
+        float worldCenterX = std::clamp(-familyTreePanX / z, familyTreeBoundsMinX, familyTreeBoundsMaxX);
+        familyTreePanX = -worldCenterX * z;
+        float worldCenterY = (familyTreeViewportRect.h / 6.f - familyTreePanY) / z;
+        worldCenterY = std::clamp(worldCenterY, familyTreeBoundsMinY, familyTreeBoundsMaxY);
+        familyTreePanY = familyTreeViewportRect.h / 6.f - worldCenterY * z;
+    }
+
+    int wifeVariantTextureIndex= 0;
+    int wifeTraitVariantIndex = 0; //trait of the current wife
+    int nobleVariantTextureIndex = 0;//for textures of the nobles
+    std::string wifeName;// name of the current wife
+    std::string popupWifeName;// name shown in the bride / divorce panel
+
+    bool bLeaderIsOld = false;
+    bool bWifeIsOld = false; //if wife old she has a new portrait.
+    bool bNobleIsOld = false; //if the noble is old
+
+    static constexpr int wifeMarriageCost = 500; //price to get married
+    bool HasAlreadyWife() const{
+        return wifeVariantTextureIndex >= 1;
+    }
+    //bool fonction to determine if can buy a wife
+    bool bCanPurchaseWifeAmount() const {
+        return player.currentGold >= wifeMarriageCost;
+    }
+
+    //randomizer for the wife portrait per faction can be young or old
+    void RollWifePortraitVariant() {
+        popupWifeVariant = 1 + (int)SDL_rand(3); // 1 to 3
+        popupWifeName = GenerateName(player.faction, false, false);
+        SDL_Log("Bride candidate variant: %d (%s)", popupWifeVariant, popupWifeName.c_str());
+    }
+    //fonction to call RollWifeVariant if true
+    bool TryArrangeMarriage() {
+        //false
+        if (HasAlreadyWife()) return false;
+        if (!bCanPurchaseWifeAmount()) return false;
+        marriagePopup = MarriagePopup::SeekWife;
+        return true;
+    }
+    //Randomizer for the wife Trait
+    void RollWifeTraitVariant() {
+        popupWifeTraitVariant = 1 + (int)SDL_rand(22);//1 to 22 textures
+        SDL_Log("Wife Trait gain: %d", popupWifeTraitVariant);
+    }
+
+    void RenderMarriageResultPanel() {
+    const bool bOffer = marriagePopup == MarriagePopup::BrideOffer;
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+
+    //Main panel
+    SDL_FRect backgroundMarriageResultRect = {510.f, 230.f, 900.f, 550.f};
+    SDL_Texture* panel = knightBuildingConstructionBackgroundUITexture;
+    if (player.faction == FactionZone::Viking) panel = vikingBuildingConstructionBackgroundUITexture;
+    if (player.faction == FactionZone::Samurai) panel = samuraiBuildingConstructionBackgroundUITexture;
+    Render9GridTextureTiled(panel, backgroundMarriageResultRect, player.faction == FactionZone::Knight ? 12.f : 16.f, 2.f, 255);
+
+    auto centered = [&](const char* str, float cx, float cy) {
+        TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 0);
+        TTF_SetTextString(gameFamilyHierarchySousTitleText, str, 0);
+        TTF_SetTextColor(gameFamilyHierarchySousTitleText, 230, 225, 200, 255);
+        int w = 0, h = 0;
+        TTF_GetTextSize(gameFamilyHierarchySousTitleText, &w, &h);
+        TTF_DrawRendererText(gameFamilyHierarchySousTitleText, cx - w / 2.f, cy - h / 2.f);
+    };
+
+    //Title plate sitting on the top edge of the panel
+    SDL_FRect titlePlate = {960.f - 190.f, backgroundMarriageResultRect.y - 20.f, 380.f, 40.f};
+    SDL_SetRenderDrawColor(renderer, 20, 20, 20, 255);
+    SDL_RenderFillRect(renderer, &titlePlate);
+    SDL_SetRenderDrawColor(renderer, 140, 140, 140, 255);
+    SDL_RenderRect(renderer, &titlePlate);
+    centered(bOffer ? "A Worthy Bride" : "Divorce", 960.f, titlePlate.y + titlePlate.h / 2.f);
+
+    //One framed rect per character
+    const float frameW = 280.f, frameH = 250.f, frameGap = 30.f;
+    const float frameY = backgroundMarriageResultRect.y + 75.f;
+    SDL_FRect leftFrame  = {960.f - frameGap / 2.f - frameW, frameY, frameW, frameH};
+    SDL_FRect rightFrame = {960.f + frameGap / 2.f, frameY, frameW, frameH};
+
+    auto drawCharacter = [&](const SDL_FRect& frame, const char* name, SDL_Texture* portrait, int age) {
+        //name above the frame
+        centered(name, frame.x + frame.w / 2.f, frame.y - 25.f);
+
+        //frame
+        SDL_SetRenderDrawColor(renderer, 30, 30, 30, 255);
+        SDL_RenderFillRect(renderer, &frame);
+        SDL_SetRenderDrawColor(renderer, 140, 140, 140, 255);
+        SDL_RenderRect(renderer, &frame);
+
+        //portrait inside the frame
+        SDL_FRect portraitRect = {frame.x + 35.f, frame.y + (frame.h - 172.f) / 2.f, 130.f, 172.f};
+        SDL_SetRenderDrawColor(renderer, 60, 85, 140, 255);
+        SDL_RenderFillRect(renderer, &portraitRect);
+        if (portrait) SDL_RenderTexture(renderer, portrait, nullptr, &portraitRect);
+        SDL_SetRenderDrawColor(renderer, 140, 140, 140, 255);
+        SDL_RenderRect(renderer, &portraitRect);
+
+        //age next to the portrait ony place holder for now need character script
+        SDL_FRect ageIconRect = {portraitRect.x + portraitRect.w + 14.f, portraitRect.y, 18.f, 18.f};
+        if (gameTurnAmountTexture) SDL_RenderTexture(renderer, gameTurnAmountTexture, nullptr, &ageIconRect);
+        TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, 0);
+        TTF_SetTextString(gameFamilyHierarchyDescText, std::to_string(age).c_str(), 0);
+        TTF_SetTextColor(gameFamilyHierarchyDescText, 240, 240, 240, 255);
+        TTF_DrawRendererText(gameFamilyHierarchyDescText, ageIconRect.x + ageIconRect.w + 6.f, ageIconRect.y + 1.f);
+    };
+
+    //placeholder ages until characters have a real age
+    const int leaderAge = bLeaderIsOld ? 55 : 28;
+    const int wifeAge = bWifeIsOld ? 45 : 20;
+    const char* wifeLabel = popupWifeName.empty() ? (bOffer ? "Bride" : "Former wife") : popupWifeName.c_str();
+    drawCharacter(leftFrame, wifeLabel, GetWifePortraitTexture(popupWifeVariant), wifeAge);
+    drawCharacter(rightFrame, GetLeaderName(), GetLeaderPortraitTexture(), leaderAge);
+
+    //TODO: Add the current level of the character. (influence, loyalty, governor)
+
+    //wife trait texture showing
+    const float wifeTraitIconSize = 50.f;
+    const float wifePortraitX = leftFrame.x + 35.f;
+    const float wifePortraitY = leftFrame.y + (leftFrame.h - 172.f) / 2.f;
+    const float wifePortraitW = 130.f;
+
+    SDL_FRect wifeTraitRect = {wifePortraitX + wifePortraitW + 14.f, wifePortraitY + wifePortraitW - 9.f, wifeTraitIconSize, wifeTraitIconSize};
+    if (SDL_Texture* traitTexture = GetWifeTraitIconFromVariant(popupWifeTraitVariant))
+        SDL_RenderTexture(renderer, traitTexture, nullptr, &wifeTraitRect);
+
+
+    //Buttons right under the frames, side by side
+    const float buttonW = 240.f, buttonH = 40.f, buttonGap = 6.f;
+    const float buttonsY = frameY + frameH + 20.f;
+    takeHandButtonRect = {960.f - buttonGap / 2.f - buttonW, buttonsY, buttonW, buttonH};
+    turnDownButtonRect = {960.f + buttonGap / 2.f, buttonsY, buttonW, buttonH};
+    divorceDoneOkButton = {960.f, buttonsY + buttonH / 2.f, 30.f};
+
+    //Separator bar + message section at the bottom
+    //Separator bar under the buttons
+    SDL_FRect separatorBar = {backgroundMarriageResultRect.x + 4.f, buttonsY + buttonH + 18.f, backgroundMarriageResultRect.w - 8.f, 8.f};
+    SDL_SetRenderDrawColor(renderer, 70, 70, 70, 255);
+    SDL_RenderFillRect(renderer, &separatorBar);
+    SDL_SetRenderDrawColor(renderer, 120, 120, 120, 255);
+    SDL_RenderRect(renderer, &separatorBar);
+
+    //Section line that sits under the separator (top of the "Characters marry" area)
+    SDL_SetRenderDrawColor(renderer, 90, 90, 90, 255);
+    SDL_RenderLine(renderer, backgroundMarriageResultRect.x + 4.f, separatorBar.y + separatorBar.h + 6.f,
+                             backgroundMarriageResultRect.x + backgroundMarriageResultRect.w - 4.f, separatorBar.y + separatorBar.h + 6.f);
+
+    //Characters marry box icon + label
+    SDL_FRect actionBox = {960.f - 240.f, separatorBar.y + separatorBar.h + 16.f, 240.f, 62.f};
+    SDL_SetRenderDrawColor(renderer, 15, 15, 15, 255);
+    SDL_RenderFillRect(renderer, &actionBox);
+    SDL_SetRenderDrawColor(renderer, 150, 150, 150, 255);
+    SDL_RenderRect(renderer, &actionBox);
+
+    SDL_FRect actionIconRect = {actionBox.x + 10.f, actionBox.y + (actionBox.h - 24.f) / 2.f, 24.f, 24.f};
+    if (hierarchyFindWifeIcon) SDL_RenderTexture(renderer, hierarchyFindWifeIcon, nullptr, &actionIconRect);
+
+    const char* actionStr = bOffer ? "Characters marry" : "Characters divorce";
+    TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 0);
+    TTF_SetTextString(gameFamilyHierarchySousTitleText, actionStr, 0);
+    TTF_SetTextColor(gameFamilyHierarchySousTitleText, 240, 240, 240, 255);
+    int actionW = 0, actionH = 0;
+    TTF_GetTextSize(gameFamilyHierarchySousTitleText, &actionW, &actionH);
+    TTF_DrawRendererText(gameFamilyHierarchySousTitleText, actionIconRect.x + actionIconRect.w + 10.f, actionBox.y + (actionBox.h - actionH) / 2.f);
+
+    //Divider line then the message at the very bottom
+    float messageLineY = actionBox.y + actionBox.h + 16.f;
+    SDL_SetRenderDrawColor(renderer, 90, 90, 90, 255);
+    SDL_RenderLine(renderer, backgroundMarriageResultRect.x + 4.f, messageLineY, backgroundMarriageResultRect.x + backgroundMarriageResultRect.w - 4.f, messageLineY);
+
+    const char* messageStr = bOffer ? "This bride seems suitable! Will you take her hand?": "For good or ill, this marriage has been dissolved.";
+    TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 0);
+    TTF_SetTextString(gameFamilyHierarchySousTitleText, messageStr, 0);
+    TTF_SetTextColor(gameFamilyHierarchySousTitleText, 230, 225, 200, 255);
+    TTF_DrawRendererText(gameFamilyHierarchySousTitleText, backgroundMarriageResultRect.x + 30.f, messageLineY + 14.f);
+
+    if (!bOffer) {
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+        RenderBoutonCercle(divorceDoneOkButton, nullptr, gameMakeDealTexture, 0, 0, 0);
+        return;
+    }
+
+    float mx, my, lx, ly;
+    SDL_GetMouseState(&mx, &my);
+    SDL_RenderCoordinatesFromWindow(renderer, mx, my, &lx, &ly);
+    SDL_FPoint mouse = {lx, ly};
+
+    auto drawButton = [&](const SDL_FRect& rect, const char* label) {
+        bool hovered = SDL_PointInRectFloat(&mouse, &rect);
+        SDL_SetRenderDrawColor(renderer, 0, hovered ? 60 : 0, hovered ? 220 : 100, 255);
+        SDL_RenderFillRect(renderer, &rect);
+        SDL_SetRenderDrawColor(renderer, 80, 150, 255, 255);
+        SDL_RenderRect(renderer, &rect);
+        centered(label, rect.x + rect.w / 2.f, rect.y + rect.h / 2.f);
+    };
+    drawButton(takeHandButtonRect, "Take her hand");
+    drawButton(turnDownButtonRect, "Turn her down");
+}
+
+
+    //makes a UI verification for the player if TryArrangeMarriage is true
+    void arrangeBrokeMarriageUiVerification() {
+        if (marriagePopup == MarriagePopup::None) return;
+
+        // accept check for both seeking and break up marriage
+        if (bPlayerConfirmSeekingWifeBrokeUp) {
+            if (marriagePopup == MarriagePopup::SeekWife) {
+                //the cost is paid as soon as the player accepts to seek a wife
+                if (!player.SpendGold(wifeMarriageCost)) {
+                    SDL_Log("Not enough gold to seek a wife! Need: %d", wifeMarriageCost);
+                    marriagePopup = MarriagePopup::None;
+                    bPlayerConfirmSeekingWifeBrokeUp = false;
+                    return;
+                }
+                RollWifePortraitVariant();
+                RollWifeTraitVariant();
+                marriagePopup = MarriagePopup::BrideOffer;
+            } else {
+                popupWifeVariant = wifeVariantTextureIndex;
+                popupWifeName = wifeName;//same name for divorce
+                popupWifeTraitVariant = wifeTraitVariantIndex;
+                BreakUpMarriage();
+                marriagePopup = MarriagePopup::DivorceDone;
+            }
+            bPlayerConfirmSeekingWifeBrokeUp = false;
+        }
+
+        // darken the background
+        SDL_FRect darkRect = {0.f, 0.f, 1920.f, 1080.f};
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 150);
+        SDL_RenderFillRect(renderer, &darkRect);
+
+        if (marriagePopup == MarriagePopup::BrideOffer || marriagePopup == MarriagePopup::DivorceDone) {
+            RenderMarriageResultPanel();
+            return;
+        }
+
+        // popup panel
+        SDL_FRect popupRect = {675.f, 380.f, 570.f, 310.f};
+        SDL_Texture* panel = knightBuildingConstructionBackgroundUITexture;
+        if (player.faction == FactionZone::Viking) panel = vikingBuildingConstructionBackgroundUITexture;
+        if (player.faction == FactionZone::Samurai) panel = samuraiBuildingConstructionBackgroundUITexture;
+        Render9GridTextureTiled(panel, popupRect, player.faction == FactionZone::Knight ? 12.f : 16.f, 2.f, 255);
+
+        // question
+        std::string question = marriagePopup == MarriagePopup::SeekWife
+            ? "Are you sure you want to seek a wife for " + std::string(GetLeaderName()) + "?"
+            : "Are you sure you want to divorce your wife?";
+        TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 420);
+        TTF_SetFontWrapAlignment(gameFamilyHierarchySousTitleFont, TTF_HORIZONTAL_ALIGN_CENTER);
+        TTF_SetTextString(gameFamilyHierarchySousTitleText, question.c_str(), 0);
+        TTF_SetTextColor(gameFamilyHierarchySousTitleText, 230, 225, 200, 255);
+        int w = 0, h = 0;
+        TTF_GetTextSize(gameFamilyHierarchySousTitleText, &w, &h);
+        TTF_DrawRendererText(gameFamilyHierarchySousTitleText,
+            popupRect.x + (popupRect.w - w) / 2.f, popupRect.y + (popupRect.h - h) / 2.f);
+        TTF_SetFontWrapAlignment(gameFamilyHierarchySousTitleFont, TTF_HORIZONTAL_ALIGN_LEFT);
+        TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 0);
+
+        // accept / cancel buttons
+        confirmSeekingWifeBrokeUpButton = {922.f, 692.f, 30.f};
+        cancelSeekingWifeBrokeUpButton  = {998.f, 692.f, 30.f};
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+        RenderBoutonCercle(confirmSeekingWifeBrokeUpButton, nullptr, gameMakeDealTexture, 0, 0, 0);
+        RenderBoutonCercle(cancelSeekingWifeBrokeUpButton, nullptr, gameQuitDealTexture, 0, 0, 0);
+    }
+    //break up marriage
+    void BreakUpMarriage() {
+        wifeVariantTextureIndex = 0;
+        wifeTraitVariantIndex = 0;//remove the trait variant
+        wifeName.clear();//save space vector
+        bWifeIsOld = false;
+        bWifeIsPregnant = false;
+        pregnancyTurnsRemaining = 0;
+        selectedFamilyCharacter = FamilyHierarchyUIType::Leader;
+    }
+
+    //function that verify if married or if already pregnant, each turn there will be a chance for the wife to be pregnant with baby
+    bool WifeCanBePregnant() {
+        return HasAlreadyWife() && !bWifeIsPregnant; //already has a wife and is not pregnant yet
+    }
+    //each turn, the wife has a chance to be pregnant around ~20% and some character trait (wife) will could increase this chance or reduce this chance amount.
+    bool PregnancyRandomizer() {
+        int baseChance = pregnancyBaseChance;
+        //TODO: TRAIT CWOMEN CAN INCREASE THE CHANCE OR REDUCE IT
+        baseChance = std::clamp(baseChance, 0, pregnancyChanceOutOf);
+
+        int roll = (int)SDL_rand(pregnancyChanceOutOf);//roll a number between 1 and 10
+        return roll < baseChance;
+    }
+    void StartPregnancy() {
+        bWifeIsPregnant = true;
+        pregnancyTurnsRemaining = pregnancyDurationTurns;
+        SDL_Log("The wife is pregnant baby in %d turns", pregnancyTurnsRemaining);
+    }
+    //BABY BORN natural, adopted, bastard
+    void OnBabyBorn() {
+        bWifeIsPregnant = false;
+        pregnancyTurnsRemaining = 0;
+        FamilyChild newBaby;
+        newBaby.bMale = (SDL_rand(2) == 0);//1 chance out of 2 to be a male or a female
+        newBaby.babyName = GenerateName(player.faction, newBaby.bMale, false);
+        baby.push_back(newBaby);
+        SDL_Log("A baby is born: %s", newBaby.babyName.c_str());
+        //TODO ADD A CHANCE FOR THE BABY TO BE A BASTARD
+    }
+
+    //TO call at the end of each turn to decrease the turn amount.
+    void ProcessPregnancyEachTurn() {
+        //character has no wife return
+        if (!HasAlreadyWife()) {
+            bWifeIsPregnant = false;
+            pregnancyTurnsRemaining = 0;
+            return;
+        }
+        //already pregnant
+        if (bWifeIsPregnant) {
+            pregnancyTurnsRemaining --;
+            SDL_Log("Pregnancy: %d turn(s) remaining", pregnancyTurnsRemaining);
+            if (pregnancyTurnsRemaining <= 0) OnBabyBorn();//when no longer turn remainings calls the OnBabyBorn
+            return;
+        }
+        //not pregnant yet but has a wife
+        if (WifeCanBePregnant() && PregnancyRandomizer()) {
+            StartPregnancy();
+        }
+    }
+
+private:
+
     //Portrait of the current player leader based on faction
     SDL_Texture *GetLeaderPortraitTexture() {
         SDL_Texture *texture = nullptr;
