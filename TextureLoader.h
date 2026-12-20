@@ -3136,11 +3136,11 @@ inline void GameApp::LoadTextures() {
         }
         SDL_SetTextureScaleMode(hierarchyEstateIcon, SDL_SCALEMODE_NEAREST);
         //game character levels icon + icons of different types
-        gameCharacterLevelIcon = IMG_LoadTexture (renderer, "assets/FamilyHierarchy/CharacterLevelIcon.png");
-        if (gameCharacterLevelIcon == nullptr){
-            SDL_LogWarn(0, "Failed to load texture gameCharacterLevelIcon", SDL_GetError());
+        gameCharacterCommandIcon = IMG_LoadTexture (renderer, "assets/FamilyHierarchy/CharacterCommandIcon.png");
+        if (gameCharacterCommandIcon == nullptr){
+            SDL_LogWarn(0, "Failed to load texture gameCharacterCommandIcon", SDL_GetError());
         }
-        SDL_SetTextureScaleMode(gameCharacterLevelIcon, SDL_SCALEMODE_NEAREST);
+        SDL_SetTextureScaleMode(gameCharacterCommandIcon, SDL_SCALEMODE_NEAREST);
         gameCharacterGovernanceIcon = IMG_LoadTexture (renderer, "assets/FamilyHierarchy/CharacterGovernanceIcon.png");
         if (gameCharacterGovernanceIcon == nullptr){
             SDL_LogWarn(0, "Failed to load texture gameCharacterGovernanceIcon", SDL_GetError());
@@ -3390,7 +3390,7 @@ inline void GameApp::DestroyTextures() {
         &hierarchyBabyTypeInformationIcon,
         &hierarchyAdoptCharacterIcon,
         &hierarchyEstateIcon,
-        &gameCharacterLevelIcon,
+        &gameCharacterCommandIcon,
         &gameCharacterGovernanceIcon,
         &gameCharacterZealIcon,
         &hierarchyOfficeChamberlainIcon,

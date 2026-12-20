@@ -905,7 +905,7 @@ public:
     //Estate, can be given to some characters (a castle and its land)and they become governor of this region(player still upgrade buildings)
     SDL_Texture *hierarchyEstateIcon = nullptr;
     //character level + governance + zeal
-    SDL_Texture *gameCharacterLevelIcon = nullptr;
+    SDL_Texture *gameCharacterCommandIcon = nullptr;
     SDL_Texture *gameCharacterGovernanceIcon = nullptr;
     SDL_Texture *gameCharacterZealIcon = nullptr;
     //Offices textures
@@ -11601,6 +11601,157 @@ public:
     SDL_FRect wifeTraitRect = {wifePortraitX + wifePortraitW + 14.f, wifePortraitY + wifePortraitW - 9.f, wifeTraitIconSize, wifeTraitIconSize};
     if (SDL_Texture* traitTexture = GetWifeTraitIconFromVariant(popupWifeTraitVariant))
         SDL_RenderTexture(renderer, traitTexture, nullptr, &wifeTraitRect);
+    //tooltip when the mouse is on top of Wife Trait Icon
+    auto drawWifeTraitTooltip = [&]() {
+        const std::vector<WifeTraits>& traitDatabase = GetWifeTraits();//call for the GetWifeTraits database
+        if (popupWifeTraitVariant < 1 || popupWifeTraitVariant > (int)traitDatabase.size())return;//verification
+        //mouse
+        float wifeTraitMouseX, wifeTraitMouseY, wifeTraitLogicX, wifeTraitLogicY;
+        SDL_GetMouseState(&wifeTraitMouseX, &wifeTraitMouseY);
+        SDL_RenderCoordinatesFromWindow(renderer, wifeTraitMouseX, wifeTraitMouseY, &wifeTraitLogicX, &wifeTraitLogicY);
+        SDL_FPoint wifeTraitMousePt = {wifeTraitLogicX, wifeTraitLogicY};
+        if (!SDL_PointInRectFloat(&wifeTraitMousePt, &wifeTraitRect))return;
+
+        const WifeTraits &trait = traitDatabase[popupWifeTraitVariant -1];//same order has enum to show the database
+        //build stat row
+        struct TraitRow {
+            SDL_Texture *traitIcon;
+            std::string text;
+        };
+        std::vector<TraitRow>rows;
+        auto signedInt = [](int value) {
+            return std::string(value > 0 ? "+" : "") + std::to_string(value);
+        };
+        //multiplier based 1.2 => +20%
+        auto pctFromMultiplier = [](float m) {
+            int pct = (int)std::round((m - 1.f) * 100.f);
+            return std::string(pct > 0 ? "+" : "") + std::to_string(pct) + "%";
+        };
+        //fraction based 0.20 => +20%
+        auto pctFromFraction = [](float f) {
+            int pct = (int)std::round(f * 100.f);
+            return std::string(pct > 0 ? "+" : "") + std::to_string(pct) + "%";
+        };
+        //if not base value from database they show in tooltip (from struct WifeTraits )
+        //pctFromMultiplier when % to int and signedInt for int
+        if (trait.publicOrderModifier != 0)
+            rows.push_back({trait.publicOrderModifier > 0 ? gamePublicOrderPositifTexture : gamePublicOrderNegatifTexture,
+                signedInt(trait.publicOrderModifier) + " Public Order (husband when governing)"});
+        if (trait.pregnantChance != 1.0f)
+            rows.push_back({gamePopulationGrowth, pctFromMultiplier(trait.pregnantChance) + " Chance of having children (husband)"});
+        if (trait.influenceBonus != 0)
+            rows.push_back({hierarchyInfluenceIcon, signedInt(trait.influenceBonus) + " Influence (husband)"});
+        if (trait.loyaltyBonus != 0)
+            rows.push_back({hierarchyLoyaltyIcon, signedInt(trait.loyaltyBonus) + " Loyalty (husband)"});
+        if (trait.commandBonus != 0)
+            rows.push_back({gameCharacterCommandIcon, signedInt(trait.commandBonus) + " Command (husband)"});//placeholder icon until a Command icon exists
+        if (trait.governanceBonus != 0)
+            rows.push_back({gameCharacterGovernanceIcon, signedInt(trait.governanceBonus) + " Governance (husband)"});
+        if (trait.zealBonus != 0)
+            rows.push_back({gameCharacterZealIcon, signedInt(trait.zealBonus) + " Zeal (husband)"});
+        if (trait.illegitimateChance != 1.0f)
+            rows.push_back({gamePopulationGrowth, pctFromMultiplier(trait.illegitimateChance) + " Chance of having illegitimate children (husband)"});
+        if (trait.factionAllegiance != 0)
+            rows.push_back({nullptr, signedInt(trait.factionAllegiance) + " to Faction Allegiance (local region)"});
+        if (trait.usurperAllegiance != 0)
+            rows.push_back({nullptr, signedInt(trait.usurperAllegiance) + " to Usurper Allegiance (local region)"});
+        if (trait.diplomacyModifier != 0)
+            rows.push_back({friendshipDiplomacyIconTexture, std::string(trait.diplomacyModifier > 0 ? "Minor diplomatic bonus towards all other factions (husband)" : "Minor diplomatic penalty towards all other factions (husband)") + " (all factions)"});
+        if (trait.corruptionModifier != 0.f)
+            rows.push_back({nullptr, pctFromFraction(trait.corruptionModifier) + " Corruption (husband when governing)"});
+        if (trait.incomeModifier != 0.f)
+            rows.push_back({gameCoinMoneyTexture, pctFromFraction(trait.incomeModifier) + " Income (All) (husband when governing)"});
+        if (trait.commerceIncomeModifier != 0.f)
+            rows.push_back({gameCoinMoneyTexture, pctFromFraction(trait.commerceIncomeModifier) + " Income (Commerce) (husband when governing)"});
+        if (trait.researchRateModifier != 0.f)
+            rows.push_back({nullptr, pctFromFraction(trait.researchRateModifier) + " Research Rate (husband)"});
+        if (trait.suppliesBonus != 0)
+            rows.push_back({gameGoodsStorageUiIcon, signedInt(trait.suppliesBonus) + " Supplies (husband when commanding)"});
+        if (trait.siegeHoldoutBonus != 0)
+            rows.push_back({nullptr, signedInt(trait.siegeHoldoutBonus) + " Siege holdout time (double for city-ports) (husband when governing)"});
+        //missing textures to add
+        /*
+         *Faction Character Level
+        -Faction Allegiance
+        -UsurperAllegiance
+        -Corruption Modifier
+        -ResearchRate Icon
+        -siegeHoldoutbonus
+        */
+
+        //layout
+        const float tipW = 430.f;
+        const float tipPad = 12.f;
+        const float tipTitleH = 34.f;
+        const float tipIconSize = 20.f;
+        const float tipRowH = 30.f;
+
+        //measure the description
+        TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, (int)(tipW - tipPad * 2.f));
+        TTF_SetFontStyle(gameFamilyHierarchyDescFont, TTF_STYLE_ITALIC);
+        TTF_SetTextString(gameFamilyHierarchyDescText, trait.desc, 0);
+        int tipDescW = 0, tipDescH = 0;
+        TTF_GetTextSize(gameFamilyHierarchyDescText, &tipDescW, &tipDescH);
+
+        float tipH = tipTitleH + 12.f + (float)tipDescH + 14.f + (float)rows.size() * tipRowH + tipPad;
+        float tipX = wifeTraitLogicX + 20.f;
+        float tipY = wifeTraitLogicY + 10.f;
+        if (tipX + tipW > 1915.f) tipX = wifeTraitLogicX - tipW - 20.f;
+        if (tipY + tipH > 1075.f) tipY = 1075.f - tipH;
+        if (tipY < 5.f) tipY = 5.f;
+
+        //background
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+        SDL_FRect tipBg = {tipX, tipY, tipW, tipH};
+        SDL_SetRenderDrawColor(renderer, 12, 10, 8, 245);
+        SDL_RenderFillRect(renderer, &tipBg);
+        SDL_SetRenderDrawColor(renderer, 95, 95, 95, 255);
+        SDL_RenderRect(renderer, &tipBg);
+
+        //title centered
+        TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 0);
+        TTF_SetTextString(gameFamilyHierarchySousTitleText, trait.name, 0);
+        TTF_SetTextColor(gameFamilyHierarchySousTitleText, 230, 225, 200, 255);
+        int tipNameW = 0, tipNameH = 0;
+        TTF_GetTextSize(gameFamilyHierarchySousTitleText, &tipNameW, &tipNameH);
+        TTF_DrawRendererText(gameFamilyHierarchySousTitleText, tipX + (tipW - tipNameW) / 2.f, tipY + (tipTitleH - tipNameH) / 2.f);
+
+        //separator with small arrows at both ends
+        float sepY = tipY + tipTitleH;
+        float sepL = tipX + tipPad;
+        float sepR = tipX + tipW - tipPad;
+        SDL_SetRenderDrawColor(renderer, 120, 120, 120, 255);
+        SDL_RenderLine(renderer, sepL, sepY, sepR, sepY);
+        SDL_RenderLine(renderer, sepL, sepY, sepL + 5.f, sepY - 3.f);
+        SDL_RenderLine(renderer, sepL, sepY, sepL + 5.f, sepY + 3.f);
+        SDL_RenderLine(renderer, sepR, sepY, sepR - 5.f, sepY - 3.f);
+        SDL_RenderLine(renderer, sepR, sepY, sepR - 5.f, sepY + 3.f);
+
+        //description 
+        float tipLineY = sepY + 12.f;
+        TTF_SetTextColor(gameFamilyHierarchyDescText, 232, 215, 150, 255);
+        TTF_DrawRendererText(gameFamilyHierarchyDescText, tipX + tipPad, tipLineY);
+        //reset the shared font/text
+        TTF_SetFontStyle(gameFamilyHierarchyDescFont, TTF_STYLE_NORMAL);
+        TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, 0);
+        tipLineY += (float)tipDescH + 14.f;
+
+        //stat rows
+        for (const TraitRow& row : rows) {
+            if (row.traitIcon) {
+                SDL_FRect rowIconRect = {tipX + tipPad, tipLineY + (tipRowH - tipIconSize) / 2.f, tipIconSize, tipIconSize};
+                SDL_RenderTexture(renderer, row.traitIcon, nullptr, &rowIconRect);
+            }
+            TTF_SetTextString(gameFamilyHierarchyDescText, row.text.c_str(), 0);
+            TTF_SetTextColor(gameFamilyHierarchyDescText, 235, 230, 210, 255);
+            int rowTextW = 0, rowTextH = 0;
+            TTF_GetTextSize(gameFamilyHierarchyDescText, &rowTextW, &rowTextH);
+            TTF_DrawRendererText(gameFamilyHierarchyDescText, tipX + tipPad + tipIconSize + 8.f, tipLineY + (tipRowH - rowTextH) / 2.f);
+            tipLineY += tipRowH;
+        }
+
+    };
+
 
 
     //Buttons right under the frames, side by side
@@ -11655,6 +11806,7 @@ public:
     if (!bOffer) {
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
         RenderBoutonCercle(divorceDoneOkButton, nullptr, gameMakeDealTexture, 0, 0, 0);
+        drawWifeTraitTooltip();//to render the wife trait tooltip with mouse
         return;
     }
 
@@ -11673,6 +11825,7 @@ public:
     };
     drawButton(takeHandButtonRect, "Take her hand");
     drawButton(turnDownButtonRect, "Turn her down");
+    drawWifeTraitTooltip();
 }
 
 
