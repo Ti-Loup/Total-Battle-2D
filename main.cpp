@@ -908,11 +908,17 @@ public:
     SDL_Texture *gameCharacterCommandIcon = nullptr;
     SDL_Texture *gameCharacterGovernanceIcon = nullptr;
     SDL_Texture *gameCharacterZealIcon = nullptr;
+    SDL_Texture *gameCharacterFactionLevelIcon = nullptr;
     //Offices textures
     SDL_Texture *hierarchyOfficeChamberlainIcon = nullptr;
     SDL_Texture *hierarchyOfficeJusticarIcon = nullptr;
     SDL_Texture *hierarchyOfficeKingCaptainIcon = nullptr;//King's Captain
-    //wife bonuses icons to do
+    SDL_Texture *gameFactionAllegianceIcon = nullptr;
+    SDL_Texture *gameUsurperAllegianceIcon = nullptr;
+    SDL_Texture *gameCorruptionIcon = nullptr;
+    SDL_Texture *gameResearchRateIcon = nullptr;
+    SDL_Texture *gameSiegeHoldoutBonusIcon = nullptr;
+
 
     //Characters
     //different wifes bonuses icon
@@ -11652,32 +11658,24 @@ public:
         if (trait.illegitimateChance != 1.0f)
             rows.push_back({gamePopulationGrowth, pctFromMultiplier(trait.illegitimateChance) + " Chance of having illegitimate children (husband)"});
         if (trait.factionAllegiance != 0)
-            rows.push_back({nullptr, signedInt(trait.factionAllegiance) + " to Faction Allegiance (local region)"});
+            rows.push_back({gameFactionAllegianceIcon, signedInt(trait.factionAllegiance) + " to Faction Allegiance (local region)"});
         if (trait.usurperAllegiance != 0)
-            rows.push_back({nullptr, signedInt(trait.usurperAllegiance) + " to Usurper Allegiance (local region)"});
+            rows.push_back({gameUsurperAllegianceIcon, signedInt(trait.usurperAllegiance) + " to Usurper Allegiance (local region)"});
         if (trait.diplomacyModifier != 0)
             rows.push_back({friendshipDiplomacyIconTexture, std::string(trait.diplomacyModifier > 0 ? "Minor diplomatic bonus towards all other factions (husband)" : "Minor diplomatic penalty towards all other factions (husband)") + " (all factions)"});
         if (trait.corruptionModifier != 0.f)
-            rows.push_back({nullptr, pctFromFraction(trait.corruptionModifier) + " Corruption (husband when governing)"});
+            rows.push_back({gameCorruptionIcon, pctFromFraction(trait.corruptionModifier) + " Corruption (husband when governing)"});
         if (trait.incomeModifier != 0.f)
             rows.push_back({gameCoinMoneyTexture, pctFromFraction(trait.incomeModifier) + " Income (All) (husband when governing)"});
         if (trait.commerceIncomeModifier != 0.f)
             rows.push_back({gameCoinMoneyTexture, pctFromFraction(trait.commerceIncomeModifier) + " Income (Commerce) (husband when governing)"});
         if (trait.researchRateModifier != 0.f)
-            rows.push_back({nullptr, pctFromFraction(trait.researchRateModifier) + " Research Rate (husband)"});
+            rows.push_back({gameResearchRateIcon, pctFromFraction(trait.researchRateModifier) + " Research Rate (husband)"});
         if (trait.suppliesBonus != 0)
             rows.push_back({gameGoodsStorageUiIcon, signedInt(trait.suppliesBonus) + " Supplies (husband when commanding)"});
         if (trait.siegeHoldoutBonus != 0)
-            rows.push_back({nullptr, signedInt(trait.siegeHoldoutBonus) + " Siege holdout time (double for city-ports) (husband when governing)"});
-        //missing textures to add
-        /*
-         *Faction Character Level
-        -Faction Allegiance
-        -UsurperAllegiance
-        -Corruption Modifier
-        -ResearchRate Icon
-        -siegeHoldoutbonus
-        */
+            rows.push_back({gameSiegeHoldoutBonusIcon, signedInt(trait.siegeHoldoutBonus) + " Siege holdout time (double for city-ports) (husband when governing)"});
+
 
         //layout
         const float tipW = 430.f;
@@ -11727,7 +11725,7 @@ public:
         SDL_RenderLine(renderer, sepR, sepY, sepR - 5.f, sepY - 3.f);
         SDL_RenderLine(renderer, sepR, sepY, sepR - 5.f, sepY + 3.f);
 
-        //description 
+        //description
         float tipLineY = sepY + 12.f;
         TTF_SetTextColor(gameFamilyHierarchyDescText, 232, 215, 150, 255);
         TTF_DrawRendererText(gameFamilyHierarchyDescText, tipX + tipPad, tipLineY);

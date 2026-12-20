@@ -3151,6 +3151,11 @@ inline void GameApp::LoadTextures() {
             SDL_LogWarn(0, "Failed to load texture gameCharacterZealIcon ", SDL_GetError());
         }
         SDL_SetTextureScaleMode(gameCharacterZealIcon , SDL_SCALEMODE_NEAREST);
+        gameCharacterFactionLevelIcon = IMG_LoadTexture (renderer, "assets/FamilyHierarchy/CharacterFactionLevelIcon.png");
+        if (gameCharacterFactionLevelIcon == nullptr){
+            SDL_LogWarn(0, "Failed to load texture gameCharacterFactionLevelIcon ", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(gameCharacterFactionLevelIcon , SDL_SCALEMODE_NEAREST);
         //offices
         hierarchyOfficeChamberlainIcon = IMG_LoadTexture (renderer, "assets/FamilyHierarchy/OfficeChamberlain.png");
         if (hierarchyOfficeChamberlainIcon == nullptr){
@@ -3167,6 +3172,31 @@ inline void GameApp::LoadTextures() {
             SDL_LogWarn(0, "Failed to load texture hierarchyOfficeKingCaptainIcon ", SDL_GetError());
         }
         SDL_SetTextureScaleMode(hierarchyOfficeKingCaptainIcon , SDL_SCALEMODE_NEAREST);
+        gameFactionAllegianceIcon = IMG_LoadTexture(renderer, "assets/FactionAllegianceIcon.png");
+        if (gameFactionAllegianceIcon == nullptr) {
+            SDL_LogWarn(0, "failed to load texture gameFactionAllegianceIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(gameFactionAllegianceIcon, SDL_SCALEMODE_NEAREST);
+        gameUsurperAllegianceIcon = IMG_LoadTexture(renderer, "assets/UsurperAllegianceIcon.png");
+        if (gameUsurperAllegianceIcon == nullptr) {
+            SDL_LogWarn(0, "failed to load texture gameUsurperAllegianceIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(gameUsurperAllegianceIcon, SDL_SCALEMODE_NEAREST);
+        gameCorruptionIcon = IMG_LoadTexture(renderer, "assets/CorruptionIcon.png");
+        if (gameCorruptionIcon == nullptr) {
+            SDL_LogWarn(0, "failed to load texture gameCorruptionIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(gameCorruptionIcon, SDL_SCALEMODE_NEAREST);
+        gameResearchRateIcon = IMG_LoadTexture(renderer, "assets/ResearchRateIcon.png");
+        if (gameResearchRateIcon == nullptr) {
+            SDL_LogWarn(0, "failed to load texture gameResearchRateIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(gameResearchRateIcon, SDL_SCALEMODE_NEAREST);
+        gameSiegeHoldoutBonusIcon = IMG_LoadTexture(renderer, "assets/SiegeHoldoutBonusIcon.png");
+        if (gameSiegeHoldoutBonusIcon == nullptr) {
+            SDL_LogWarn(0, "failed to load texture gameSiegeHoldoutBonusIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(gameSiegeHoldoutBonusIcon, SDL_SCALEMODE_NEAREST);
         //Wife traits icons
         wifeTraitMidWifeIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/MidWife.png");
         if (wifeTraitMidWifeIconTexture == nullptr) {
@@ -3396,6 +3426,12 @@ inline void GameApp::DestroyTextures() {
         &hierarchyOfficeChamberlainIcon,
         &hierarchyOfficeJusticarIcon,
         &hierarchyOfficeKingCaptainIcon,
+        &gameCharacterFactionLevelIcon,
+        &gameFactionAllegianceIcon,
+        &gameUsurperAllegianceIcon,
+        &gameCorruptionIcon,
+        &gameResearchRateIcon,
+        &gameSiegeHoldoutBonusIcon,
         //mouse Icons textures
         &hierarchyAssassinationMouseIcon,
         // Diplomacy
