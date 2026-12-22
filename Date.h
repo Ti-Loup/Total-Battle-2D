@@ -6,24 +6,23 @@
 #pragma once
 #include <string>
 /*
-* Simple Calendar that display the current Month and the year
+* Simple calendar: 1 turn = 1 season, 4 turns = 1 year
 */
 namespace Date {
 
     enum class Season { Winter, Spring, Summer, Autumn };
 
-        std::string GetMonthName(int month);
-        // startYear/startMonth to chose in GameApp
-        void GetCurrentDate(int currentTurn, int &outYear, int &outMonth,
-                            int startYear = 1, int startMonth = 1);
+    constexpr int kTurnsPerYear = 4;
 
-        std::string GetDateString(int currentTurn, int startYear = 1, int startMonth = 1);
+    // startYear/startSeason chosen in GameApp
+    void GetCurrentDate(int currentTurn, int &outYear, Season &outSeason,
+                        int startYear = 1, Season startSeason = Season::Winter);
 
-        Season GetCurrentSeason(int currentTurn, int startMonth = 1);
+    std::string GetDateString(int currentTurn, int startYear = 1, Season startSeason = Season::Winter);
 
-        Season GetSeasonForMonth(int month);
+    Season GetCurrentSeason(int currentTurn, Season startSeason = Season::Winter);
 
-        std::string GetSeasonName(Season season);
+    std::string GetSeasonName(Season season);
 }
 
 

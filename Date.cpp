@@ -3,47 +3,25 @@
 //
 
 #include "Date.h"
-#include <algorithm>
 
 namespace Date {
-    std::string GetMonthName(int month) {
-        static const char* monthNames[12] = {
-            "January", "February", "March", "April", "May", "June",
-            "July", "August", "September", "October", "November", "December"
-        };
-        return monthNames[std::clamp(month - 1, 0, 11)];
+    void GetCurrentDate(int currentTurn, int &outYear, Season &outSeason,
+                        int startYear, Season startSeason) {
+        int totalSeasons = static_cast<int>(startSeason) + (currentTurn - 1); // Turn 1 = starting season
+        outYear = startYear + ((static_cast<int>(startSeason) + 3) % 4 + currentTurn - 1) / 4; // every spring new year start spring end spring
+        outSeason = static_cast<Season>(totalSeasons % kTurnsPerYear);
     }
 
-    void GetCurrentDate(int currentTurn, int &outYear, int &outMonth,
-                        int startYear, int startMonth) {
-        int zeroBasedTurn = currentTurn - 1; // Turn 1 = the starting month/year
-        int totalMonths = (startMonth - 1) + zeroBasedTurn;
-        outYear  = startYear + totalMonths / 12;
-        outMonth = 1 + totalMonths % 12;
+    std::string GetDateString(int currentTurn, int startYear, Season startSeason) {
+        int year = 0;
+        Season season = startSeason;
+        GetCurrentDate(currentTurn, year, season, startYear, startSeason);
+        return GetSeasonName(season) + ", Year " + std::to_string(year);
     }
 
-    std::string GetDateString(int currentTurn, int startYear, int startMonth) {
-        int year = 0, month = 0;
-        GetCurrentDate(currentTurn, year, month, startYear, startMonth);
-        return GetMonthName(month) + ", Year " + std::to_string(year);
-    }
-
-    Season GetSeasonForMonth(int month) {
-        // Winter = Nov, Dec, Jan
-        if (month == 11 || month == 12 || month == 1) return Season::Winter;
-        // Spring = Feb, Mar, Apr
-        if (month >= 2 && month <= 4) return Season::Spring;
-        // Summer = May, Jun, Jul
-        if (month >= 5 && month <= 7) return Season::Summer;
-        // Autumn = Aug, Sep, Oct
-        return Season::Autumn;
-    }
-
-    Season GetCurrentSeason(int currentTurn, int startMonth) {
-        int zeroBasedTurn = currentTurn - 1;
-        int monthIndex = (startMonth - 1 + zeroBasedTurn) % 12; // 0-11
-        int month = monthIndex + 1;
-        return GetSeasonForMonth(month);
+    Season GetCurrentSeason(int currentTurn, Season startSeason) {
+        int totalSeasons = static_cast<int>(startSeason) + (currentTurn - 1);
+        return static_cast<Season>(totalSeasons % kTurnsPerYear);
     }
 
     std::string GetSeasonName(Season season) {

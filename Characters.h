@@ -6,11 +6,12 @@
 #define TOTALBATTLE2D_CHARACTERS_H
 #include <vector>
 #include <algorithm>
+#include "Date.h"
 
 enum class AgeStage {
 Baby, Young, Adult, OldAdult
 };
-constexpr int nmbTurnsPerYear = 12;
+constexpr int nmbTurnsPerYear = Date::kTurnsPerYear;
 inline AgeStage GetAgeStage(int age){
     if (age < 6) return AgeStage::Baby;
     if (age < 17) return AgeStage::Young;
@@ -32,7 +33,7 @@ struct CharactersStats {
 
     //if has a estate
     int estateAmount = 0;
-    //Aging age = spawnAge + (turns since spawn) / 12
+    //Aging age = spawnAge + (turns since spawn) / 4
     int spawnTurn = 1;//turn the character appeared
     int spawnAge = 0;//age on that turn
 

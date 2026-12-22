@@ -1161,7 +1161,7 @@ public:
 
     //Date Year and month to chose at the start.
     int dateStartYear = 874;
-    int dateStartMonth = 2;
+    Date::Season dateStartSeason = Date::Season::Spring;//start in spring instead of a specific month
 
     //bool popup when World event starts
     bool bWorldEventInfoPopup = false;
@@ -2792,7 +2792,7 @@ int GetWinConditionProgress(WinConditionCategory category, int objectiveIndex) {
             if (s.settlementData.provinceID == provinceID)provinceSettlements.push_back(&s);
 
         //TreasuryTaxModifier applied In Ui Province + Season
-        Date::Season provinceIncomeSeason = Date::GetCurrentSeason(currentTurn, dateStartMonth);
+        Date::Season provinceIncomeSeason = Date::GetCurrentSeason(currentTurn, dateStartSeason);
         SeasonModifiers provinceIncomeSeasonMod = GetSeasonModifiers(provinceIncomeSeason);
         float treasurySettlementTaxModifier = GetTreasuryModifiers(treasuryTaxRateIndex).incomeMultiplier;
 
@@ -4471,7 +4471,7 @@ int GetWinConditionProgress(WinConditionCategory category, int objectiveIndex) {
 
         //calculate money next turn
         player.nextTurnGold = 0;
-        Date::Season coinSeason = Date::GetCurrentSeason(currentTurn, dateStartMonth);
+        Date::Season coinSeason = Date::GetCurrentSeason(currentTurn, dateStartSeason);
         SeasonModifiers coinSeasonModifier = GetSeasonModifiers(coinSeason);
         //Treasury Money bonus
         TreasuryModifiers coinTreasuryModifier = GetTreasuryModifiers(treasuryTaxRateIndex);
@@ -4610,7 +4610,7 @@ int GetWinConditionProgress(WinConditionCategory category, int objectiveIndex) {
             }
         }
 
-        Date::Season foodSeason = Date::GetCurrentSeason(currentTurn, dateStartMonth);
+        Date::Season foodSeason = Date::GetCurrentSeason(currentTurn, dateStartSeason);
         SeasonModifiers foodMods = GetSeasonModifiers(foodSeason);
         float treasuryFoodModifier = GetTreasuryModifiers(treasuryTaxRateIndex).foodProductionMultiplier;
         player.nextTurnFood += (int)std::round(rawFoodTotal * foodMods.foodProductionMultiplier * treasuryFoodModifier);
@@ -4711,7 +4711,7 @@ int GetWinConditionProgress(WinConditionCategory category, int objectiveIndex) {
         }
 
         //Current Season inducator (TOP RIGHT OF UI)
-        Date::Season currentSeason = Date::GetCurrentSeason(currentTurn, dateStartMonth);
+        Date::Season currentSeason = Date::GetCurrentSeason(currentTurn, dateStartSeason);
         SDL_FRect seasonIconRect = {contentRect.x + 800.f, contentRect.y + 10.f, 60.f, 60.f};
 
         SDL_Texture* seasonTex = GetSeasonTexture(currentSeason);
@@ -4868,16 +4868,17 @@ int GetWinConditionProgress(WinConditionCategory category, int objectiveIndex) {
         SDL_RenderFillRect(renderer, &dateBorderRect2);
 
         //Month and year showing
-        int currentYear = 0, currentMonth = 0;
-        Date::GetCurrentDate(currentTurn, currentYear, currentMonth, dateStartYear, dateStartMonth);
+        int currentYear = 0;
+        Date::Season dateSeason = dateStartSeason;
+        Date::GetCurrentDate(currentTurn, currentYear, dateSeason, dateStartYear, dateStartSeason);
 
         std::string yearStr = std::to_string(currentYear)+ " AD";
         TTF_SetTextString(gameTurnUiText, yearStr.c_str(), 0);
         TTF_SetTextColor(gameTurnUiText, 255, 255, 255, 255); //
         TTF_DrawRendererText(gameTurnUiText, NextTurnButton.circleX + 55.f, NextTurnButton.circleY - 35.f);
 
-        std::string monthStr = Date::GetMonthName(currentMonth);
-        TTF_SetTextString(gameTurnUiText, monthStr.c_str(), 0);
+        std::string seasonStr = Date::GetSeasonName(dateSeason);
+        TTF_SetTextString(gameTurnUiText, seasonStr.c_str(), 0);
         TTF_SetTextColor(gameTurnUiText, 220, 220, 220, 255);
         TTF_DrawRendererText(gameTurnUiText, NextTurnButton.circleX + 55.f, NextTurnButton.circleY - 15.f);
 
@@ -5289,7 +5290,7 @@ int CalculateFactionFoodNextTurn(FactionZone faction) {
             }
         }
 
-        Date::Season foodSeason = Date::GetCurrentSeason(currentTurn, dateStartMonth);
+        Date::Season foodSeason = Date::GetCurrentSeason(currentTurn, dateStartSeason);
         SeasonModifiers foodMods = GetSeasonModifiers(foodSeason);
         nextTurnFoodForFaction += (int)std::round(rawFoodTotal * foodMods.foodProductionMultiplier);
         return nextTurnFoodForFaction;
@@ -5348,7 +5349,7 @@ int CalculateFactionFoodNextTurn(FactionZone faction) {
     //AI FACTION: Calculates a faction's income for this turn. Player was hard coded now its all working for player and for ai (season modifiers, world event modifiers, upkeep)
     int CalculateFactionIncome(FactionZone faction) {
         int income = 0;
-        Date::Season coinSeason = Date::GetCurrentSeason(currentTurn, dateStartMonth);
+        Date::Season coinSeason = Date::GetCurrentSeason(currentTurn, dateStartSeason);
         SeasonModifiers coinSeasonModifier = GetSeasonModifiers(coinSeason);
         //Same script has for the player one in RenderGeneralUi()
         for (const auto& s : settlements) {
@@ -5695,7 +5696,7 @@ void ProcessAiFactionGoodsForTurn(FactionZone faction, AiFactionState &aiState) 
         int armyUpkeep = 0;
         int damagedIncomeLoss = 0;//raw income being lost to damage, across all categories
         int treasuryIncomeDelta = 0;
-        Date::Season coinTooltipSeason = Date::GetCurrentSeason(currentTurn, dateStartMonth);
+        Date::Season coinTooltipSeason = Date::GetCurrentSeason(currentTurn, dateStartSeason);
         SeasonModifiers coinTooltipSeasonModifier = GetSeasonModifiers(coinTooltipSeason);
         TreasuryModifiers TaxTooltipTreasuryModifier = GetTreasuryModifiers(treasuryTaxRateIndex);
         float taxTooltipTreasuryModifier = GetTreasuryModifiers(treasuryTaxRateIndex).incomeMultiplier;
@@ -6066,7 +6067,7 @@ void ProcessAiFactionGoodsForTurn(FactionZone faction, AiFactionState &aiState) 
         int worldEventFoodDelta = (farmFoodProducedModified - rawFarmFoodProduced)+ (maritimeFoodProducedModified - rawMaritimeFoodProduced);
 
         // Season is calculated
-        Date::Season currentFoodSeason = Date::GetCurrentSeason(currentTurn, dateStartMonth);
+        Date::Season currentFoodSeason = Date::GetCurrentSeason(currentTurn, dateStartSeason);
         SeasonModifiers foodSeasonMods = GetSeasonModifiers(currentFoodSeason);
 
         int damagedFarmFoodLossModified = (int)std::round(damagedFarmFoodLoss * worldEventFarmFoodMultiplier);
@@ -6598,7 +6599,7 @@ float rightEdge2 = tooltipX + tooltipW - 5.f;
 
 // similar values calculated like endTurn to show results
         float foodPopulationMultiplier = GetFoodPopulationGrowthMultiplier();
-        Date::Season tooltipPopSeason = Date::GetCurrentSeason(currentTurn, dateStartMonth);
+        Date::Season tooltipPopSeason = Date::GetCurrentSeason(currentTurn, dateStartSeason);
         SeasonModifiers tooltipPopSeasonMods = GetSeasonModifiers(tooltipPopSeason);
         int baseBirth = 0, baseDeath = 0;
         //based on the different population type
@@ -6816,7 +6817,7 @@ float rightEdge2 = tooltipX + tooltipW - 5.f;
         SDL_RenderRect(renderer, &background);
         // Title Text change based
         const char *SeasonTitleString = "";
-        Date::Season currentSeason = Date::GetCurrentSeason(currentTurn, dateStartMonth);
+        Date::Season currentSeason = Date::GetCurrentSeason(currentTurn, dateStartSeason);
 
         const char *seasonTitleString = "";
         const char *seasonDescriptionString = "";
@@ -11438,8 +11439,8 @@ public:
     //creation of baby
     bool bWifeIsPregnant = false;
     int pregnancyTurnsRemaining = 0;//time left
-    static constexpr int pregnancyDurationTurns = 9;//months/turns
-    static constexpr int pregnancyBaseChance = 2;//20 % chance base to be pregnant
+    static constexpr int pregnancyDurationTurns = 3;//3 seasons
+    static constexpr int pregnancyBaseChance = 2;//20 % chance base to be pregnant each turn
     static constexpr int pregnancyChanceOutOf = 10;//out of 10
 
     struct FamilyChild {
@@ -13890,7 +13891,7 @@ void RenderCategoryBuildingInfoUI() {
             bool bIsPlayerProvince = (provinces[provID].owner == player.faction);
             int foodModifier = bIsPlayerProvince ? GetFoodPublicOrderModifier() : 0;
             //public order based on season
-            Date::Season tooltipSeason = Date::GetCurrentSeason(currentTurn, dateStartMonth);
+            Date::Season tooltipSeason = Date::GetCurrentSeason(currentTurn, dateStartSeason);
             int seasonModifier = GetSeasonModifiers(tooltipSeason). publicOrderBonus;
             //Treasury punlic order modifier
             TreasuryModifiers treasuryModifiers = GetTreasuryModifiers(treasuryTaxRateIndex);
@@ -14687,7 +14688,7 @@ public:
     int goldEarned = 0;
     int foodPublicOrderModifier = GetFoodPublicOrderModifier();
     //season public order modifier
-    Date::Season endTurnSeason = Date::GetCurrentSeason(currentTurn, dateStartMonth);
+    Date::Season endTurnSeason = Date::GetCurrentSeason(currentTurn, dateStartSeason);
     SeasonModifiers endTurnSeasonMods = GetSeasonModifiers(endTurnSeason);
     int seasonPublicOrderModifier = GetSeasonModifiers(endTurnSeason).publicOrderBonus;
     //Tresury public order modifier
