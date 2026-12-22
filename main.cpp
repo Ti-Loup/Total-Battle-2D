@@ -11448,6 +11448,15 @@ public:
         bool bMale = true;
         CharactersStats stats;
         int noblePortraitVariant = 1; //(1 to 3)
+        //once adult they can have a wife and babies
+        //BABY ONCE NOBLE
+        int parentIndex = -1;
+        int spouseVariant = 0;//0 = not mRRIED
+        int spouseTraitVariant = 0;
+        std::string spouseName;
+        CharactersStats spouseStats;
+        bool bSpousePregnant = false;
+        int spousePregnancyTurns = 0;
     };
     std::vector<FamilyChild> baby;
     //for the current Age of the child
@@ -11455,11 +11464,67 @@ public:
         child.stats.RefreshAge(currentTurn);
         return child.stats.age;
     }
-
+    int marriageTargetIndex = -1;//for the right marriage
+    std::vector<SDL_FRect>nobleSpouseCardRects;
+    std::vector<SDL_FRect>nobleMarryButtonRects;
+    //if a child has become noble
+    bool IsNoble(FamilyChild& child) {
+        const AgeStage stage = GetAgeStage(GetChildAge(child));
+        return stage != AgeStage::Baby && stage != AgeStage::Young;
+    }
+    //if that noble has a spouse
+    bool HasSpouse(int target) const {
+        return target < 0 ? HasAlreadyWife() : baby[target].spouseVariant >=1;
+    }
+    //random spouse age for the noble
+    int GetSpouseAge(FamilyChild &child) {
+        child.spouseStats.RefreshAge(currentTurn);
+        return child.spouseStats.age;
+    }
+    const char* GetCharacterName(int target) {
+        return target < 0 ? GetLeaderName() : baby[target].babyName.c_str();
+    }
+    int GetRectIndexAt(const std::vector<SDL_FRect>& rects, const SDL_FPoint& pt) const {
+        if (!SDL_PointInRectFloat(&pt, &familyTreeViewportRect)) return -1;
+        for (int i = 0; i < (int)rects.size(); i++)
+            if (rects[i].w > 0.f && SDL_PointInRectFloat(&pt, &rects[i])) return i;
+        return -1;
+    }
+    std::vector<int> GetChildrenOf(int parentIndex) const {
+        std::vector<int> result;
+        for (int i = 0; i < (int)baby.size(); i++)
+            if (baby[i].parentIndex == parentIndex) result.push_back(i);
+        return result;
+    }
+    float GetFamilyRowWidth(int parentIndex, float coupleW, float gap) const {
+        const std::vector<int> kids = GetChildrenOf(parentIndex);
+        float total = 0.f;
+        for (int i : kids) total += std::max(coupleW, GetFamilyRowWidth(i, coupleW, gap));
+        if (!kids.empty()) total += gap * (float)(kids.size() - 1);
+        return total;
+    }
+    void AcceptBride() {
+        CharactersStats stats;
+        stats.spawnAge = popupWifeAge;
+        stats.spawnTurn = currentTurn;
+        stats.RefreshAge(currentTurn);
+        if (marriageTargetIndex < 0) {
+            wifeVariantTextureIndex = popupWifeVariant;
+            wifeTraitVariantIndex = popupWifeTraitVariant;
+            wifeName = popupWifeName;
+            wifeStats = stats;
+        } else {
+            FamilyChild& child = baby[marriageTargetIndex];
+            child.spouseVariant = popupWifeVariant;
+            child.spouseTraitVariant = popupWifeTraitVariant;
+            child.spouseName = popupWifeName;
+            child.spouseStats = stats;
+        }
+    }
     //FAMILY TREE view (pan + zoom)
     //enum to show the right ui if clicked on the leader, wife, child, normal (for 4 different ui type)
     enum class FamilyHierarchyUIType {
-        Leader, Wife, BabyChild, YoungChild, Noble,
+        Leader, Wife, BabyChild, YoungChild, Noble, NobleSpouse,
     };
     SDL_FRect arrangeMBreakUpMButtonRect = {0.f, 0.f, 0.f, 0.f};
     FamilyHierarchyUIType selectedFamilyCharacter = FamilyHierarchyUIType::Leader;//default selecting the Leader
@@ -11561,10 +11626,10 @@ public:
         SDL_Log("Bride candidate variant: %d (%s)", popupWifeVariant, popupWifeName.c_str());
     }
     //fonction to call RollWifeVariant if true
-    bool TryArrangeMarriage() {
-        //false
-        if (HasAlreadyWife()) return false;
+    bool TryArrangeMarriage(int target = -1) {
+        if (HasSpouse(target)) return false;
         if (!bCanPurchaseWifeAmount()) return false;
+        marriageTargetIndex = target;
         marriagePopup = MarriagePopup::SeekWife;
         return true;
     }
@@ -11635,11 +11700,12 @@ public:
         TTF_DrawRendererText(gameFamilyHierarchyDescText, ageIconRect.x + ageIconRect.w + 6.f, ageIconRect.y + 1.f);
     };
 
-    //placeholder ages until characters have a real age
     const char* wifeLabel = popupWifeName.empty() ? (bOffer ? "Bride" : "Former wife") : popupWifeName.c_str();
-    drawCharacter(leftFrame, wifeLabel, GetWifePortraitTexture(popupWifeVariant), popupWifeAge);
-    drawCharacter(rightFrame, GetLeaderName(), GetLeaderPortraitTexture(), GetLeaderAge());
-
+    drawCharacter(leftFrame, wifeLabel, GetWifePortraitTexture(popupWifeVariant, popupWifeAge), popupWifeAge);    SDL_Texture* groomPortrait = marriageTargetIndex < 0
+        ? GetLeaderPortraitTexture() : GetChildPortraitTexture(baby[marriageTargetIndex]);
+    const int groomAge = marriageTargetIndex < 0
+        ? GetLeaderAge() : GetChildAge(baby[marriageTargetIndex]);
+    drawCharacter(rightFrame, GetCharacterName(marriageTargetIndex), groomPortrait, groomAge);
     //TODO: Add the current level of the character. (influence, loyalty, governor)
 
     //wife trait texture showing
@@ -11889,11 +11955,19 @@ public:
                 RollWifeTraitVariant();
                 marriagePopup = MarriagePopup::BrideOffer;
             } else {
-                popupWifeVariant = wifeVariantTextureIndex;
-                popupWifeAge = GetWifeAge();
-                popupWifeName = wifeName;//same name for divorce
-                popupWifeTraitVariant = wifeTraitVariantIndex;
-                BreakUpMarriage();
+                if (marriageTargetIndex < 0) {
+                    popupWifeVariant = wifeVariantTextureIndex;
+                    popupWifeAge = GetWifeAge();
+                    popupWifeName = wifeName;
+                    popupWifeTraitVariant = wifeTraitVariantIndex;
+                } else {
+                    FamilyChild& child = baby[marriageTargetIndex];
+                    popupWifeVariant = child.spouseVariant;
+                    popupWifeAge = GetSpouseAge(child);
+                    popupWifeName = child.spouseName;
+                    popupWifeTraitVariant = child.spouseTraitVariant;
+                }
+                BreakUpMarriage(marriageTargetIndex);
                 marriagePopup = MarriagePopup::DivorceDone;
             }
             bPlayerConfirmSeekingWifeBrokeUp = false;
@@ -11919,8 +11993,8 @@ public:
 
         // question
         std::string question = marriagePopup == MarriagePopup::SeekWife
-            ? "Are you sure you want to seek a wife for " + std::string(GetLeaderName()) + "?"
-            : "Are you sure you want to divorce your wife?";
+            ? "Are you sure you want to seek a wife for " + std::string(GetCharacterName(marriageTargetIndex)) + "?"
+            : "Are you sure you want to end the marriage of " + std::string(GetCharacterName(marriageTargetIndex)) + "?";
         TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 420);
         TTF_SetFontWrapAlignment(gameFamilyHierarchySousTitleFont, TTF_HORIZONTAL_ALIGN_CENTER);
         TTF_SetTextString(gameFamilyHierarchySousTitleText, question.c_str(), 0);
@@ -11940,7 +12014,19 @@ public:
         RenderBoutonCercle(cancelSeekingWifeBrokeUpButton, nullptr, gameQuitDealTexture, 0, 0, 0);
     }
     //break up marriage
-    void BreakUpMarriage() {
+    void BreakUpMarriage(int target = -1) {
+        if (target >= 0) {
+            FamilyChild& child = baby[target];
+            child.spouseVariant = 0;
+            child.spouseTraitVariant = 0;
+            child.spouseName.clear();
+            child.spouseStats = CharactersStats();
+            child.bSpousePregnant = false;
+            child.spousePregnancyTurns = 0;
+            selectedFamilyCharacter = FamilyHierarchyUIType::BabyChild;
+            selectedBabyIndex = target;
+            return;
+        }
         wifeVariantTextureIndex = 0;
         wifeTraitVariantIndex = 0;//remove the trait variant
         wifeName.clear();//save space vector
@@ -11969,14 +12055,17 @@ public:
         SDL_Log("The wife is pregnant baby in %d turns", pregnancyTurnsRemaining);
     }
     //BABY BORN natural, adopted, bastard
-    void OnBabyBorn() {
-        bWifeIsPregnant = false;
-        pregnancyTurnsRemaining = 0;
+    void OnBabyBorn(int parentIndex = -1) {
+        if (parentIndex <0) {
+            bWifeIsPregnant = false;
+            pregnancyTurnsRemaining = 0;
+        }
         FamilyChild newBaby;
+        newBaby.parentIndex = parentIndex;
         newBaby.bMale = (SDL_rand(2) == 0);//1 chance out of 2 to be a male or a female
         newBaby.babyName = GenerateName(player.faction, newBaby.bMale, false);
         newBaby.stats.spawnTurn = currentTurn + 1;
-        newBaby.stats.spawnAge = 16;
+        newBaby.stats.spawnAge = 0;
         newBaby.stats.RefreshAge(currentTurn + 1);
         //when a baby is born it gets its own random stats command governance and zeal.
         newBaby.noblePortraitVariant = 1 + (int)SDL_rand(3);
@@ -12007,6 +12096,22 @@ public:
         //not pregnant yet but has a wife
         if (WifeCanBePregnant() && PregnancyRandomizer()) {
             StartPregnancy();
+        }
+    }
+    //for the noble and wife
+     void ProcessNoblePregnancies() {
+        const int count = (int)baby.size();
+        for (int i = 0; i < count; i++) {
+            if (baby[i].spouseVariant < 1) continue;
+            if (baby[i].bSpousePregnant) {
+                if (--baby[i].spousePregnancyTurns <= 0) {
+                    baby[i].bSpousePregnant = false;
+                    OnBabyBorn(i); //may reallocate baby
+                }
+            } else if (PregnancyRandomizer()) {
+                baby[i].bSpousePregnant = true;
+                baby[i].spousePregnancyTurns = pregnancyDurationTurns;
+            }
         }
     }
 
@@ -12177,6 +12282,97 @@ private:
         return bNobleIsLeader? knightMaleLeaderVariant1CharacterPortraitTexture: knightMaleVariant1CharacterPortraitTexture;
     }
 
+    void DrawFamilyNoble(int parentIndex, float parentCenterX, float parentBarY, float plateWidth, bool bShowPlates) {
+        const std::vector<int> kids = GetChildrenOf(parentIndex);
+        if (kids.empty()) return;
+
+        const float z = familyTreeZoom;
+        const float cardW = 62.f * z, cardH = 82.f * z;
+        const float innerGap = 14.f * z, buttonSize = 34.f * z;
+        const float coupleW = cardW * 2.f + innerGap * 2.f + buttonSize;
+        const float unitGap = 40.f * z;
+        const float line = std::max(1.f, std::round(2.f * z));
+        const float barY = std::round(parentBarY + 28.f * z);
+        const float topY = barY + 22.f * z;
+        const float plateH = 20.f;
+
+        auto fillLine = [&](float x, float y, float w, float h) {
+            SDL_SetRenderDrawColor(renderer, 170, 170, 170, 255);
+            SDL_FRect r = {x, y, w, h};
+            SDL_RenderFillRect(renderer, &r);
+        };
+        auto drawCard = [&](const SDL_FRect& card, SDL_Texture* portrait) {
+            if (portrait) SDL_SetRenderDrawColor(renderer, 60, 85, 140, 255);
+            else SDL_SetRenderDrawColor(renderer, 45, 45, 45, 255);
+            SDL_RenderFillRect(renderer, &card);
+            if (portrait) SDL_RenderTexture(renderer, portrait, nullptr, &card);
+            SDL_SetRenderDrawColor(renderer, 110, 120, 150, 255);
+            SDL_RenderRect(renderer, &card);
+        };
+        auto drawPlate = [&](float centerX, const std::string& name) {
+            SDL_FRect plate = {centerX - plateWidth / 2.f, topY + cardH + 2.f, plateWidth, plateH};
+            if (bShowPlates) {
+                SDL_SetRenderDrawColor(renderer, 25, 25, 25, 240);
+                SDL_RenderFillRect(renderer, &plate);
+                SDL_SetRenderDrawColor(renderer, 160, 160, 160, 255);
+                SDL_RenderRect(renderer, &plate);
+            }
+            TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, 0);
+            TTF_SetTextString(gameFamilyHierarchyDescText, name.c_str(), 0);
+            TTF_SetTextColor(gameFamilyHierarchyDescText, 240, 240, 240, 255);
+            int w = 0, h = 0;
+            TTF_GetTextSize(gameFamilyHierarchyDescText, &w, &h);
+            TTF_DrawRendererText(gameFamilyHierarchyDescText, plate.x + (plate.w - w) / 2.f, plate.y + (plate.h - h) / 2.f);
+        };
+
+        //position of each couple, leaving room for their own children
+        float x = parentCenterX - GetFamilyRowWidth(parentIndex, coupleW, unitGap) / 2.f;
+        float barLeft = parentCenterX, barRight = parentCenterX;
+        std::vector<float> coupleXs;
+        for (int i : kids) {
+            const float unitW = std::max(coupleW, GetFamilyRowWidth(i, coupleW, unitGap));
+            const float coupleX = x + (unitW - coupleW) / 2.f;
+            const float childCenterX = coupleX + (baby[i].bMale ? cardW / 2.f : coupleW - cardW / 2.f);
+            coupleXs.push_back(coupleX);
+            barLeft = std::min(barLeft, childCenterX);
+            barRight = std::max(barRight, childCenterX);
+            x += unitW + unitGap;
+        }
+        fillLine(std::round(parentCenterX - line / 2.f), parentBarY, line, barY - parentBarY);
+        fillLine(barLeft - line / 2.f, barY, barRight - barLeft + line, line);
+
+        for (int k = 0; k < (int)kids.size(); k++) {
+            const int i = kids[k];
+            FamilyChild& child = baby[i];
+            const float coupleX = coupleXs[k];
+            const float cardX = child.bMale ? coupleX : coupleX + coupleW - cardW;
+            const float spouseX = child.bMale ? coupleX + coupleW - cardW : coupleX;
+            const bool bMarried = child.spouseVariant >= 1;
+
+            fillLine(std::round(cardX + cardW / 2.f - line / 2.f), barY, line, topY - barY);
+
+            SDL_FRect card = {cardX, topY, cardW, cardH};
+            SDL_FRect spouse = {spouseX, topY, cardW, cardH};
+            drawCard(card, GetChildPortraitTexture(child));
+            drawCard(spouse, bMarried ? GetWifePortraitTexture(child.spouseVariant, GetSpouseAge(child)) : nullptr);
+            babyCardRects[i] = card;
+            drawPlate(cardX + cardW / 2.f, child.babyName);
+            if (bMarried) {
+                nobleSpouseCardRects[i] = spouse;
+                drawPlate(spouseX + cardW / 2.f, child.spouseName);
+            }
+
+            if (child.bMale && IsNoble(child)) {
+                SDL_FRect button = {coupleX + cardW + innerGap, topY + (cardH - buttonSize) / 2.f, buttonSize, buttonSize};
+                SDL_RenderTexture(renderer, bMarried ? hierarchyBreakUpWifeIcon : hierarchyFindWifeIcon, nullptr, &button);
+                nobleMarryButtonRects[i] = button;
+            }
+
+            const float coupleBarY = std::round(topY + cardH + 2.f + plateH + 6.f * z);
+            fillLine(coupleX, coupleBarY, coupleW, line);
+            DrawFamilyNoble(i, coupleX + coupleW / 2.f, coupleBarY, plateWidth, bShowPlates);
+        }
+    }
 //Draws the tree inside the viewport with pan + zoom.
     void RenderFamilyTree(const SDL_FRect& viewport) {
         familyTreeViewportRect = viewport;
@@ -12269,151 +12465,69 @@ private:
         //bottom rect to show this binome (leader + wife)
         {
             const float binomeLineThickness = std::max(1.f, std::round(2.f * fTreeZoom));
-            const float binomeGapBelowPlate = 6.f * fTreeZoom;// space between the name plates and the bar
-            const float binomeStemLength= 28.f * fTreeZoom;// vertical line going down to the children bar
-
+            const float binomeGapBelowPlate = 6.f * fTreeZoom;
             const float binomeLeft = leaderPortrait.x;
             const float binomeRight = wifeSlot.x + wifeSlot.w;
             const float binomeY = std::round(plateY + plateH + binomeGapBelowPlate);
+            const float binomeCenterX = binomeLeft + (binomeRight - binomeLeft) / 2.f;
 
+            //horizontal bar under both characters
             SDL_SetRenderDrawColor(renderer, 170, 170, 170, 255);
-
-            // horizontal bar under both characters
             SDL_FRect bottomOneFamilyRect = {binomeLeft, binomeY, binomeRight - binomeLeft, binomeLineThickness};
             SDL_RenderFillRect(renderer, &bottomOneFamilyRect);
 
-            // vertical stem in the middle of the bar
-            float binomeCenterX = binomeLeft + (binomeRight - binomeLeft) / 2.f;
-            SDL_FRect binomeStemRect = {std::round(binomeCenterX - binomeLineThickness / 2.f),binomeY,binomeLineThickness,binomeStemLength};
-            SDL_RenderFillRect(renderer, &binomeStemRect);
+            babyCardRects.assign(baby.size(), {0.f, 0.f, 0.f, 0.f});
+            nobleSpouseCardRects.assign(baby.size(), {0.f, 0.f, 0.f, 0.f});
+            nobleMarryButtonRects.assign(baby.size(), {0.f, 0.f, 0.f, 0.f});
+            //draws the stem, the children, their spouses and every next generation
+            DrawFamilyNoble(-1, binomeCenterX, binomeY, plateWidth, !bMaxZoomOut);
 
-
-            //Next binome for the baby. baby must have a name depending on gender.
-
-            babyCardRects.clear();
-            const int babyCount = (int)baby.size();
-            if (babyCount > 0) {
-                const float babyCardW = cardW * fTreeZoom;
-                const float babyCardH = cardH * fTreeZoom;
-                const float babyButtonSize = marriageBreakUPButtonSize;
-                // same layout as leader + wife.
-                // card, gap, button space, for the baby
-                const float babyCoupleW = babyCardW * 2.f + marriageBreakUpGap * 2.f + babyButtonSize;
-                const float babyGap = 40.f * fTreeZoom;
-                const float babyDropLength = 22.f * fTreeZoom;
-                const float babyBarY = std::round(binomeY + binomeStemLength);
-                const float babyTopY = babyBarY + babyDropLength;
-                const float babyTotalW = babyCount * babyCoupleW + (babyCount - 1) * babyGap;
-                const float babyStartX = binomeCenterX - babyTotalW / 2.f;
-
-                // male is left slot, female right slot
-                auto babyCardX = [&](int i) {
-                    float coupleX = babyStartX + i * (babyCoupleW + babyGap);
-                    return baby[i].bMale ? coupleX : coupleX + babyCoupleW - babyCardW;
-                };
-
-                // Horizontal bar
-                float barLeft = binomeCenterX;
-                float barRight = binomeCenterX;
-                for (int i = 0; i < babyCount; i++) {
-                    float cx = babyCardX(i) + babyCardW / 2.f;
-                    barLeft = std::min(barLeft, cx);
-                    barRight = std::max(barRight, cx);
-                }
-                SDL_SetRenderDrawColor(renderer, 170, 170, 170, 255);
-                if (barRight - barLeft > 0.5f) {
-                    SDL_FRect childrenBar = {std::round(barLeft - binomeLineThickness / 2.f), babyBarY, (barRight - barLeft) + binomeLineThickness, binomeLineThickness};
-                    SDL_RenderFillRect(renderer, &childrenBar);
-                }
-
-                for (int i = 0; i < babyCount; i++) {
-                    const float coupleX = babyStartX + i * (babyCoupleW + babyGap);
-                    const float cardX = babyCardX(i);
-                    const float babyCenterX = cardX + babyCardW / 2.f;
-                    const bool bBabyMale = baby[i].bMale;
-
-                    //vertical drop from the bar down to this child's card
-                    SDL_SetRenderDrawColor(renderer, 170, 170, 170, 255);
-                    SDL_FRect babyDrop = {std::round(babyCenterX - binomeLineThickness / 2.f), babyBarY, binomeLineThickness, babyDropLength};
-                    SDL_RenderFillRect(renderer, &babyDrop);
-
-                    SDL_FRect babyCard = {cardX, babyTopY, babyCardW, babyCardH};
-                    float emptyX = bBabyMale ? (coupleX + babyCoupleW - babyCardW) : coupleX;
-                    SDL_FRect emptySlot = {emptyX, babyTopY, babyCardW, babyCardH};
-
-                    // empty slot (future spouse), no marriage icon for babies / young people
-                    SDL_SetRenderDrawColor(renderer, 45, 45, 45, 255);
-                    SDL_RenderFillRect(renderer, &emptySlot);
-                    SDL_SetRenderDrawColor(renderer, 110, 120, 150, 255);
-                    SDL_RenderRect(renderer, &emptySlot);
-
-                    // the child
-                    SDL_SetRenderDrawColor(renderer, 60, 85, 140, 255);
-                    SDL_RenderFillRect(renderer, &babyCard);
-                    if (SDL_Texture* babyTexture = GetChildPortraitTexture(baby[i])) SDL_RenderTexture(renderer, babyTexture, nullptr, &babyCard);
-                    SDL_SetRenderDrawColor(renderer, 110, 120, 150, 255);
-                    SDL_RenderRect(renderer, &babyCard);
-                    babyCardRects.push_back(babyCard);
-
-                    //name plate under the child
-                    const float babyPlateY = babyTopY + babyCardH + 2.f;
-                    SDL_FRect babyPlate = {babyCenterX - plateWidth / 2.f, babyPlateY, plateWidth, plateH};
-                    if (!bMaxZoomOut) {
-                        SDL_SetRenderDrawColor(renderer, 25, 25, 25, 240);
-                        SDL_RenderFillRect(renderer, &babyPlate);
-                        SDL_SetRenderDrawColor(renderer, 160, 160, 160, 255);
-                        SDL_RenderRect(renderer, &babyPlate);
-                    }
-                    TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, 0);
-                    TTF_SetTextString(gameFamilyHierarchyDescText, baby[i].babyName.c_str(), 0);
-                    TTF_SetTextColor(gameFamilyHierarchyDescText, 240, 240, 240, 255);
-                    int babyNameW = 0,  babyNameH = 0;
-                    TTF_GetTextSize(gameFamilyHierarchyDescText, &babyNameW, & babyNameH);
-                    TTF_DrawRendererText(gameFamilyHierarchyDescText,babyPlate.x + (babyPlate.w - babyNameW) / 2.f,babyPlate.y + (babyPlate.h - babyNameH) / 2.f);
-
-                    // line under the baby's binome
-                    const float  babyBinomeY = std::round(babyPlateY + plateH + binomeGapBelowPlate);
-                    SDL_SetRenderDrawColor(renderer, 170, 170, 170, 255);
-                    SDL_FRect childBinomeBar = {coupleX, babyBinomeY, babyCoupleW, binomeLineThickness};
-                    SDL_RenderFillRect(renderer, &childBinomeBar);
-                }
-            }
+            //let the drag reach every generation
+            const float halfW = std::max(150.f, GetFamilyRowWidth(-1, 186.f, 40.f) / 2.f + 100.f);
+            familyTreeBoundsMinX = -halfW;
+            familyTreeBoundsMaxX = halfW;
+            float lowest = 200.f;
+            for (const SDL_FRect& rect : babyCardRects)
+                lowest = std::max(lowest, (rect.y + rect.h - originY) / fTreeZoom);
+            familyTreeBoundsMaxY = lowest;
         }
 
         //save rects position
         leaderCardRect = leaderPortrait;
         wifeCardRect = wifeSlot;
 
-
-        //selected character card style can change based on the one selected
-        //start already selected the leader
+        //fall back to the leader if the selection no longer exists
         if (selectedFamilyCharacter == FamilyHierarchyUIType::Wife && !GetWifePortraitTexture()) {
             selectedFamilyCharacter = FamilyHierarchyUIType::Leader;
         }
         if (selectedFamilyCharacter == FamilyHierarchyUIType::BabyChild &&
-            (selectedBabyIndex < 0 || selectedBabyIndex >= (int)babyCardRects.size())) {
+            (selectedBabyIndex < 0 || selectedBabyIndex >= (int)baby.size())) {
             selectedFamilyCharacter = FamilyHierarchyUIType::Leader;
-            }
-        // pick the card after valide
+        }
+        if (selectedFamilyCharacter == FamilyHierarchyUIType::NobleSpouse &&
+            (selectedBabyIndex < 0 || selectedBabyIndex >= (int)baby.size() || !HasSpouse(selectedBabyIndex))) {
+            selectedFamilyCharacter = FamilyHierarchyUIType::Leader;
+        }
+
         const SDL_FRect* selectedCardPtr = &leaderCardRect;
         if (selectedFamilyCharacter == FamilyHierarchyUIType::Wife) selectedCardPtr = &wifeCardRect;
         else if (selectedFamilyCharacter == FamilyHierarchyUIType::BabyChild) selectedCardPtr = &babyCardRects[selectedBabyIndex];
+        else if (selectedFamilyCharacter == FamilyHierarchyUIType::NobleSpouse) selectedCardPtr = &nobleSpouseCardRects[selectedBabyIndex];
         const SDL_FRect& selectedCard = *selectedCardPtr;
 
         SDL_SetRenderDrawColor(renderer, 110, 170, 255, 255);
         SDL_RenderRect(renderer, &selectedCard);
         outerCharacterSelectRect = {selectedCard.x - 2.f, selectedCard.y - 2.f, selectedCard.w + 4.f, selectedCard.h + 4.f};
         SDL_RenderRect(renderer, &outerCharacterSelectRect);
-
-        //hovered tooltip when seeking wife button
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
         float mouseXArrangeMBreakUpM, mouseYArrangeMBreakUpM;
         SDL_GetMouseState(&mouseXArrangeMBreakUpM, &mouseYArrangeMBreakUpM);
         float lenghtXArrangeMBreakUpM, lenghtYArrangeMBreakUpM;
         SDL_RenderCoordinatesFromWindow(renderer, mouseXArrangeMBreakUpM, mouseYArrangeMBreakUpM, &lenghtXArrangeMBreakUpM, &lenghtYArrangeMBreakUpM);
         SDL_FPoint arrangeMBreakUpMousePt = {lenghtXArrangeMBreakUpM, lenghtYArrangeMBreakUpM};
-        bool bHoveredArrangeMBreakUpButton = SDL_PointInRectFloat(&arrangeMBreakUpMousePt, &arrangeMBreakUpMButtonRect) && SDL_PointInRectFloat(&arrangeMBreakUpMousePt, &viewport);
-        //Tooltip for the arrange marriage and breakup button
+        const int hoveredNobleButton = GetRectIndexAt(nobleMarryButtonRects, arrangeMBreakUpMousePt);
+        bool bHoveredArrangeMBreakUpButton = (hoveredNobleButton >= 0 || SDL_PointInRectFloat(&arrangeMBreakUpMousePt, &arrangeMBreakUpMButtonRect))
+            && SDL_PointInRectFloat(&arrangeMBreakUpMousePt, &viewport);        //Tooltip for the arrange marriage and breakup button
         if (bHoveredArrangeMBreakUpButton) {
             struct TooltipLine { std::string text; SDL_Color color; };
             const SDL_Color tipYellow = {235, 200, 0, 255};
@@ -12421,7 +12535,7 @@ private:
             const SDL_Color tipGreen = {70, 200, 70, 255};
 
             std::vector<TooltipLine> tooltipLines;
-            if (HasAlreadyWife()) {
+            if (HasSpouse(hoveredNobleButton)) {
                 tooltipLines = {
                     {"Break Up Marriage", tipYellow},
                     {"", tipWhite},
@@ -12510,6 +12624,14 @@ private:
                 characterAge = GetChildAge(baby[selectedBabyIndex]);
                 bShowNobleStats = baby[selectedBabyIndex].bMale && characterAge >= 17; // <-- ADD
                 break;
+            case FamilyHierarchyUIType::NobleSpouse: {
+                if (selectedBabyIndex < 0 || selectedBabyIndex >= (int)baby.size()) return;
+                FamilyChild& noble = baby[selectedBabyIndex];
+                characterName = noble.spouseName.c_str();
+                characterAge = GetSpouseAge(noble);
+                characterPortrait = GetWifePortraitTexture(noble.spouseVariant, characterAge);
+                break;
+            }
             case FamilyHierarchyUIType::YoungChild:
                 break;
             case FamilyHierarchyUIType::Noble:
@@ -15062,6 +15184,7 @@ public:
 
         ProcessTradeAgreementsForTurn();
         ProcessPregnancyEachTurn();
+        ProcessNoblePregnancies();
 
         //POPULATION
         //population increase each turn based on base random bonus + building bonus
@@ -15763,13 +15886,7 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
                     else if (app.marriagePopup == Popup::BrideOffer) {
                         if (SDL_PointInRectFloat(&MousePT, &app.takeHandButtonRect)) {
                             //gold was already spent at "Are you sure"
-                            app.wifeVariantTextureIndex = app.popupWifeVariant;
-                            app.wifeTraitVariantIndex = app.popupWifeTraitVariant;
-                            app.wifeName = app.popupWifeName;
-                            app.wifeStats = CharactersStats();
-                            app.wifeStats.spawnAge  = app.popupWifeAge;
-                            app.wifeStats.spawnTurn = app.currentTurn;
-                            app.wifeStats.RefreshAge(app.currentTurn);
+                            app.AcceptBride();
                             app.marriagePopup = Popup::None;
                         }
                         else if (SDL_PointInRectFloat(&MousePT, &app.turnDownButtonRect))
@@ -15800,9 +15917,18 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
                     app.bMemberFamilyMembersSelectedButton = true;
                 }
                 else if (SDL_PointInRectFloat(&MousePT, &app.arrangeMBreakUpMButtonRect)) {
+                    app.marriageTargetIndex = -1;
                     if (app.HasAlreadyWife()) app.marriagePopup = GameApp::MarriagePopup::Divorce;
                     else app.TryArrangeMarriage();
-                    SDL_LogWarn(0, "pressed button arrangeMBreakUp",SDL_GetError());
+                }
+                else if (int noble = app.GetRectIndexAt(app.nobleMarryButtonRects, MousePT); noble >= 0) {
+                    app.marriageTargetIndex = noble;
+                    if (app.HasSpouse(noble)) app.marriagePopup = GameApp::MarriagePopup::Divorce;
+                    else app.TryArrangeMarriage(noble);
+                }
+                else if (int spouse = app.GetRectIndexAt(app.nobleSpouseCardRects, MousePT); spouse >= 0) {
+                    app.selectedFamilyCharacter = GameApp::FamilyHierarchyUIType::NobleSpouse;
+                    app.selectedBabyIndex = spouse;
                 }
                 //select a character
                 else if (SDL_PointInRectFloat(&MousePT, &app.leaderCardRect)) {
