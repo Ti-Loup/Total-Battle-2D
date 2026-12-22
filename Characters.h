@@ -5,7 +5,18 @@
 #ifndef TOTALBATTLE2D_CHARACTERS_H
 #define TOTALBATTLE2D_CHARACTERS_H
 #include <vector>
+#include <algorithm>
 
+enum class AgeStage {
+Baby, Young, Adult, OldAdult
+};
+constexpr int nmbTurnsPerYear = 12;
+inline AgeStage GetAgeStage(int age){
+    if (age < 6) return AgeStage::Baby;
+    if (age < 17) return AgeStage::Young;
+    if (age < 36) return AgeStage::Adult;
+    return AgeStage::OldAdult;
+}
 //general stats
 struct CharactersStats {
     //character general stats
@@ -21,6 +32,14 @@ struct CharactersStats {
 
     //if has a estate
     int estateAmount = 0;
+    //Aging age = spawnAge + (turns since spawn) / 12
+    int spawnTurn = 1;//turn the character appeared
+    int spawnAge = 0;//age on that turn
+
+    void RefreshAge(int currentTurn) {
+        age = spawnAge + std::max(0, currentTurn - spawnTurn) / nmbTurnsPerYear;
+    }
+    AgeStage GetStage() const { return GetAgeStage(age); }
 };
 
 struct LeaderAndNobleTraits{

@@ -1198,6 +1198,32 @@ public:
             default: return "Leader";
         }
     }
+    CharactersStats leaderStats;
+    CharactersStats wifeStats;
+    //Leader base stats
+    void LeaderBaseStats() {
+        leaderStats = CharactersStats();
+        switch (player.faction) {
+            case FactionZone::Knight: leaderStats.spawnAge = 29; leaderStats.influence = 10; leaderStats.command = 3; leaderStats.governance = 5; leaderStats.zeal = 4;
+                break;
+            case FactionZone::Viking: leaderStats.spawnAge = 38; leaderStats.influence = 6; leaderStats.command = 6; leaderStats.governance = 1; leaderStats.zeal = 1;
+                break;
+            case FactionZone::Samurai: leaderStats.spawnAge = 26; leaderStats.influence = 8; leaderStats.command = 2; leaderStats.governance = 6; leaderStats.zeal = 7;
+                break;
+            default: break;
+        }
+        leaderStats.characterLevel = 1;
+        leaderStats.spawnTurn = currentTurn;
+        leaderStats.RefreshAge(currentTurn);
+    }
+    int GetLeaderAge() {
+        leaderStats.RefreshAge(currentTurn);
+        return leaderStats.age;
+    }
+    int GetWifeAge() {
+        wifeStats.RefreshAge(currentTurn);
+        return wifeStats.age;
+    }
 private://constructor
     GameApp() {
 
@@ -9099,9 +9125,9 @@ private:
         };
         auto getLeaderPortrait = [&](FactionZone faction_zone) ->SDL_Texture* {//placeholder
             switch (faction_zone) {
-                case FactionZone::Knight: return knightMaleVariant1CharacterPortraitTexture;
-                case FactionZone::Viking: return knightMaleVariant2CharacterPortraitTexture;
-                case FactionZone::Samurai: return knightMaleVariant3CharacterPortraitTexture;
+                case FactionZone::Knight: return kingKnightStartYoungPortraitTexture;
+                case FactionZone::Viking: return jarlVikingStartYoungPortraitTexture;
+                case FactionZone::Samurai: return daimyoSamuraiStartYoungPortraitTexture;
                     default: return nullptr;
             }
         };
@@ -9188,7 +9214,7 @@ private:
 
             //portrait
             const float portraitSize = 120.f;
-            SDL_FRect factionLeaderPortrait = {bodyRect.x , titleRow.y + titleRow.h + 8.f, portraitSize, portraitSize};
+            SDL_FRect factionLeaderPortrait = {bodyRect.x + 10.f, titleRow.y + titleRow.h + 8.f, 83.f, portraitSize};
             if (SDL_Texture *portraitTexture = getLeaderPortrait(faction))
                 SDL_RenderTexture(renderer, portraitTexture, nullptr, &factionLeaderPortrait);
 
@@ -11401,6 +11427,9 @@ public:
     MarriagePopup marriagePopup = MarriagePopup::None;
     Circle cancelSeekingWifeBrokeUpButton = {0.f, 0.f, 0.f};
     int popupWifeVariant = 0; // woman shown in the second panel
+    int popupWifeAge = 0; // age of the woman shown in the bride / divorce panel
+    static constexpr int wifeMinStartAge = 16;//when she gets married min and max
+    static constexpr int wifeMaxStartAge = 40;
     SDL_FRect takeHandButtonRect = {665.f, 730.f, 285.f, 50.f};
     SDL_FRect turnDownButtonRect = {970.f, 730.f, 285.f, 50.f};
     Circle divorceDoneOkButton = {960.f, 800.f, 30.f};
@@ -11412,11 +11441,19 @@ public:
     static constexpr int pregnancyDurationTurns = 9;//months/turns
     static constexpr int pregnancyBaseChance = 2;//20 % chance base to be pregnant
     static constexpr int pregnancyChanceOutOf = 10;//out of 10
+
     struct FamilyChild {
         std::string babyName;
         bool bMale = true;
+        CharactersStats stats;
     };
     std::vector<FamilyChild> baby;
+    //for the current Age of the child
+    int GetChildAge(FamilyChild &child) {
+        child.stats.RefreshAge(currentTurn);
+        return child.stats.age;
+    }
+
     //FAMILY TREE view (pan + zoom)
     //enum to show the right ui if clicked on the leader, wife, child, normal (for 4 different ui type)
     enum class FamilyHierarchyUIType {
@@ -11431,14 +11468,17 @@ public:
     std::vector<SDL_FRect> babyCardRects;
     //index of the child card under the point, -1 if none
     int GetBabyCardIndexAt(const SDL_FPoint& pt) const {
-        if (!SDL_PointInRectFloat(&pt, &familyTreeViewportRect)) return -1; // cards clipped by the viewport aren't clickable
+        if (!SDL_PointInRectFloat(&pt, &familyTreeViewportRect)) return -1; // cards clipped by the viewport aren't clickableFL
         for (int i = 0; i < (int)babyCardRects.size(); i++) {
             if (SDL_PointInRectFloat(&pt, &babyCardRects[i])) return i;
         }
         return -1;
     }
     //young
-    //adults
+    int selectedYoungIndex = -1;
+    //noble
+
+
     SDL_FRect outerCharacterSelectRect = {0.f, 0.f, 0.f, 0.f};
     SDL_FRect familyTreeViewportRect = {0.f, 0.f, 0.f, 0.f}; // filled every frame by RenderFamilyTree
     float familyTreeZoom = 1.f;
@@ -11455,6 +11495,12 @@ public:
     bool  bIsDraggingFamilyTree = false;
     float lastFamilyTreeDragX = 0.f;
     float lastFamilyTreeDragY = 0.f;
+
+    //age and stats per character (command, governance, Zeal)
+    //age and stats randomizer per characters but base values for leaders
+
+
+
 
     void ResetFamilyTreeView() {
         familyTreeZoom = 1.f;
@@ -11495,8 +11541,6 @@ public:
     std::string wifeName;// name of the current wife
     std::string popupWifeName;// name shown in the bride / divorce panel
 
-    bool bLeaderIsOld = false;
-    bool bWifeIsOld = false; //if wife old she has a new portrait.
     bool bNobleIsOld = false; //if the noble is old
 
     static constexpr int wifeMarriageCost = 500; //price to get married
@@ -11511,6 +11555,8 @@ public:
     //randomizer for the wife portrait per faction can be young or old
     void RollWifePortraitVariant() {
         popupWifeVariant = 1 + (int)SDL_rand(3); // 1 to 3
+        //random age
+        popupWifeAge = wifeMinStartAge + (int)SDL_rand(wifeMaxStartAge - wifeMinStartAge + 1); // random age
         popupWifeName = GenerateName(player.faction, false, false);
         SDL_Log("Bride candidate variant: %d (%s)", popupWifeVariant, popupWifeName.c_str());
     }
@@ -11590,11 +11636,9 @@ public:
     };
 
     //placeholder ages until characters have a real age
-    const int leaderAge = bLeaderIsOld ? 55 : 28;
-    const int wifeAge = bWifeIsOld ? 45 : 20;
     const char* wifeLabel = popupWifeName.empty() ? (bOffer ? "Bride" : "Former wife") : popupWifeName.c_str();
-    drawCharacter(leftFrame, wifeLabel, GetWifePortraitTexture(popupWifeVariant), wifeAge);
-    drawCharacter(rightFrame, GetLeaderName(), GetLeaderPortraitTexture(), leaderAge);
+    drawCharacter(leftFrame, wifeLabel, GetWifePortraitTexture(popupWifeVariant), popupWifeAge);
+    drawCharacter(rightFrame, GetLeaderName(), GetLeaderPortraitTexture(), GetLeaderAge());
 
     //TODO: Add the current level of the character. (influence, loyalty, governor)
 
@@ -11846,6 +11890,7 @@ public:
                 marriagePopup = MarriagePopup::BrideOffer;
             } else {
                 popupWifeVariant = wifeVariantTextureIndex;
+                popupWifeAge = GetWifeAge();
                 popupWifeName = wifeName;//same name for divorce
                 popupWifeTraitVariant = wifeTraitVariantIndex;
                 BreakUpMarriage();
@@ -11899,7 +11944,7 @@ public:
         wifeVariantTextureIndex = 0;
         wifeTraitVariantIndex = 0;//remove the trait variant
         wifeName.clear();//save space vector
-        bWifeIsOld = false;
+        wifeStats = CharactersStats();
         bWifeIsPregnant = false;
         pregnancyTurnsRemaining = 0;
         selectedFamilyCharacter = FamilyHierarchyUIType::Leader;
@@ -11930,6 +11975,9 @@ public:
         FamilyChild newBaby;
         newBaby.bMale = (SDL_rand(2) == 0);//1 chance out of 2 to be a male or a female
         newBaby.babyName = GenerateName(player.faction, newBaby.bMale, false);
+        newBaby.stats.spawnTurn = currentTurn + 1;
+        newBaby.stats.spawnAge = 0;
+        newBaby.stats.RefreshAge(currentTurn + 1);
         baby.push_back(newBaby);
         SDL_Log("A baby is born: %s", newBaby.babyName.c_str());
         //TODO ADD A CHANCE FOR THE BABY TO BE A BASTARD
@@ -11961,22 +12009,24 @@ private:
     //Portrait of the current player leader based on faction
     SDL_Texture *GetLeaderPortraitTexture() {
         SDL_Texture *texture = nullptr;
+        const bool bOld = GetAgeStage(GetLeaderAge()) == AgeStage::OldAdult;
         switch (player.faction) {
-            case FactionZone::Knight: texture= bLeaderIsOld? kingKnightStartYoungPortraitTexture : kingKnightStartOldPortraitTexture;
+            case FactionZone::Knight: texture = bOld ? kingKnightStartOldPortraitTexture : kingKnightStartYoungPortraitTexture;
                 break;
-            case FactionZone::Viking: texture = bLeaderIsOld? jarlVikingStartYoungPortraitTexture : jarlVikingStartOldPortraitTexture;
+            case FactionZone::Viking: texture = bOld ? jarlVikingStartOldPortraitTexture : jarlVikingStartYoungPortraitTexture;
                 break;
-            case FactionZone::Samurai: texture = bLeaderIsOld? daimyoSamuraiStartYoungPortraitTexture : daimyoSamuraiStartOldPortraitTexture;
+            case FactionZone::Samurai: texture = bOld ? daimyoSamuraiStartOldPortraitTexture : daimyoSamuraiStartYoungPortraitTexture;
+                break;
             default: break;
         }
-        return texture ? texture: knightMaleLeaderVariant1CharacterPortraitTexture;
+        return texture ? texture : knightMaleLeaderVariant1CharacterPortraitTexture;
     }
 
     //Portrait of a random wife when ask for marriage
-    SDL_Texture *GetWifePortraitTexture(int variant = -1) {
+    SDL_Texture *GetWifePortraitTexture(int variant = -1, int age = -1) {
     if (variant == -1) variant = wifeVariantTextureIndex;
     if (variant < 1) return nullptr;
-
+    if (age < 0) age = GetWifeAge();
     const int i = std::clamp(variant, 1, 3) - 1;
 
     SDL_Texture* youngWifeVariants[3] = {nullptr, nullptr, nullptr};
@@ -12010,7 +12060,8 @@ private:
         default: break;
     }
 
-    SDL_Texture* texture = bWifeIsOld ? oldWifeVariants[i] : youngWifeVariants[i];
+    const bool bOld = GetAgeStage(age) == AgeStage::OldAdult;
+    SDL_Texture* texture = bOld ? oldWifeVariants[i] : youngWifeVariants[i];
     if (!texture) texture = youngWifeVariants[0];//first young variant of the same faction
     return texture ? texture : knightFemaleVariant1CharacterPortraitTexture;
 }
@@ -12023,6 +12074,11 @@ private:
             case FactionZone::Samurai: return samuraiBabyCharacterPortraitTexture;
             default: return nullptr;
         }
+    }
+    //children portraits follow their stage (baby to young to adult)
+    SDL_Texture *GetChildPortraitTexture(FamilyChild &child) {
+        if (GetAgeStage(GetChildAge(child)) == AgeStage::Baby) return GetBabyPortraitTexture();
+        return GetYoungPortraitTexture(child.bMale);
     }
     //portrait of the young to do after
     SDL_Texture *GetYoungPortraitTexture(bool bYoungIsMale) {
@@ -12279,7 +12335,7 @@ private:
                     // the child
                     SDL_SetRenderDrawColor(renderer, 60, 85, 140, 255);
                     SDL_RenderFillRect(renderer, &babyCard);
-                    if (SDL_Texture* babyTexture = GetBabyPortraitTexture()) SDL_RenderTexture(renderer, babyTexture, nullptr, &babyCard);
+                    if (SDL_Texture* babyTexture = GetChildPortraitTexture(baby[i])) SDL_RenderTexture(renderer, babyTexture, nullptr, &babyCard);
                     SDL_SetRenderDrawColor(renderer, 110, 120, 150, 255);
                     SDL_RenderRect(renderer, &babyCard);
                     babyCardRects.push_back(babyCard);
@@ -12411,6 +12467,104 @@ private:
         }
         SDL_SetRenderClipRect(renderer, nullptr); // always reset
     }
+
+    //To render the left panel
+    //shows the selected character
+    void RenderFamilyLeftPanel(const SDL_FRect& panel) {
+        const char* characterName = "";
+        SDL_Texture* characterPortrait = nullptr;
+        int characterAge = 0;
+        bool bShowFullStats = false;//children and wife doesnt show stats.
+
+        switch (selectedFamilyCharacter) {
+            case FamilyHierarchyUIType::Leader:
+                characterName = GetLeaderName();
+                characterPortrait = GetLeaderPortraitTexture();
+                characterAge = GetLeaderAge();
+                bShowFullStats = true;
+                break;
+            case FamilyHierarchyUIType::Wife:
+                characterName = wifeName.c_str();
+                characterPortrait = GetWifePortraitTexture();
+                characterAge = GetWifeAge();
+                break;
+            case FamilyHierarchyUIType::BabyChild:
+                if (selectedBabyIndex < 0 || selectedBabyIndex >= (int)baby.size()) return;
+                characterName = baby[selectedBabyIndex].babyName.c_str();
+                characterPortrait = GetChildPortraitTexture(baby[selectedBabyIndex]);
+                characterAge = GetChildAge(baby[selectedBabyIndex]);
+                break;
+            case FamilyHierarchyUIType::YoungChild:
+                break;
+            case FamilyHierarchyUIType::Noble:
+                break;
+            default:
+                return;
+        }
+
+        //Name at the top
+        TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 0);
+        TTF_SetTextString(gameFamilyHierarchySousTitleText, characterName, 0);
+        TTF_SetTextColor(gameFamilyHierarchySousTitleText, 230, 225, 200, 255);
+        int leftNameW = 0, leftNameH = 0;
+        TTF_GetTextSize(gameFamilyHierarchySousTitleText, &leftNameW, &leftNameH);
+        TTF_DrawRendererText(gameFamilyHierarchySousTitleText, panel.x + (panel.w - leftNameW) / 2.f, panel.y + 10.f);
+
+        SDL_SetRenderDrawColor(renderer, 120, 120, 120, 255);
+        SDL_RenderLine(renderer, panel.x + 12.f, panel.y + 44.f, panel.x + panel.w - 12.f, panel.y + 44.f);
+
+        //Portrait
+        const float portraitW = 130.f, portraitH = 172.f;
+        SDL_FRect portraitRect = {panel.x + (panel.w - portraitW) / 2.f, panel.y + 56.f, portraitW, portraitH};
+        SDL_SetRenderDrawColor(renderer, 60, 85, 140, 255);
+        SDL_RenderFillRect(renderer, &portraitRect);
+        if (characterPortrait) SDL_RenderTexture(renderer, characterPortrait, nullptr, &portraitRect);
+        SDL_SetRenderDrawColor(renderer, 140, 140, 140, 255);
+        SDL_RenderRect(renderer, &portraitRect);
+
+        //Separator line between the portrait and the Age row
+        float portraitSeparatorY = portraitRect.y + portraitRect.h + 12.f;
+        SDL_SetRenderDrawColor(renderer, 120, 120, 120, 255);
+        SDL_RenderLine(renderer, panel.x + 12.f, portraitSeparatorY, panel.x + panel.w - 12.f, portraitSeparatorY);
+
+        //Stat rows
+        float rowY = portraitSeparatorY + 14.f;
+        const float rowH = 34.f;
+        const float rowIconSize = 22.f;
+        const float rightEdge = panel.x + panel.w - 14.f;
+
+        auto drawStatRow = [&](SDL_Texture* icon, const char* label, int value) {
+            SDL_FRect iconRect = {panel.x + 12.f, rowY + 1.f, rowIconSize, rowIconSize};
+            if (icon) SDL_RenderTexture(renderer, icon, nullptr, &iconRect);
+
+            TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 0);
+            TTF_SetTextString(gameFamilyHierarchySousTitleText, label, 0);
+            TTF_SetTextColor(gameFamilyHierarchySousTitleText, 235, 230, 210, 255);
+            TTF_DrawRendererText(gameFamilyHierarchySousTitleText, panel.x + 42.f, rowY);
+
+            std::string valueStr = std::to_string(value);
+            TTF_SetTextString(gameFamilyHierarchySousTitleText, valueStr.c_str(), 0);
+            int valueW = 0, valueH = 0;
+            TTF_GetTextSize(gameFamilyHierarchySousTitleText, &valueW, &valueH);
+            TTF_DrawRendererText(gameFamilyHierarchySousTitleText, rightEdge - valueW, rowY);
+            rowY += rowH;
+        };
+
+        //Age is always shown
+        drawStatRow(gameTurnAmountTexture, "Age", characterAge);
+
+        //Only the leader has the other stats for now
+        if (!bShowFullStats) return;
+
+        drawStatRow(hierarchyInfluenceIcon, "Influence", leaderStats.influence);
+        rowY += 14.f; // small gap between influence and the 3 character stats
+        drawStatRow(gameCharacterCommandIcon, "Command", leaderStats.command);
+        drawStatRow(gameCharacterGovernanceIcon, "Governance", leaderStats.governance);
+        drawStatRow(gameCharacterZealIcon, "Zeal", leaderStats.zeal);
+    }
+
+
+
 
     void RenderFamilyHierarchyInfoPopup() {
         if (!bFamilyHierarchyInfoPopup) return;//protection
@@ -12544,7 +12698,7 @@ private:
         SDL_SetRenderDrawColor(renderer, 160, 160, 160, 255);
         SDL_RenderRect(renderer, &familyTreeBackgroundRect);
         RenderFamilyTree(familyTreeBackgroundRect);//call fonction to render on top
-
+        RenderFamilyLeftPanel(selectedLeftPanel);
         //Generals, governors, family Members buttons
         //background
         SDL_FRect memberTypeBackgroundRect = {familyHierarchyBackground.x + selectedLeftPanel.w, familyTreeBackgroundRect.y + familyTreeBackgroundRect.h, familyHierarchyBackground.w - 250.f, 150.f};
@@ -15167,6 +15321,7 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
                 else if (app.selectedFaction == 2) {
                     app.player.faction = FactionZone::Samurai;
                 }
+                app.LeaderBaseStats();//load
                 app.StateActuel= State::Game;
             }
             //Circle
@@ -15589,7 +15744,10 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
                             app.wifeVariantTextureIndex = app.popupWifeVariant;
                             app.wifeTraitVariantIndex = app.popupWifeTraitVariant;
                             app.wifeName = app.popupWifeName;
-                            app.bWifeIsOld = false;
+                            app.wifeStats = CharactersStats();
+                            app.wifeStats.spawnAge  = app.popupWifeAge;
+                            app.wifeStats.spawnTurn = app.currentTurn;
+                            app.wifeStats.RefreshAge(app.currentTurn);
                             app.marriagePopup = Popup::None;
                         }
                         else if (SDL_PointInRectFloat(&MousePT, &app.turnDownButtonRect))
