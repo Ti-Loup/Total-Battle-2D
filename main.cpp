@@ -39,10 +39,10 @@
  * 0.3.75 (December)
  * Add family tree + influence feature + assassination
  * Done | Task Bar Game Logo icon
- * ToDo | Family Hierarchy UI Base
- * ToDo | Name generator for diversity cultures name
- * ToDo | Fame and Influence
- * Todo | Loyalty feature
+ * Done | Family Hierarchy UI Base
+ * Done | Name generator for diversity cultures name
+ * Done | Fame and Influence
+ * Done | Loyalty feature
  * ToDo | Assassination mechanic
  * ToDo | ages and death macanic per age more chance to die each turn after reaching 50. 51 =~ 1% of dying
  * ToDo | during a ai faction turn it can propose a treaty with the player or ai.
@@ -50,7 +50,7 @@
  * ToDo | designate the herd
  * ToDo | Offices bonuses can be given to one character per office
  * ToDo | Characters has abilities that can be unlocked with level. Level can be gain (over time + fighting battle)
-
+ *
  *
  *
  * ToDo | Character Trait + Female Trait with the male married + Icons.
@@ -63,7 +63,7 @@
  * ToDo | Should show the current king portrait in deplomacy
  * Utility :
  * ToDo | General Lambda to drawTextCentered instead of in each function.
- *
+ * ToDo | Fix turn per season instead of per month.so easier to build a family and
  * --------------------------------------------
  * 0.3.9 (Jan)
  * ToDo | Buttons under minimap ,Event Messages, Armies tab, Provinces tab and Factions tab + textures.
@@ -11446,6 +11446,7 @@ public:
         std::string babyName;
         bool bMale = true;
         CharactersStats stats;
+        int noblePortraitVariant = 1; //(1 to 3)
     };
     std::vector<FamilyChild> baby;
     //for the current Age of the child
@@ -11540,8 +11541,6 @@ public:
     int nobleVariantTextureIndex = 0;//for textures of the nobles
     std::string wifeName;// name of the current wife
     std::string popupWifeName;// name shown in the bride / divorce panel
-
-    bool bNobleIsOld = false; //if the noble is old
 
     static constexpr int wifeMarriageCost = 500; //price to get married
     bool HasAlreadyWife() const{
@@ -11976,8 +11975,14 @@ public:
         newBaby.bMale = (SDL_rand(2) == 0);//1 chance out of 2 to be a male or a female
         newBaby.babyName = GenerateName(player.faction, newBaby.bMale, false);
         newBaby.stats.spawnTurn = currentTurn + 1;
-        newBaby.stats.spawnAge = 0;
+        newBaby.stats.spawnAge = 16;
         newBaby.stats.RefreshAge(currentTurn + 1);
+        //when a baby is born it gets its own random stats command governance and zeal.
+        newBaby.noblePortraitVariant = 1 + (int)SDL_rand(3);
+        newBaby.stats.command = 1 + (int)SDL_rand(6);
+        newBaby.stats.governance = 1 + (int)SDL_rand(6);
+        newBaby.stats.zeal = 1 + (int)SDL_rand(6);
+
         baby.push_back(newBaby);
         SDL_Log("A baby is born: %s", newBaby.babyName.c_str());
         //TODO ADD A CHANCE FOR THE BABY TO BE A BASTARD
@@ -12077,8 +12082,17 @@ private:
     }
     //children portraits follow their stage (baby to young to adult)
     SDL_Texture *GetChildPortraitTexture(FamilyChild &child) {
-        if (GetAgeStage(GetChildAge(child)) == AgeStage::Baby) return GetBabyPortraitTexture();
-        return GetYoungPortraitTexture(child.bMale);
+        const int age = GetChildAge(child);
+        const AgeStage stage = GetAgeStage(age);
+
+        if (stage == AgeStage::Baby) return GetBabyPortraitTexture();
+        if (stage == AgeStage::Young) return GetYoungPortraitTexture(child.bMale);
+
+        // Adult / OldAdult
+        if (child.bMale)
+            return GetNoblePortraitTexture(child.noblePortraitVariant, false, stage == AgeStage::OldAdult);
+
+        return GetWifePortraitTexture(child.noblePortraitVariant, age);// women textures
     }
     //portrait of the young to do after
     SDL_Texture *GetYoungPortraitTexture(bool bYoungIsMale) {
@@ -12090,7 +12104,7 @@ private:
         }
     }
     //portrait of the young general variants && old general variants when old. only male ...females become female variants in wife portrait
-    SDL_Texture *GetNoblePortraitTexture(int variant = -1, bool bNobleIsLeader = false) {
+    SDL_Texture *GetNoblePortraitTexture(int variant = -1, bool bNobleIsLeader = false, bool bOld = false) {
         if (variant == -1) variant = nobleVariantTextureIndex;
         if (variant < 1) return nullptr;
         const int i = std::clamp(variant, 1, 3) - 1;
@@ -12154,7 +12168,7 @@ private:
             default: break;
         }
 
-        SDL_Texture *texture = bNobleIsOld ? oldVariants[i] : youngVariants[i];
+        SDL_Texture *texture = bOld ? oldVariants[i] : youngVariants[i];
         if (!texture) texture = youngVariants[i]; // old texture missing
         if (!texture) texture = youngVariants[0]; // first young variant of the same faction
         if (texture) return texture;
@@ -12475,7 +12489,7 @@ private:
         SDL_Texture* characterPortrait = nullptr;
         int characterAge = 0;
         bool bShowFullStats = false;//children and wife doesnt show stats.
-
+        bool bShowNobleStats = false;
         switch (selectedFamilyCharacter) {
             case FamilyHierarchyUIType::Leader:
                 characterName = GetLeaderName();
@@ -12493,6 +12507,7 @@ private:
                 characterName = baby[selectedBabyIndex].babyName.c_str();
                 characterPortrait = GetChildPortraitTexture(baby[selectedBabyIndex]);
                 characterAge = GetChildAge(baby[selectedBabyIndex]);
+                bShowNobleStats = baby[selectedBabyIndex].bMale && characterAge >= 17; // <-- ADD
                 break;
             case FamilyHierarchyUIType::YoungChild:
                 break;
@@ -12552,7 +12567,13 @@ private:
 
         //Age is always shown
         drawStatRow(gameTurnAmountTexture, "Age", characterAge);
-
+        if (bShowNobleStats) {//to show noble stats after the young has become a noble
+            const CharactersStats &s = baby[selectedBabyIndex].stats;
+            rowY += 14.f;
+            drawStatRow(gameCharacterCommandIcon, "Command", s.command);
+            drawStatRow(gameCharacterGovernanceIcon, "Governance", s.governance);
+            drawStatRow(gameCharacterZealIcon, "Zeal", s.zeal);
+        }
         //Only the leader has the other stats for now
         if (!bShowFullStats) return;
 
