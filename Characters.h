@@ -38,9 +38,13 @@ struct CharactersStats {
     int spawnAge = 0;//age on that turn
 
     void RefreshAge(int currentTurn) {
+        if (bCharacterDead)return;//to stop aging if dead
         age = spawnAge + std::max(0, currentTurn - spawnTurn) / nmbTurnsPerYear;
     }
     AgeStage GetStage() const { return GetAgeStage(age); }
+
+    //die of old age or in battle
+    bool bCharacterDead = false;
 };
 
 struct LeaderAndNobleTraits{

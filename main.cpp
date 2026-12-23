@@ -12087,7 +12087,7 @@ public:
     //TO call at the end of each turn to decrease the turn amount.
     void ProcessPregnancyEachTurn() {
         //character has no wife return
-        if (!HasAlreadyWife()) {
+        if (!HasAlreadyWife() || leaderStats.bCharacterDead) {
             bWifeIsPregnant = false;
             pregnancyTurnsRemaining = 0;
             return;
@@ -12108,7 +12108,7 @@ public:
      void ProcessNoblePregnancies() {
         const int count = (int)baby.size();
         for (int i = 0; i < count; i++) {
-            if (baby[i].spouseVariant < 1) continue;
+            if (baby[i].spouseVariant < 1 || baby[i].stats.bCharacterDead) continue;
             if (baby[i].bSpousePregnant) {
                 if (--baby[i].spousePregnancyTurns <= 0) {
                     baby[i].bSpousePregnant = false;
@@ -12117,6 +12117,36 @@ public:
             } else if (PregnancyRandomizer()) {
                 baby[i].bSpousePregnant = true;
                 baby[i].spousePregnancyTurns = pregnancyDurationTurns;
+            }
+        }
+    }
+
+    //dead options Die of old age
+    bool RollDeathOfOldAge(CharactersStats &characterStats) {
+        if (characterStats.bCharacterDead)return false;//if already dead return
+        characterStats.RefreshAge(currentTurn);
+        if (characterStats.age < 50)return false;//minimum 50 to start dying slowly
+
+        float dieChance = (characterStats.age - 49) * 0.01f;//1 % chance per age increase
+        if (SDL_randf() >= dieChance)return false;
+        //if true
+        characterStats.bCharacterDead = true;
+        return true;
+    }
+    //called each turn
+    void ProcessCharacterDieChance() {
+        if (RollDeathOfOldAge(leaderStats)) {
+            SDL_Log("%s died", GetLeaderName()); // TODO: succession
+        }
+        if (HasAlreadyWife() && RollDeathOfOldAge(wifeStats)) {
+            SDL_Log("%s died", wifeName.c_str());
+        }
+        for (int i = 0; i < (int)baby.size(); i++) {
+            if (RollDeathOfOldAge(baby[i].stats))
+                SDL_Log("%s died", baby[i].babyName.c_str());
+            if (HasSpouse(i) && RollDeathOfOldAge(baby[i].spouseStats)) {
+                SDL_Log("%s died", baby[i].spouseName.c_str());
+                BreakUpMarriage(i);
             }
         }
     }
@@ -12388,7 +12418,7 @@ private:
                 drawPlate(spouseX + cardW / 2.f, child.spouseName);
             }
 
-            if (child.bMale && IsNoble(child)) {
+            if (child.bMale && IsNoble(child) && !child.stats.bCharacterDead) {
                 SDL_FRect button = {coupleX + cardW + innerGap, topY + (cardH - buttonSize) / 2.f, buttonSize, buttonSize};
                 SDL_RenderTexture(renderer, bMarried ? hierarchyBreakUpWifeIcon : hierarchyFindWifeIcon, nullptr, &button);
                 nobleMarryButtonRects[i] = button;
@@ -15211,6 +15241,7 @@ public:
         ProcessTradeAgreementsForTurn();
         ProcessPregnancyEachTurn();
         ProcessNoblePregnancies();
+        ProcessCharacterDieChance();
 
         //POPULATION
         //population increase each turn based on base random bonus + building bonus
