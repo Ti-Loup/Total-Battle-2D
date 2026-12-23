@@ -11446,6 +11446,9 @@ public:
     struct FamilyChild {
         std::string babyName;
         bool bMale = true;
+        //if baby adopted or bastard
+        bool bIsBastard = false;
+        bool bIsAdopted = false;
         CharactersStats stats;
         int noblePortraitVariant = 1; //(1 to 3)
         //once adult they can have a wife and babies
@@ -12063,6 +12066,7 @@ public:
         FamilyChild newBaby;
         newBaby.parentIndex = parentIndex;
         newBaby.bMale = (SDL_rand(2) == 0);//1 chance out of 2 to be a male or a female
+        newBaby.bIsBastard = (SDL_rand(10) == 0);// 1 chance out of 10.
         newBaby.babyName = GenerateName(player.faction, newBaby.bMale, false);
         newBaby.stats.spawnTurn = currentTurn + 1;
         newBaby.stats.spawnAge = 0;
@@ -12295,9 +12299,9 @@ private:
         const float barY = std::round(parentBarY + 28.f * z);
         const float topY = barY + 22.f * z;
         const float plateH = 20.f;
-
-        auto fillLine = [&](float x, float y, float w, float h) {
-            SDL_SetRenderDrawColor(renderer, 170, 170, 170, 255);
+//draw the line between leader and its children
+        auto fillLine = [&](float x, float y, float w, float h, SDL_Color lineColor = {170, 170, 170, 255}) {
+            SDL_SetRenderDrawColor(renderer, lineColor.r, lineColor.g, lineColor.b, lineColor.a);
             SDL_FRect r = {x, y, w, h};
             SDL_RenderFillRect(renderer, &r);
         };
@@ -12348,8 +12352,10 @@ private:
             const float cardX = child.bMale ? coupleX : coupleX + coupleW - cardW;
             const float spouseX = child.bMale ? coupleX + coupleW - cardW : coupleX;
             const bool bMarried = child.spouseVariant >= 1;
-
-            fillLine(std::round(cardX + cardW / 2.f - line / 2.f), barY, line, topY - barY);
+            //render the line from the fillLine
+            //if bastard different line color
+            const SDL_Color lineColor = child.bIsBastard ? SDL_Color{220,40,40,255} : SDL_Color{170,170,170,255};
+            fillLine(std::round(cardX + cardW / 2.f - line / 2.f), barY, line, topY - barY, lineColor);
 
             SDL_FRect card = {cardX, topY, cardW, cardH};
             SDL_FRect spouse = {spouseX, topY, cardW, cardH};
