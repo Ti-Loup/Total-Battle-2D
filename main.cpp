@@ -893,6 +893,8 @@ public:
 
     //Hierarchy icons
     SDL_Texture *hierarchyAssassinationIcon = nullptr;
+    SDL_Texture *hierarchyHeirButtonIcon = nullptr;
+    SDL_Texture *hierarchyHeirIcon = nullptr;
     SDL_Texture *hierarchyFeastIcon = nullptr;
     SDL_Texture *hierarchyInfluenceIcon = nullptr;
     SDL_Texture *hierarchyReduceInfluenceIcon = nullptr;
@@ -11440,8 +11442,8 @@ public:
     bool bWifeIsPregnant = false;
     int pregnancyTurnsRemaining = 0;//time left
     static constexpr int pregnancyDurationTurns = 3;//3 seasons
-    static constexpr int pregnancyBaseChance = 2;//20 % chance base to be pregnant each turn
-    static constexpr int pregnancyChanceOutOf = 10;//out of 10
+    static constexpr int pregnancyBaseChance = 2;//~ 15% chance base to be pregnant each turn
+    static constexpr int pregnancyChanceOutOf = 13;//out of 13
 
     struct FamilyChild {
         std::string babyName;
@@ -12297,7 +12299,7 @@ private:
         const float unitGap = 40.f * z;
         const float line = std::max(1.f, std::round(2.f * z));
         const float barY = std::round(parentBarY + 28.f * z);
-        const float topY = barY + 22.f * z;
+        const float topY = barY + 40.f * z;
         const float plateH = 20.f;
 //draw the line between leader and its children
         auto fillLine = [&](float x, float y, float w, float h, SDL_Color lineColor = {170, 170, 170, 255}) {
@@ -12331,20 +12333,42 @@ private:
 
         //position of each couple, leaving room for their own children
         float x = parentCenterX - GetFamilyRowWidth(parentIndex, coupleW, unitGap) / 2.f;
-        float barLeft = parentCenterX, barRight = parentCenterX;
         std::vector<float> coupleXs;
         for (int i : kids) {
             const float unitW = std::max(coupleW, GetFamilyRowWidth(i, coupleW, unitGap));
-            const float coupleX = x + (unitW - coupleW) / 2.f;
-            const float childCenterX = coupleX + (baby[i].bMale ? cardW / 2.f : coupleW - cardW / 2.f);
-            coupleXs.push_back(coupleX);
-            barLeft = std::min(barLeft, childCenterX);
-            barRight = std::max(barRight, childCenterX);
+            coupleXs.push_back(x + (unitW - coupleW) / 2.f);
             x += unitW + unitGap;
         }
-        fillLine(std::round(parentCenterX - line / 2.f), parentBarY, line, barY - parentBarY);
-        fillLine(barLeft - line / 2.f, barY, barRight - barLeft + line, line);
 
+        //lines from the parents to each child
+        const float stemX = std::round(parentCenterX - line / 2.f);
+        const float arrowH = std::round(7.f * z);
+        const float arrowHalfW = 5.f * z;
+        const float tipY = std::round(topY - 6.f * z);//small gap above the card to put an arrow down
+
+        //pass 0 = bastards, pass 1 = legitimate, so shared parts end up grey
+        for (int pass = 0; pass < 2; pass++) {
+            const bool bDrawBastards = (pass == 0);
+            for (int k = 0; k < (int)kids.size(); k++) {
+                const FamilyChild& child = baby[kids[k]];
+                if (child.bIsBastard != bDrawBastards) continue;
+
+                const SDL_Color color = bDrawBastards ? SDL_Color{220, 40, 40, 255}
+                : SDL_Color{170, 170, 170, 255};
+                const float childCenterX = coupleXs[k] + (child.bMale ? cardW / 2.f : coupleW - cardW / 2.f);
+                const float dropX = std::round(childCenterX - line / 2.f);
+
+                fillLine(stemX, parentBarY, line, barY - parentBarY, color);// down from parents
+                fillLine(std::min(stemX, dropX), barY, std::fabs(dropX - stemX) + line, line, color);// across
+                fillLine(dropX, barY, line, tipY - arrowH - barY, color);// down to child
+
+                //arrow head, one pixel row at a time
+                for (float dy = 0.f; dy < arrowH; dy += 1.f) {
+                    const float halfW = arrowHalfW * (1.f - dy / arrowH);
+                    fillLine(dropX + line / 2.f - halfW, tipY - arrowH + dy, halfW * 2.f, 1.f, color);
+                }
+            }
+        }
         for (int k = 0; k < (int)kids.size(); k++) {
             const int i = kids[k];
             FamilyChild& child = baby[i];
@@ -12352,10 +12376,6 @@ private:
             const float cardX = child.bMale ? coupleX : coupleX + coupleW - cardW;
             const float spouseX = child.bMale ? coupleX + coupleW - cardW : coupleX;
             const bool bMarried = child.spouseVariant >= 1;
-            //render the line from the fillLine
-            //if bastard different line color
-            const SDL_Color lineColor = child.bIsBastard ? SDL_Color{220,40,40,255} : SDL_Color{170,170,170,255};
-            fillLine(std::round(cardX + cardW / 2.f - line / 2.f), barY, line, topY - barY, lineColor);
 
             SDL_FRect card = {cardX, topY, cardW, cardH};
             SDL_FRect spouse = {spouseX, topY, cardW, cardH};

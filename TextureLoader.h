@@ -3084,6 +3084,16 @@ inline void GameApp::LoadTextures() {
             SDL_LogWarn(0, "failed to load texture hierarchyAssassinationIcon", SDL_GetError());
         }
         SDL_SetTextureScaleMode(hierarchyAssassinationIcon, SDL_SCALEMODE_NEAREST);
+        hierarchyHeirButtonIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/HeirButtonIcon.png");
+        if (hierarchyHeirButtonIcon == nullptr){
+            SDL_LogWarn(0, "failed to load texture hierarchyHeirButtonIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyHeirButtonIcon, SDL_SCALEMODE_NEAREST);
+        hierarchyHeirIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/HeirIcon.png");
+        if (hierarchyHeirIcon == nullptr){
+            SDL_LogWarn(0, "failed to load texture hierarchyHeirIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyHeirIcon, SDL_SCALEMODE_NEAREST);
         hierarchyFeastIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/FeastIcon.png");
         if (hierarchyFeastIcon == nullptr){
             SDL_LogWarn(0, "failed to load texture hierarchyFeastIcon",SDL_GetError());
@@ -3410,6 +3420,8 @@ inline void GameApp::DestroyTextures() {
 
         //Hierarchy icons
         &hierarchyAssassinationIcon,
+        &hierarchyHeirButtonIcon,
+        &hierarchyHeirIcon,
         &hierarchyFindWifeIcon,
         &hierarchyBreakUpWifeIcon,
         &hierarchyFeastIcon,
