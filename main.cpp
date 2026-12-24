@@ -1955,6 +1955,8 @@ private://constructor
         delete tileMap;
         SDL_DestroyCursor(cursor);
         // ---------------------------------
+        for (auto& [color, gray] : grayscaleCache) SDL_DestroyTexture(gray);
+        // ---------------------------------
         SDL_DestroyRenderer(renderer);
         SDL_DestroyWindow(window);
 
@@ -11442,8 +11444,8 @@ public:
     bool bWifeIsPregnant = false;
     int pregnancyTurnsRemaining = 0;//time left
     static constexpr int pregnancyDurationTurns = 3;//3 seasons
-    static constexpr int pregnancyBaseChance = 2;//~ 15% chance base to be pregnant each turn
-    static constexpr int pregnancyChanceOutOf = 13;//out of 13
+    static constexpr int pregnancyBaseChance = 1;//~ 10% chance base to be pregnant each turn
+    static constexpr int pregnancyChanceOutOf = 10;//out of 10
 
     struct FamilyChild {
         std::string babyName;
@@ -12087,7 +12089,7 @@ public:
     //TO call at the end of each turn to decrease the turn amount.
     void ProcessPregnancyEachTurn() {
         //character has no wife return
-        if (!HasAlreadyWife() || leaderStats.bCharacterDead) {
+        if (!HasAlreadyWife() || leaderStats.bCharacterDead || wifeStats.bCharacterDead) {
             bWifeIsPregnant = false;
             pregnancyTurnsRemaining = 0;
             return;
@@ -12108,7 +12110,7 @@ public:
      void ProcessNoblePregnancies() {
         const int count = (int)baby.size();
         for (int i = 0; i < count; i++) {
-            if (baby[i].spouseVariant < 1 || baby[i].stats.bCharacterDead) continue;
+            if (baby[i].spouseVariant < 1 || baby[i].stats.bCharacterDead || baby[i].spouseStats.bCharacterDead) continue;
             if (baby[i].bSpousePregnant) {
                 if (--baby[i].spousePregnancyTurns <= 0) {
                     baby[i].bSpousePregnant = false;
@@ -12146,12 +12148,67 @@ public:
                 SDL_Log("%s died", baby[i].babyName.c_str());
             if (HasSpouse(i) && RollDeathOfOldAge(baby[i].spouseStats)) {
                 SDL_Log("%s died", baby[i].spouseName.c_str());
-                BreakUpMarriage(i);
             }
         }
     }
 
 private:
+    /*
+     *function to make the texture gray once a character dies.
+     */
+    std::unordered_map<SDL_Texture *, SDL_Texture *> grayscaleCache;
+
+    SDL_Texture *GetGrayscaleTexture(SDL_Texture *source) {
+        if (!source) return nullptr;
+        auto it = grayscaleCache.find(source);
+        if (it != grayscaleCache.end()) return it->second;
+        //to get texture size
+        float width = 0.f, height = 0.f;
+        SDL_GetTextureSize(source, &width, &height);
+        SDL_Texture *target = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32,SDL_TEXTUREACCESS_TARGET, (int) width, (int) height);
+        if (!target) return source;
+
+        //draw the color texture offscreen
+        SDL_Texture *previousTarget = SDL_GetRenderTarget(renderer);
+        SDL_BlendMode previousBlend = SDL_BLENDMODE_BLEND;
+        SDL_GetTextureBlendMode(source, &previousBlend);
+
+        SDL_SetRenderTarget(renderer, target);
+        SDL_SetTextureBlendMode(source, SDL_BLENDMODE_NONE);
+        SDL_RenderTexture(renderer, source, nullptr, nullptr);
+        SDL_Surface *pixels = SDL_RenderReadPixels(renderer, nullptr);
+        SDL_SetTextureBlendMode(source, previousBlend);
+        SDL_SetRenderTarget(renderer, previousTarget);
+        SDL_DestroyTexture(target);
+        if (!pixels) return source;
+
+        SDL_Surface *rgba = SDL_ConvertSurface(pixels, SDL_PIXELFORMAT_RGBA32);
+        SDL_DestroySurface(pixels);
+        if (!rgba) return source;
+
+        for (int y = 0; y < rgba->h; y++) {
+            Uint8 *p = static_cast<Uint8 *>(rgba->pixels) + y * rgba->pitch;
+            for (int x = 0; x < rgba->w; x++, p += 4) {
+                Uint8 gray = (Uint8) ((p[0] * 299 + p[1] * 587 + p[2] * 114) / 1000);
+                p[0] = p[1] = p[2] = gray;
+            }
+        }
+
+        SDL_Texture *result = SDL_CreateTextureFromSurface(renderer, rgba);
+        SDL_DestroySurface(rgba);
+        if (!result) return source;
+
+        SDL_ScaleMode scaleMode;
+        if (SDL_GetTextureScaleMode(source, &scaleMode)) SDL_SetTextureScaleMode(result, scaleMode);
+
+        grayscaleCache[source] = result;
+        return result;
+    }
+    //for who to change the portrait
+    SDL_Texture *DeadPortraitFor(SDL_Texture *texture, bool bDead) {
+        return bDead ? GetGrayscaleTexture(texture) : texture;
+    }
+
 
     //Portrait of the current player leader based on faction
     SDL_Texture *GetLeaderPortraitTexture() {
@@ -12409,8 +12466,10 @@ private:
 
             SDL_FRect card = {cardX, topY, cardW, cardH};
             SDL_FRect spouse = {spouseX, topY, cardW, cardH};
-            drawCard(card, GetChildPortraitTexture(child));
-            drawCard(spouse, bMarried ? GetWifePortraitTexture(child.spouseVariant, GetSpouseAge(child)) : nullptr);
+            drawCard(card, DeadPortraitFor(GetChildPortraitTexture(child), child.stats.bCharacterDead));
+            drawCard(spouse, bMarried
+                ? DeadPortraitFor(GetWifePortraitTexture(child.spouseVariant, GetSpouseAge(child)), child.spouseStats.bCharacterDead)
+                : nullptr);
             babyCardRects[i] = card;
             drawPlate(cardX + cardW / 2.f, child.babyName);
             if (bMarried) {
@@ -12451,7 +12510,7 @@ private:
 
         SDL_SetRenderDrawColor(renderer, 60, 85, 140, 255);
         SDL_RenderFillRect(renderer, &leaderPortrait);
-        if (SDL_Texture* texture = GetLeaderPortraitTexture()) SDL_RenderTexture(renderer, texture, nullptr, &leaderPortrait);
+        if (SDL_Texture* texture = DeadPortraitFor(GetLeaderPortraitTexture(), leaderStats.bCharacterDead)) SDL_RenderTexture(renderer, texture, nullptr, &leaderPortrait);
 
         //Name plate under the portrait
         const bool bMaxZoomOut = fTreeZoom <= familyTreeMinZoom + 0.001f;
@@ -12492,7 +12551,7 @@ private:
         if (SDL_Texture* wifeTexture = GetWifePortraitTexture()) {
             SDL_SetRenderDrawColor(renderer, 60, 85, 140, 255);
             SDL_RenderFillRect(renderer, &wifeSlot);
-            SDL_RenderTexture(renderer, wifeTexture, nullptr, &wifeSlot);
+            SDL_RenderTexture(renderer, DeadPortraitFor(wifeTexture, wifeStats.bCharacterDead), nullptr, &wifeSlot);
 
             //name plate for the wife same has leader
             const float wifeCenterX = wifeSlot.x + wifeSlot.w / 2.f;
@@ -12695,7 +12754,12 @@ private:
             default:
                 return;
         }
-
+        bool bDead = false;
+        if (selectedFamilyCharacter == FamilyHierarchyUIType::Leader) bDead = leaderStats.bCharacterDead;
+        else if (selectedFamilyCharacter == FamilyHierarchyUIType::Wife) bDead = wifeStats.bCharacterDead;
+        else if (selectedFamilyCharacter == FamilyHierarchyUIType::BabyChild) bDead = baby[selectedBabyIndex].stats.bCharacterDead;
+        else if (selectedFamilyCharacter == FamilyHierarchyUIType::NobleSpouse) bDead = baby[selectedBabyIndex].spouseStats.bCharacterDead;
+        characterPortrait = DeadPortraitFor(characterPortrait, bDead);
         //Name at the top
         TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 0);
         TTF_SetTextString(gameFamilyHierarchySousTitleText, characterName, 0);
