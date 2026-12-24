@@ -11444,8 +11444,8 @@ public:
     bool bWifeIsPregnant = false;
     int pregnancyTurnsRemaining = 0;//time left
     static constexpr int pregnancyDurationTurns = 3;//3 seasons
-    static constexpr int pregnancyBaseChance = 1;//~ 10% chance base to be pregnant each turn
-    static constexpr int pregnancyChanceOutOf = 10;//out of 10
+    static constexpr int pregnancyBaseChance = 1;//~ 6% chance base to be pregnant each turn
+    static constexpr int pregnancyChanceOutOf = 16;//out of 16
 
     struct FamilyChild {
         std::string babyName;
