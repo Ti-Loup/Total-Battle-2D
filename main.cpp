@@ -12709,6 +12709,37 @@ private:
                 tooltipLineY += (float)lh;
             }
         }
+
+        //arrange the line info above everything + hovered
+        //familyTreeViewportRect = viewport;
+        float descendantLineIconSize = 25.f;
+        SDL_FRect descendantLineKey = {viewport.x + viewport.w - descendantLineIconSize,viewport.y, descendantLineIconSize, descendantLineIconSize};
+        SDL_RenderTexture(renderer, hierarchyBabyTypeInformationIcon, nullptr, &descendantLineKey);
+        //hovered baby type
+        if (SDL_PointInRectFloat(&arrangeMBreakUpMousePt, &descendantLineKey)) {
+            SDL_FRect keyBg = {descendantLineKey.x - 220.f, descendantLineKey.y + descendantLineKey.h, 220.f, 130.f};
+            SDL_SetRenderDrawColor(renderer, 12, 10, 8, 240);
+            SDL_RenderFillRect(renderer, &keyBg);
+            SDL_SetRenderDrawColor(renderer, 95, 95, 95, 255);
+            SDL_RenderRect(renderer, &keyBg);
+            SDL_RenderLine(renderer, keyBg.x + 10.f, keyBg.y + 38.f, keyBg.x + keyBg.w - 10.f, keyBg.y + 38.f);
+
+            TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 0);
+            TTF_SetTextColor(gameFamilyHierarchySousTitleText, 230, 225, 200, 255);
+            TTF_SetTextString(gameFamilyHierarchySousTitleText, "Descendant Line Key", 0);
+            TTF_DrawRendererText(gameFamilyHierarchySousTitleText, keyBg.x + 20.f, keyBg.y + 8.f);
+
+            const char *labels[] = {"Natural", "Adopted", "Bastard"};
+            const SDL_Color colors[] = {{170, 170, 170, 255}, {220, 200, 40, 255}, {220, 40, 40, 255}};
+            for (int i = 0; i < 3; i++) {
+                const float rowY = keyBg.y + 48.f + i * 26.f;
+                SDL_FRect swatch = {keyBg.x + 14.f, rowY + 11.f, 40.f, 2.f};
+                SDL_SetRenderDrawColor(renderer, colors[i].r, colors[i].g, colors[i].b, 255);
+                SDL_RenderFillRect(renderer, &swatch);
+                TTF_SetTextString(gameFamilyHierarchySousTitleText, labels[i], 0);
+                TTF_DrawRendererText(gameFamilyHierarchySousTitleText, keyBg.x + 62.f, rowY);
+            }
+        }
         SDL_SetRenderClipRect(renderer, nullptr); // always reset
     }
 
