@@ -3207,6 +3207,11 @@ inline void GameApp::LoadTextures() {
             SDL_LogWarn(0, "failed to load texture gameSiegeHoldoutBonusIcon", SDL_GetError());
         }
         SDL_SetTextureScaleMode(gameSiegeHoldoutBonusIcon, SDL_SCALEMODE_NEAREST);
+        hierarchyCharacterDetailsIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/CharacterDetailsIcon.png");
+        if (hierarchyCharacterDetailsIcon == nullptr){
+            SDL_LogWarn(0, "failed to load texture hierarchyCharacterDetailsIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyCharacterDetailsIcon, SDL_SCALEMODE_NEAREST);
         //Wife traits icons
         wifeTraitMidWifeIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/MidWife.png");
         if (wifeTraitMidWifeIconTexture == nullptr) {
@@ -3444,6 +3449,7 @@ inline void GameApp::DestroyTextures() {
         &gameCorruptionIcon,
         &gameResearchRateIcon,
         &gameSiegeHoldoutBonusIcon,
+        &hierarchyCharacterDetailsIcon,
         //mouse Icons textures
         &hierarchyAssassinationMouseIcon,
         // Diplomacy

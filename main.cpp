@@ -44,16 +44,16 @@
  * Done | Fame and Influence
  * Done | Loyalty feature
  * ToDo | Assassination mechanic
- * ToDo | ages and death macanic per age more chance to die each turn after reaching 50. 51 =~ 1% of dying
+ * Done | ages and death macanic per age more chance to die each turn after reaching 50. 51 =~ 1% of dying
  * ToDo | during a ai faction turn it can propose a treaty with the player or ai.
- * ToDo | can find a wife , pregnency and birth. (Natural,adopted, bastard) baby
- * ToDo | designate the herd
+ * Done | can find a wife , pregnency and birth. (Natural,adopted, bastard) baby
+ * Done | designate the heir
  * ToDo | Offices bonuses can be given to one character per office
  * ToDo | Characters has abilities that can be unlocked with level. Level can be gain (over time + fighting battle)
  *
  *
  *
- * ToDo | Character Trait + Female Trait with the male married + Icons.
+ * Done | Character Trait + Female Trait with the male married + Icons.
  * ToDo | Intrigue to increase loyalty ex:(Torture or Bribe with words, purification)
  *
  *
@@ -920,6 +920,7 @@ public:
     SDL_Texture *gameCorruptionIcon = nullptr;
     SDL_Texture *gameResearchRateIcon = nullptr;
     SDL_Texture *gameSiegeHoldoutBonusIcon = nullptr;
+    SDL_Texture *hierarchyCharacterDetailsIcon = nullptr;
 
 
     //Characters
@@ -11447,6 +11448,10 @@ public:
     static constexpr int pregnancyBaseChance = 1;//~ 6% chance base to be pregnant each turn
     static constexpr int pregnancyChanceOutOf = 15;//out of 15
 
+
+    //character description
+    SDL_FRect characterDetailsButtonRect = {0.f, 0.f, 0.f, 0.f};
+    bool bShowCharacterDetails = false;
     SDL_FRect declareHeirButtonRect = {0.f, 0.f, 0.f, 0.f};
     int heirConfirmIndex = -1;//waiting for confirmation
     Circle confirmHeirButton = {922.f, 692.f, 30.f};
@@ -11459,6 +11464,8 @@ public:
         baby[index].bIsHeir = true;
         SDL_Log("%s is now the heir", baby[index].babyName.c_str());
     }
+    //character details
+    Circle characterDetailsCloseButton = {960.f, 945.f, 25.f};
 
     struct FamilyChild {
         std::string babyName;
@@ -12892,6 +12899,39 @@ private:
         SDL_SetRenderDrawColor(renderer, 140, 140, 140, 255);
         SDL_RenderRect(renderer, &portraitRect);
 
+        //button on the portrait right to show character info
+        characterDetailsButtonRect = {0.f, 0.f, 0.f, 0.f};
+        float textureSize = 30.f;
+        if (selectedFamilyCharacter == FamilyHierarchyUIType::Leader || bShowNobleStats) {//nobles and leader can
+            SDL_FRect characterDetailsRect = {portraitRect.x + portraitRect.w - textureSize, portraitRect.y + portraitRect.h - textureSize, textureSize, textureSize};
+            SDL_RenderTexture(renderer, hierarchyCharacterDetailsIcon, nullptr, &characterDetailsRect);
+            characterDetailsButtonRect = characterDetailsRect;
+        }
+        //hovered character description
+        float mouseXCharacterDesc,mouseYCharacterDesc,lenghtXCharacterButton,lenghtYCharacterButton;
+        SDL_GetMouseState(&mouseXCharacterDesc, &mouseYCharacterDesc);
+        SDL_RenderCoordinatesFromWindow(renderer, mouseXCharacterDesc, mouseYCharacterDesc, &lenghtXCharacterButton, &lenghtYCharacterButton);
+        SDL_FPoint CharacterDetailsPt = {lenghtXCharacterButton, lenghtYCharacterButton};
+        if (SDL_PointInRectFloat(&CharacterDetailsPt, &characterDetailsButtonRect)) {
+            TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, 0);
+            TTF_SetTextString(gameFamilyHierarchyDescText,
+                "View character details", 0);
+            int detailsW = 0, detailsH = 0;
+            TTF_GetTextSize(gameFamilyHierarchyDescText, &detailsW, &detailsH);
+
+            SDL_FRect detailsTooltipRect = {lenghtXCharacterButton + 30.f, lenghtYCharacterButton + 25.f, detailsW + 20.f, detailsH + 10.f};
+            SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+            SDL_SetRenderDrawColor(renderer, 12, 10, 8, 240);
+            SDL_RenderFillRect(renderer, &detailsTooltipRect);
+            SDL_SetRenderDrawColor(renderer, 95, 95, 95, 255);
+            SDL_RenderRect(renderer, &detailsTooltipRect);
+
+            TTF_SetTextColor(gameFamilyHierarchyDescText, 230, 225, 200, 255);
+            TTF_DrawRendererText(gameFamilyHierarchyDescText, detailsTooltipRect.x + 10.f, detailsTooltipRect.y + 5.f);
+            TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, 0);
+        }
+
+
         //button to designate a heir next to portrait. DeclareHeir() ==only showing if its a male, not already the heir and not the leader
         declareHeirButtonRect = {0.f, 0.f, 0.f, 0.f};//reset
         if (selectedFamilyCharacter == FamilyHierarchyUIType::BabyChild) {
@@ -12909,6 +12949,8 @@ private:
                 }
             }
         }
+
+
          //hovered HeirButton rect
         float mouseXHeir, mouseYHeir, lenghtXHeirButton, lenghtYHeirButton;
         SDL_GetMouseState(&mouseXHeir, &mouseYHeir);
@@ -13221,6 +13263,28 @@ private:
             TTF_DrawRendererText(gameFamilyHierarchyDescText, textX+ padX, textY + padY);
         }
     }
+
+    //fonction to show the selected Leader or noble Character details
+    void RenderCharacterDetailsPanel() {
+        if (!bFamilyHierarchyInfoPopup || !bShowCharacterDetails) return;
+
+        //background
+        const float panelW = 1400.f;
+        const float panelH = 810.f;
+        const float parentY = 122.f;
+        const float parentH = 820.f;
+
+        SDL_FRect familyHierarchyBackground = {(1920.f - panelW) / 2.f,parentY + (parentH - panelH) / 2.f,panelW, panelH};
+        SDL_SetRenderDrawColor(renderer, 40, 40, 40, 255);
+        SDL_RenderFillRect(renderer, &familyHierarchyBackground);
+        SDL_SetRenderDrawColor(renderer, 110, 90, 40, 255);
+        SDL_RenderRect(renderer, &familyHierarchyBackground);
+
+        // close button
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+        RenderBoutonCercle(characterDetailsCloseButton, nullptr, gameReturnButtons, 0, 0, 0);
+    }
+
     //Reset button only reset the camera position. no need a fonction for that
     //Done with INIT
 
@@ -14436,6 +14500,7 @@ void RenderCategoryBuildingInfoUI() {
     //FamilyTree always shows when button pressed
     const bool bMarriageResultShowing = (marriagePopup == MarriagePopup::BrideOffer || marriagePopup == MarriagePopup::DivorceDone);
     if (!bMarriageResultShowing && heirConfirmIndex < 0) RenderFamilyHierarchyInfoPopup();
+    RenderCharacterDetailsPanel();
     arrangeBrokeMarriageUiVerification();
     RenderHeirConfirmPopup();
     RenderFactionTurnBanner();//for end turn
@@ -16188,6 +16253,14 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
 
                     return SDL_APP_CONTINUE; // block everything behind
                 }
+                if (SDL_PointInRectFloat(&MousePT, &app.characterDetailsButtonRect)) {
+                    app.bShowCharacterDetails = true;
+                }
+                if (app.bShowCharacterDetails) {
+                    if (app.ClickInsideCircle(nouveauX, nouveauY, app.characterDetailsCloseButton))
+                        app.bShowCharacterDetails = false;
+                    return SDL_APP_CONTINUE;
+                }
                 if (app.ClickInsideCircle(nouveauX, nouveauY, app.FamilyHierarchyButtonReturnGame)) {
                     app.bFamilyHierarchyInfoPopup = false;
                 }
@@ -17143,7 +17216,7 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
             if (app.bIsTradingWithSpecificFaction && SDL_PointInRectFloat(&wheelPt, &app.dealOffersViewportRect)) {
                 app.dealOffersScrollOffset = std::clamp(app.dealOffersScrollOffset - event->wheel.y * 30.f, 0.f, app.dealOffersMaxScroll);
             }
-            if (app.bFamilyHierarchyInfoPopup && SDL_PointInRectFloat(&wheelPt, &app.familyTreeViewportRect)) {
+            if (app.bFamilyHierarchyInfoPopup && !app.bShowCharacterDetails && SDL_PointInRectFloat(&wheelPt, &app.familyTreeViewportRect)) {
                 app.ZoomFamilyTree(event->wheel.y > 0 ? 1.1f : 0.9f, wheelLogicX, wheelLogicY);
             }
             return SDL_APP_CONTINUE;
