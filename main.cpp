@@ -11445,7 +11445,20 @@ public:
     int pregnancyTurnsRemaining = 0;//time left
     static constexpr int pregnancyDurationTurns = 3;//3 seasons
     static constexpr int pregnancyBaseChance = 1;//~ 6% chance base to be pregnant each turn
-    static constexpr int pregnancyChanceOutOf = 16;//out of 16
+    static constexpr int pregnancyChanceOutOf = 15;//out of 15
+
+    SDL_FRect declareHeirButtonRect = {0.f, 0.f, 0.f, 0.f};
+    int heirConfirmIndex = -1;//waiting for confirmation
+    Circle confirmHeirButton = {922.f, 692.f, 30.f};
+    Circle cancelHeirButton = {998.f, 692.f, 30.f};
+    SDL_Texture* heirGreySnapshot = nullptr;//grey background of the family tree
+    void DeclareHeir(int index) {
+        if (index < 0 || index >= (int)baby.size()) return;
+        if (!baby[index].bMale || baby[index].stats.bCharacterDead) return;
+        for (FamilyChild& child : baby) child.bIsHeir = false;//only one heir
+        baby[index].bIsHeir = true;
+        SDL_Log("%s is now the heir", baby[index].babyName.c_str());
+    }
 
     struct FamilyChild {
         std::string babyName;
@@ -11464,6 +11477,8 @@ public:
         CharactersStats spouseStats;
         bool bSpousePregnant = false;
         int spousePregnancyTurns = 0;
+        //Heir
+        bool bIsHeir = false;
     };
     std::vector<FamilyChild> baby;
     //for the current Age of the child
@@ -12151,6 +12166,64 @@ public:
             }
         }
     }
+      void RenderHeirConfirmPopup() {
+        if (!bFamilyHierarchyInfoPopup || heirConfirmIndex < 0 || heirConfirmIndex >= (int)baby.size()) {
+            // popup closed: free the grey copy
+            if (heirGreySnapshot) {
+                SDL_DestroyTexture(heirGreySnapshot);
+                heirGreySnapshot = nullptr;
+            }
+            return;
+        }
+
+        // build the grey family tree only once
+        if (!heirGreySnapshot) {
+            SDL_Texture* snapshot = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32,
+                SDL_TEXTUREACCESS_TARGET, 1920, 1080);
+            if (snapshot) {
+                SDL_Texture* previousTarget = SDL_GetRenderTarget(renderer);
+                SDL_SetRenderTarget(renderer, snapshot);
+                SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0); // transparent around the UI
+                SDL_RenderClear(renderer);
+                RenderFamilyHierarchyInfoPopup();
+                SDL_SetRenderTarget(renderer, previousTarget);
+
+                heirGreySnapshot = GetGrayscaleTexture(snapshot);
+                // take it out of the cache, we free it ourselves
+                grayscaleCache.erase(snapshot);
+                if (heirGreySnapshot != snapshot) SDL_DestroyTexture(snapshot);
+            }
+        }
+
+        SDL_FRect screen = {0.f, 0.f, 1920.f, 1080.f};
+        if (heirGreySnapshot) SDL_RenderTexture(renderer, heirGreySnapshot, nullptr, &screen);
+
+        // panel
+        SDL_FRect popupRect = {675.f, 380.f, 570.f, 310.f};
+        SDL_Texture* panel = knightBuildingConstructionBackgroundUITexture;
+        if (player.faction == FactionZone::Viking) panel = vikingBuildingConstructionBackgroundUITexture;
+        if (player.faction == FactionZone::Samurai) panel = samuraiBuildingConstructionBackgroundUITexture;
+        Render9GridTextureTiled(panel, popupRect, player.faction == FactionZone::Knight ? 12.f : 16.f, 2.f, 255);
+
+        // question
+        std::string question = "Are you sure you want to declare "
+            + std::string(GetCharacterName(heirConfirmIndex)) + " your heir?";
+        TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 420);
+        TTF_SetFontWrapAlignment(gameFamilyHierarchySousTitleFont, TTF_HORIZONTAL_ALIGN_CENTER);
+        TTF_SetTextString(gameFamilyHierarchySousTitleText, question.c_str(), 0);
+        TTF_SetTextColor(gameFamilyHierarchySousTitleText, 230, 225, 200, 255);
+        int w = 0, h = 0;
+        TTF_GetTextSize(gameFamilyHierarchySousTitleText, &w, &h);
+        TTF_DrawRendererText(gameFamilyHierarchySousTitleText,
+            popupRect.x + (popupRect.w - w) / 2.f, popupRect.y + (popupRect.h - h) / 2.f);
+        TTF_SetFontWrapAlignment(gameFamilyHierarchySousTitleFont, TTF_HORIZONTAL_ALIGN_LEFT);
+        TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 0);
+
+        // accept / cancel buttons
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+        RenderBoutonCercle(confirmHeirButton, nullptr, gameMakeDealTexture, 0, 0, 0);
+        RenderBoutonCercle(cancelHeirButton, nullptr, gameQuitDealTexture, 0, 0, 0);
+    }
 
 private:
     /*
@@ -12374,7 +12447,7 @@ private:
 
         return bNobleIsLeader? knightMaleLeaderVariant1CharacterPortraitTexture: knightMaleVariant1CharacterPortraitTexture;
     }
-
+    //where it draw the babies to adult ..
     void DrawFamilyNoble(int parentIndex, float parentCenterX, float parentBarY, float plateWidth, bool bShowPlates) {
         const std::vector<int> kids = GetChildrenOf(parentIndex);
         if (kids.empty()) return;
@@ -12475,6 +12548,12 @@ private:
             if (bMarried) {
                 nobleSpouseCardRects[i] = spouse;
                 drawPlate(spouseX + cardW / 2.f, child.spouseName);
+            }
+            //heir crown on the top left of the card
+            if (child.bIsHeir && !child.stats.bCharacterDead && hierarchyHeirIcon) {
+                const float crownSize = 24.f * z;
+                SDL_FRect crownRect = {card.x - 1.f * z, card.y - 1.f * z, crownSize, crownSize};
+                SDL_RenderTexture(renderer, hierarchyHeirIcon, nullptr, &crownRect);
             }
 
             if (child.bMale && IsNoble(child) && !child.stats.bCharacterDead) {
@@ -12768,7 +12847,7 @@ private:
                 characterName = baby[selectedBabyIndex].babyName.c_str();
                 characterPortrait = GetChildPortraitTexture(baby[selectedBabyIndex]);
                 characterAge = GetChildAge(baby[selectedBabyIndex]);
-                bShowNobleStats = baby[selectedBabyIndex].bMale && characterAge >= 17; // <-- ADD
+                bShowNobleStats = baby[selectedBabyIndex].bMale && characterAge >= 17;
                 break;
             case FamilyHierarchyUIType::NobleSpouse: {
                 if (selectedBabyIndex < 0 || selectedBabyIndex >= (int)baby.size()) return;
@@ -12785,12 +12864,14 @@ private:
             default:
                 return;
         }
+        //dead of a selected character
         bool bDead = false;
         if (selectedFamilyCharacter == FamilyHierarchyUIType::Leader) bDead = leaderStats.bCharacterDead;
         else if (selectedFamilyCharacter == FamilyHierarchyUIType::Wife) bDead = wifeStats.bCharacterDead;
         else if (selectedFamilyCharacter == FamilyHierarchyUIType::BabyChild) bDead = baby[selectedBabyIndex].stats.bCharacterDead;
         else if (selectedFamilyCharacter == FamilyHierarchyUIType::NobleSpouse) bDead = baby[selectedBabyIndex].spouseStats.bCharacterDead;
         characterPortrait = DeadPortraitFor(characterPortrait, bDead);
+        //if the selected character heir
         //Name at the top
         TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 0);
         TTF_SetTextString(gameFamilyHierarchySousTitleText, characterName, 0);
@@ -12810,6 +12891,53 @@ private:
         if (characterPortrait) SDL_RenderTexture(renderer, characterPortrait, nullptr, &portraitRect);
         SDL_SetRenderDrawColor(renderer, 140, 140, 140, 255);
         SDL_RenderRect(renderer, &portraitRect);
+
+        //button to designate a heir next to portrait. DeclareHeir() ==only showing if its a male, not already the heir and not the leader
+        declareHeirButtonRect = {0.f, 0.f, 0.f, 0.f};//reset
+        if (selectedFamilyCharacter == FamilyHierarchyUIType::BabyChild) {
+            const FamilyChild& child = baby[selectedBabyIndex];
+            if (child.bMale && !child.stats.bCharacterDead) {
+                const float textureSize = 30.f;
+                const float gap = 5.f;
+                SDL_FRect heirButtonRect = {portraitRect.x + portraitRect.w + gap,portraitRect.y + portraitRect.h - textureSize,textureSize, textureSize};
+                SDL_FRect heirCrownRect = {portraitRect.x + gap, portraitRect.y + gap, textureSize, textureSize};
+                if (child.bIsHeir) {//shows top left the crown icon without the button
+                    SDL_RenderTexture(renderer, hierarchyHeirIcon, nullptr, &heirCrownRect);
+                } else {
+                    SDL_RenderTexture(renderer, hierarchyHeirButtonIcon, nullptr, &heirButtonRect);
+                    declareHeirButtonRect = heirButtonRect; //clickable only when not already heir
+                }
+            }
+        }
+         //hovered HeirButton rect
+        float mouseXHeir, mouseYHeir, lenghtXHeirButton, lenghtYHeirButton;
+        SDL_GetMouseState(&mouseXHeir, &mouseYHeir);
+        SDL_RenderCoordinatesFromWindow(renderer, mouseXHeir, mouseYHeir, &lenghtXHeirButton, &lenghtYHeirButton);
+        SDL_FPoint HeirButtonPt = {lenghtXHeirButton, lenghtYHeirButton};
+        if (heirConfirmIndex < 0 && declareHeirButtonRect.w > 0.f && SDL_PointInRectFloat(&HeirButtonPt, &declareHeirButtonRect)) {
+            TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, 0);
+            TTF_SetTextString(gameFamilyHierarchyDescText,
+                "The heir will take charge of the faction\nonce the current faction leader has\npassed on. Choose the candidate who\nyou feel is best suited to the task, but\nremember that disinheriting an heir\nwill have a drastic effect on their\nloyalty.\n\n"
+                "Declaration of heirship takes\nimmediate effect.", 0);
+            int heirW = 0, heirH = 0;
+            TTF_GetTextSize(gameFamilyHierarchyDescText, &heirW, &heirH);
+
+            SDL_FRect heirTooltipRect = {lenghtXHeirButton + 30.f, lenghtYHeirButton + 25.f, heirW + 20.f, heirH + 56.f};
+            SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+            SDL_SetRenderDrawColor(renderer, 12, 10, 8, 240);
+            SDL_RenderFillRect(renderer, &heirTooltipRect);
+            SDL_SetRenderDrawColor(renderer, 95, 95, 95, 255);
+            SDL_RenderRect(renderer, &heirTooltipRect);
+
+            TTF_SetTextColor(gameFamilyHierarchyDescText, 230, 225, 200, 255);
+            TTF_DrawRendererText(gameFamilyHierarchyDescText, heirTooltipRect.x + 10.f, heirTooltipRect.y + 46.f);
+            TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, 0);
+
+            TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 0);
+            TTF_SetTextString(gameFamilyHierarchySousTitleText, "Declare Heir", 0);
+            TTF_SetTextColor(gameFamilyHierarchySousTitleText, 220, 180, 20, 255);
+            TTF_DrawRendererText(gameFamilyHierarchySousTitleText, heirTooltipRect.x + 10.f, heirTooltipRect.y + 8.f);
+        }
 
         //Separator line between the portrait and the Age row
         float portraitSeparatorY = portraitRect.y + portraitRect.h + 12.f;
@@ -14307,8 +14435,9 @@ void RenderCategoryBuildingInfoUI() {
     RenderDiplomacyInfoPopup();
     //FamilyTree always shows when button pressed
     const bool bMarriageResultShowing = (marriagePopup == MarriagePopup::BrideOffer || marriagePopup == MarriagePopup::DivorceDone);
-    if (!bMarriageResultShowing) RenderFamilyHierarchyInfoPopup();
+    if (!bMarriageResultShowing && heirConfirmIndex < 0) RenderFamilyHierarchyInfoPopup();
     arrangeBrokeMarriageUiVerification();
+    RenderHeirConfirmPopup();
     RenderFactionTurnBanner();//for end turn
 
 
@@ -16027,6 +16156,16 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
             }
             //only return buttons that works inside bFamiluHierarchy and nothing else
             if (app.bFamilyHierarchyInfoPopup) {
+                if (app.heirConfirmIndex >= 0) {
+                    if (app.ClickInsideCircle(nouveauX, nouveauY, app.confirmHeirButton)) {
+                        app.DeclareHeir(app.heirConfirmIndex);
+                        app.heirConfirmIndex = -1;
+                    }
+                    else if (app.ClickInsideCircle(nouveauX, nouveauY, app.cancelHeirButton)) {
+                        app.heirConfirmIndex = -1;
+                    }
+                    return SDL_APP_CONTINUE;
+                }
                 if (app.marriagePopup != GameApp::MarriagePopup::None) {
                     using Popup = GameApp::MarriagePopup;
                     if (app.marriagePopup == Popup::SeekWife || app.marriagePopup == Popup::Divorce) {
@@ -16067,6 +16206,9 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
                     app.bMemberGeneralsSelectedButton = false;
                     app.bMemberGovernorsSelectedButton = false;
                     app.bMemberFamilyMembersSelectedButton = true;
+                }
+                else if (app.selectedFamilyCharacter == GameApp::FamilyHierarchyUIType::BabyChild && SDL_PointInRectFloat(&MousePT, &app.declareHeirButtonRect)) {
+                    app.heirConfirmIndex = app.selectedBabyIndex;
                 }
                 else if (SDL_PointInRectFloat(&MousePT, &app.arrangeMBreakUpMButtonRect)) {
                     app.marriageTargetIndex = -1;
