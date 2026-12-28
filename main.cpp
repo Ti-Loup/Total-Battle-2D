@@ -13281,6 +13281,30 @@ private:
     //fonction to show the selected Leader or noble Character details
     void RenderCharacterDetailsPanel() {
         if (!bFamilyHierarchyInfoPopup || !bShowCharacterDetails) return;
+        SDL_Texture *characterPortrait = nullptr;
+        int characterAge = 0;
+        int characterLevel = 1;
+        bool bDead = false;
+
+        switch (selectedFamilyCharacter) {
+            case FamilyHierarchyUIType::Leader:
+                characterPortrait = GetLeaderPortraitTexture();
+                characterAge = GetLeaderAge();
+                characterLevel = leaderStats.characterLevel;
+                bDead = leaderStats.bCharacterDead;
+                break;
+            case FamilyHierarchyUIType::BabyChild: {//a noble is a grown up child
+                if (selectedBabyIndex < 0 || selectedBabyIndex >= (int)baby.size()) return;
+                FamilyChild& noble = baby[selectedBabyIndex];
+                characterPortrait = GetChildPortraitTexture(noble);
+                characterAge = GetChildAge(noble);
+                characterLevel = std::max(1, (int)noble.stats.characterLevel);//babies start at level 1 lock till they're 16
+                bDead = noble.stats.bCharacterDead;
+                break;
+            }
+            default: return;
+        }
+
         //sub titles neeed centered rect text (centered lambda)
         auto drawTextCentered = [&](TTF_Text *text, const char *string, const SDL_FRect &rect, SDL_Color color, float wrapPadding = -1.f) {
             bool bWrap = wrapPadding >= 0.f;
@@ -13334,7 +13358,59 @@ private:
         SDL_SetRenderDrawColor(renderer, 110,212,121,255);
         SDL_RenderRect(renderer, &characterDetailsTopArea);
 
-        //selected character portrait with age and level
+        //portrait, age, level
+        auto drawLeftText = [&](const std::string& str, float x, float centerY) {
+            TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 0);
+            TTF_SetTextString(gameFamilyHierarchySousTitleText, str.c_str(), 0);
+            TTF_SetTextColor(gameFamilyHierarchySousTitleText, 235, 230, 210, 255);
+            int w = 0, h = 0;
+            TTF_GetTextSize(gameFamilyHierarchySousTitleText, &w, &h);
+            TTF_DrawRendererText(gameFamilyHierarchySousTitleText, x, centerY - h / 2.f);
+        };
+
+        //selected character portrait
+        const float portraitW = 100.f, portraitH = 132.f;
+        SDL_FRect portraitRect = {characterDetailsTopArea.x + 10.f, characterDetailsTopArea.y + 10.f, portraitW, portraitH};
+        SDL_SetRenderDrawColor(renderer, 60, 85, 140, 255);
+        SDL_RenderFillRect(renderer, &portraitRect);
+        if (SDL_Texture* portrait = DeadPortraitFor(characterPortrait, bDead))
+            SDL_RenderTexture(renderer, portrait, nullptr, &portraitRect);
+        SDL_SetRenderDrawColor(renderer, 140, 140, 140, 255);
+        SDL_RenderRect(renderer, &portraitRect);
+
+        //title + age next to the portrait
+        const float infoX = portraitRect.x + portraitRect.w + 14.f;
+        drawLeftText("General", infoX, portraitRect.y + 12.f);
+
+        SDL_FRect ageTexture = {infoX, portraitRect.y + 32.f, 20.f, 20.f};
+        SDL_RenderTexture(renderer, gameTurnAmountTexture, nullptr, &ageTexture);
+        drawLeftText(std::to_string(characterAge), ageTexture.x + ageTexture.w + 8.f, ageTexture.y + ageTexture.h / 2.f);
+
+        //level under the portrait
+        SDL_FRect levelIconRect = {portraitRect.x, portraitRect.y + portraitRect.h + 6.f, 18.f, 18.f};
+        const float levelCenterY = levelIconRect.y + levelIconRect.h / 2.f;
+        if (gameCharacterFactionLevelIcon) SDL_RenderTexture(renderer, gameCharacterFactionLevelIcon, nullptr, &levelIconRect);
+        drawLeftText(std::to_string(characterLevel), levelIconRect.x + levelIconRect.w + 8.f, levelCenterY);
+
+        //experience bar
+        const float xpProgress = 0.f;//TODO
+        SDL_FRect xpBar = {portraitRect.x + 60.f, levelCenterY - 5.f, 200.f, 10.f};
+        SDL_SetRenderDrawColor(renderer, 20, 20, 20, 255);
+        SDL_RenderFillRect(renderer, &xpBar);
+        SDL_FRect xpFill = {xpBar.x, xpBar.y, xpBar.w * xpProgress, xpBar.h};
+        SDL_SetRenderDrawColor(renderer, 90, 140, 30, 255);
+        SDL_RenderFillRect(renderer, &xpFill);
+        SDL_SetRenderDrawColor(renderer, 140, 140, 140, 255);
+        SDL_RenderRect(renderer, &xpBar);
+
+        //separator line between the left part and the rest
+        SDL_FRect separatorLine = {xpBar.x + xpBar.w + 20.f, characterDetailsTopArea.y + 10.f, 2.f, characterDetailsTopArea.h - 20.f};
+        SDL_SetRenderDrawColor(renderer, 120, 120, 120, 255);
+        SDL_RenderFillRect(renderer, &separatorLine);
+
+
+        //section 2 each selected character stats
+
 
         //3 areas effects summary, traits & items, followers()
         float cardMargin = 0.f;
