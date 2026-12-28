@@ -11465,7 +11465,8 @@ public:
         SDL_Log("%s is now the heir", baby[index].babyName.c_str());
     }
     //character details
-    Circle characterDetailsCloseButton = {960.f, 945.f, 25.f};
+    Circle characterDetailsAcceptButton = {930.f, 937.f, 25.f};
+    Circle characterDetailsCloseButton  = {990.f, 937.f, 25.f};
 
     struct FamilyChild {
         std::string babyName;
@@ -12829,29 +12830,42 @@ private:
         SDL_SetRenderClipRect(renderer, nullptr); // always reset
     }
 
+    const char* GetSelectedCharacterName() {
+        const bool bValidIndex = selectedBabyIndex >= 0 && selectedBabyIndex < (int)baby.size();
+
+        switch (selectedFamilyCharacter) {
+            case FamilyHierarchyUIType::Leader:
+                return GetLeaderName();
+            case FamilyHierarchyUIType::Wife:
+                return wifeName.c_str();
+            case FamilyHierarchyUIType::BabyChild:
+                return bValidIndex ? baby[selectedBabyIndex].babyName.c_str() : "";
+            case FamilyHierarchyUIType::NobleSpouse:
+                return bValidIndex ? baby[selectedBabyIndex].spouseName.c_str() : "";
+            default:
+                return "";
+        }
+    }
     //To render the left panel
     //shows the selected character
     void RenderFamilyLeftPanel(const SDL_FRect& panel) {
-        const char* characterName = "";
+        const char* characterName = GetSelectedCharacterName();
         SDL_Texture* characterPortrait = nullptr;
         int characterAge = 0;
         bool bShowFullStats = false;//children and wife doesnt show stats.
         bool bShowNobleStats = false;
         switch (selectedFamilyCharacter) {
             case FamilyHierarchyUIType::Leader:
-                characterName = GetLeaderName();
                 characterPortrait = GetLeaderPortraitTexture();
                 characterAge = GetLeaderAge();
                 bShowFullStats = true;
                 break;
             case FamilyHierarchyUIType::Wife:
-                characterName = wifeName.c_str();
                 characterPortrait = GetWifePortraitTexture();
                 characterAge = GetWifeAge();
                 break;
             case FamilyHierarchyUIType::BabyChild:
                 if (selectedBabyIndex < 0 || selectedBabyIndex >= (int)baby.size()) return;
-                characterName = baby[selectedBabyIndex].babyName.c_str();
                 characterPortrait = GetChildPortraitTexture(baby[selectedBabyIndex]);
                 characterAge = GetChildAge(baby[selectedBabyIndex]);
                 bShowNobleStats = baby[selectedBabyIndex].bMale && characterAge >= 17;
@@ -12859,7 +12873,6 @@ private:
             case FamilyHierarchyUIType::NobleSpouse: {
                 if (selectedBabyIndex < 0 || selectedBabyIndex >= (int)baby.size()) return;
                 FamilyChild& noble = baby[selectedBabyIndex];
-                characterName = noble.spouseName.c_str();
                 characterAge = GetSpouseAge(noble);
                 characterPortrait = GetWifePortraitTexture(noble.spouseVariant, characterAge);
                 break;
@@ -13226,6 +13239,7 @@ private:
         SDL_RenderRect(renderer, &bottomIndicatorRect);
 
         //Quit button
+        if (bShowCharacterDetails) return;
         FamilyHierarchyButtonReturnGame.circleX = 960.f;
         FamilyHierarchyButtonReturnGame.circleY = familyHierarchyBackground.y + familyHierarchyBackground.h + 3.f;
 
@@ -13267,6 +13281,24 @@ private:
     //fonction to show the selected Leader or noble Character details
     void RenderCharacterDetailsPanel() {
         if (!bFamilyHierarchyInfoPopup || !bShowCharacterDetails) return;
+        //sub titles neeed centered rect text (centered lambda)
+        auto drawTextCentered = [&](TTF_Text *text, const char *string, const SDL_FRect &rect, SDL_Color color, float wrapPadding = -1.f) {
+            bool bWrap = wrapPadding >= 0.f;
+            TTF_SetTextWrapWidth(text, bWrap ? (int)(rect.w - wrapPadding * 2.f) : 0);
+            if (bWrap) TTF_SetFontWrapAlignment(TTF_GetTextFont(text), TTF_HORIZONTAL_ALIGN_CENTER);
+            TTF_SetTextString(text, string, 0);
+            TTF_SetTextColor(text, color.r, color.g, color.b, color.a);
+            int w=0;
+            int h=0;
+            TTF_GetTextSize(text, &w, &h);
+            TTF_DrawRendererText(text, rect.x + (rect.w - w) / 2.f, rect.y + (rect.h-h) /2.f);
+            //reset
+            if (bWrap) {
+                TTF_SetFontWrapAlignment(TTF_GetTextFont(text), TTF_HORIZONTAL_ALIGN_LEFT);
+                TTF_SetTextWrapWidth(text,0);
+            }
+        };
+        SDL_Color white = {255, 255, 255, 255};
 
         //background
         const float panelW = 1400.f;
@@ -13274,15 +13306,95 @@ private:
         const float parentY = 122.f;
         const float parentH = 820.f;
 
-        SDL_FRect familyHierarchyBackground = {(1920.f - panelW) / 2.f,parentY + (parentH - panelH) / 2.f,panelW, panelH};
-        SDL_SetRenderDrawColor(renderer, 40, 40, 40, 255);
-        SDL_RenderFillRect(renderer, &familyHierarchyBackground);
-        SDL_SetRenderDrawColor(renderer, 110, 90, 40, 255);
-        SDL_RenderRect(renderer, &familyHierarchyBackground);
 
-        // close button
-        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
-        RenderBoutonCercle(characterDetailsCloseButton, nullptr, gameReturnButtons, 0, 0, 0);
+        SDL_FRect characterDetailsBackground = {(1920.f - panelW) / 2.f,parentY + (parentH - panelH) / 2.f,panelW, panelH};
+        SDL_SetRenderDrawColor(renderer, 40, 40, 40, 255);
+        SDL_RenderFillRect(renderer, &characterDetailsBackground);
+        if (player.faction == FactionZone::Knight) {
+            Render9GridTextureTiled(knightGeneralUIAreaTexture,  characterDetailsBackground, 16.f, 1.3f, 255);
+        }
+        if (player.faction == FactionZone::Viking) {
+            Render9GridTextureTiled(vikingGeneralUIAreaTexture, characterDetailsBackground, 16.f, 1.3f, 255);
+        }
+        if (player.faction == FactionZone::Samurai) {
+            Render9GridTextureTiled(samuraiGeneralUIAreaTexture, characterDetailsBackground, 16.f, 1.3f, 255);
+        }
+        //Title plate
+        const float titlePlateW = 450.f;
+        const float titlePlateH = 40.f;
+        SDL_FRect titleFaction = {960.f - titlePlateW / 2.f,characterDetailsBackground.y - titlePlateH / 2.f,titlePlateW, titlePlateH};
+        SDL_SetRenderDrawColor(renderer, 20, 20, 20, 255);
+        SDL_RenderFillRect(renderer, &titleFaction);
+        SDL_SetRenderDrawColor(renderer, 140, 140, 140, 255);
+        SDL_RenderRect(renderer, &titleFaction);
+        drawTextCentered(gameFamilyHierarchyTitleText, GetSelectedCharacterName(), titleFaction, white);
+
+        //top part (character, stats, wife, wife trait)
+        SDL_FRect characterDetailsTopArea = {characterDetailsBackground.x + 10.f, characterDetailsBackground.y + 10.f, characterDetailsBackground.w - 20.f, 175.f};
+        SDL_SetRenderDrawColor(renderer, 110,212,121,255);
+        SDL_RenderRect(renderer, &characterDetailsTopArea);
+
+        //selected character portrait with age and level
+
+        //3 areas effects summary, traits & items, followers()
+        float cardMargin = 0.f;
+        float cardGap = 2.f;
+        float cardsTopY = characterDetailsTopArea.y + characterDetailsTopArea.h;
+        float cardsAreaW = characterDetailsTopArea.w - cardMargin * 2.f;
+        float cardW = (cardsAreaW - cardGap * 2.f) / 3.f;//3 areas
+        float cardH = characterDetailsBackground.h - characterDetailsTopArea.h - 40.f;
+
+        //for loop to generate 3 areas
+        for (int slot = 0; slot < 3; slot++) {
+            float cardX = characterDetailsTopArea.x + cardMargin + slot * (cardW + cardGap);
+            float cardY = cardsTopY;
+
+            //background for 1 slot
+            SDL_FRect cardRect = {cardX, cardY, cardW, cardH};
+            SDL_SetRenderDrawColor(renderer, 25, 25, 25, 255);
+            SDL_RenderFillRect(renderer, &cardRect);
+            SDL_SetRenderDrawColor(renderer, 140, 140, 140, 255);
+            SDL_RenderRect(renderer, &cardRect);
+
+            //Title area for each slot
+            SDL_FRect cardTitleBar = {cardX, cardY, cardW, 40.f};
+            SDL_SetRenderDrawColor(renderer, 70, 70 ,70, 255);
+            SDL_RenderFillRect(renderer, &cardTitleBar);
+            const char *cardTitles[3] = {"Effects Summary", "Traits & Items", "Followers"};
+            drawTextCentered(gameFamilyHierarchySousTitleText, cardTitles[slot], cardTitleBar, white);
+        }
+
+
+        // accept / quit buttons
+        float mouseX, mouseY, logicX, logicY;
+        SDL_GetMouseState(&mouseX, &mouseY);
+        SDL_RenderCoordinatesFromWindow(renderer, mouseX, mouseY, &logicX, &logicY);
+
+        auto drawButton = [&](const Circle& button, SDL_Texture* texture, const char* label) {
+            const bool bHovered = ClickInsideCircle(logicX, logicY, button);
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+            SDL_SetTextureAlphaMod(texture, bHovered ? 255 : 200);
+            RenderBoutonCercle(button, nullptr, texture, 0, 0, 0);
+            SDL_SetTextureAlphaMod(texture, 255);
+            if (!bHovered) return;
+
+            //tooltip
+            TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, 0);
+            TTF_SetTextString(gameFamilyHierarchyDescText, label, 0);
+            int w = 0, h = 0;
+            TTF_GetTextSize(gameFamilyHierarchyDescText, &w, &h);
+            SDL_FRect tip = {logicX + 15.f, logicY - (h + 10.f) / 2.f, w + 16.f, h + 10.f};
+            SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+            SDL_SetRenderDrawColor(renderer, 12, 10, 8, 240);
+            SDL_RenderFillRect(renderer, &tip);
+            SDL_SetRenderDrawColor(renderer, 40, 90, 110, 255);
+            SDL_RenderRect(renderer, &tip);
+            TTF_SetTextColor(gameFamilyHierarchyDescText, 240, 240, 240, 255);
+            TTF_DrawRendererText(gameFamilyHierarchyDescText, tip.x + 8.f, tip.y + 5.f);
+        };
+
+        drawButton(characterDetailsAcceptButton, gameMakeDealTexture, "Accept");
+        drawButton(characterDetailsCloseButton, gameQuitDealTexture, "Quit");
     }
 
     //Reset button only reset the camera position. no need a fonction for that
@@ -16257,8 +16369,13 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
                     app.bShowCharacterDetails = true;
                 }
                 if (app.bShowCharacterDetails) {
-                    if (app.ClickInsideCircle(nouveauX, nouveauY, app.characterDetailsCloseButton))
+                    if (app.ClickInsideCircle(nouveauX, nouveauY, app.characterDetailsAcceptButton)) {
+                        //TODO: apply the changes (traits, followers) before closing
                         app.bShowCharacterDetails = false;
+                    }
+                    else if (app.ClickInsideCircle(nouveauX, nouveauY, app.characterDetailsCloseButton)) {
+                        app.bShowCharacterDetails = false;
+                    }
                     return SDL_APP_CONTINUE;
                 }
                 if (app.ClickInsideCircle(nouveauX, nouveauY, app.FamilyHierarchyButtonReturnGame)) {
