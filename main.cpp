@@ -13343,19 +13343,11 @@ private:
         if (player.faction == FactionZone::Samurai) {
             Render9GridTextureTiled(samuraiGeneralUIAreaTexture, characterDetailsBackground, 16.f, 1.3f, 255);
         }
-        //Title plate
-        const float titlePlateW = 450.f;
-        const float titlePlateH = 40.f;
-        SDL_FRect titleFaction = {960.f - titlePlateW / 2.f,characterDetailsBackground.y - titlePlateH / 2.f,titlePlateW, titlePlateH};
-        SDL_SetRenderDrawColor(renderer, 20, 20, 20, 255);
-        SDL_RenderFillRect(renderer, &titleFaction);
-        SDL_SetRenderDrawColor(renderer, 140, 140, 140, 255);
-        SDL_RenderRect(renderer, &titleFaction);
-        drawTextCentered(gameFamilyHierarchyTitleText, GetSelectedCharacterName(), titleFaction, white);
+
 
         //top part (character, stats, wife, wife trait)
         SDL_FRect characterDetailsTopArea = {characterDetailsBackground.x + 10.f, characterDetailsBackground.y + 10.f, characterDetailsBackground.w - 20.f, 175.f};
-        SDL_SetRenderDrawColor(renderer, 110,212,121,255);
+        SDL_SetRenderDrawColor(renderer, 140,140,140,255);
         SDL_RenderRect(renderer, &characterDetailsTopArea);
 
         //portrait, age, level
@@ -13410,7 +13402,67 @@ private:
 
 
         //section 2 each selected character stats
+        const CharactersStats& shownStats = (selectedFamilyCharacter == FamilyHierarchyUIType::BabyChild)? baby[selectedBabyIndex].stats: leaderStats;
 
+        const int maxTextureAmount = 10;//
+        const float textureSize = 22.f;
+        const float textureGap = 3.f;
+        const float statLabelX = separatorLine.x + separatorLine.w + 16.f;
+        const float statValueRightX = statLabelX + 270.f;//numbers are right aligned
+        const float textureStartX = statValueRightX + 16.f;
+        const float statsRight = textureStartX + maxTextureAmount * (textureSize + textureGap) - textureGap;
+
+        auto drawStatCharacter = [&](const char* label, int value, SDL_Texture* icon, float centerY) {
+            drawLeftText(label, statLabelX, centerY);
+
+            const std::string valueStr = std::to_string(value);
+            int valueW = 0, valueH = 0;
+            TTF_SetTextString(gameFamilyHierarchySousTitleText, valueStr.c_str(), 0);
+            TTF_GetTextSize(gameFamilyHierarchySousTitleText, &valueW, &valueH);
+            drawLeftText(valueStr, statValueRightX - valueW, centerY);
+
+            if (!icon) return;
+            SDL_SetTextureBlendMode(icon, SDL_BLENDMODE_BLEND);
+            for (int i = 0; i < maxTextureAmount; i++) {
+                SDL_SetTextureAlphaMod(icon, i < value ? 255 : 128);//full = owned, 50% = empty
+                SDL_FRect textureRect = {textureStartX + i * (textureSize + textureGap), centerY - textureSize / 2.f, textureSize, textureSize};
+                SDL_RenderTexture(renderer, icon, nullptr, &textureRect);
+            }
+            SDL_SetTextureAlphaMod(icon, 255);//shared texture, reset it
+        };
+
+        const float statTopY = characterDetailsTopArea.y + 26.f;
+        const float statRowH = 28.f;
+        drawStatCharacter("Command", shownStats.command, gameCharacterCommandIcon, statTopY);
+        drawStatCharacter("Governance", shownStats.governance, gameCharacterGovernanceIcon, statTopY + statRowH);
+        drawStatCharacter("Zeal", shownStats.zeal, gameCharacterZealIcon, statTopY + statRowH * 2.f);
+
+        //line between the 3 skills and influence
+        const float influenceLineY = statTopY + statRowH * 2.f + 22.f;
+        SDL_SetRenderDrawColor(renderer, 120, 120, 120, 255);
+        SDL_RenderLine(renderer, statLabelX, influenceLineY, statsRight, influenceLineY);
+
+        drawStatCharacter("Influence", shownStats.influence, hierarchyInfluenceIcon, influenceLineY + 24.f);
+
+        //big separator
+        SDL_FRect secondSeparatorLine = {statsRight + 16.f, characterDetailsTopArea.y, 4.f, characterDetailsTopArea.h};
+        SDL_SetRenderDrawColor(renderer, 120, 120, 120, 255);
+        SDL_RenderFillRect(renderer, &secondSeparatorLine);
+
+        //current wife next to 2nd separator
+
+        //wife trait
+
+
+        //Title plate
+        const float titlePlateW = 450.f;
+        const float titlePlateH = 40.f;
+        SDL_FRect titleFaction = {960.f - titlePlateW / 2.f,characterDetailsBackground.y - titlePlateH / 2.f,titlePlateW, titlePlateH};
+        SDL_SetRenderDrawColor(renderer, 20, 20, 20, 255);
+        SDL_RenderFillRect(renderer, &titleFaction);
+        SDL_SetRenderDrawColor(renderer, 140, 140, 140, 255);
+        SDL_RenderRect(renderer, &titleFaction);
+        drawTextCentered(gameFamilyHierarchyTitleText, GetSelectedCharacterName(), titleFaction, white);
 
         //3 areas effects summary, traits & items, followers()
         float cardMargin = 0.f;
