@@ -47,9 +47,16 @@ struct CharactersStats {
     bool bCharacterDead = false;
 };
 
+enum class LeaderAndNobleTraitsType{//in general
+    Experience, Heroic, Legendary, Personality, Sinful, Wise, Industrious, Noble
+};
+enum class LeaderAndNobleTraitsSpecificType{
+
+};
+
 struct LeaderAndNobleTraits{
-
-
+    const char* name;
+    const char* desc;
 };
 enum class WifeTraitType {
     MidWife, Strict, Loyal, Faithful, Unfaithful, Wise, Demanding, Wasteful,
@@ -109,5 +116,59 @@ inline const std::vector<WifeTraits>& GetWifeTraits() {
     };
     return database;
 }
+
+//Followers traits for the Leader and Noble
+enum FollowersTraitsType{
+    Champion, Scribe, Bard, Forager, Pillager,
+    Quartermaster, Priest, SiegeEngineer
+};
+
+struct FollowersTraits{
+    FollowersTraitsType type;
+    const char* name;
+    const char* desc;
+    //champion
+    int command = 0;
+    float commanderArmour = 0.f;//%
+    float commanderChargeBonus = 0.f;//%
+    int commanderMeleeSkill = 0;
+    //Scribe
+    int constructionTimeTB = 0;//(local province)
+    float incomeBonusAll = 0.f;//(local province)%
+    int governance = 0;
+    //Bard
+    int fame = 0;
+    float unitReplenishmentMultiplier = 0.f;//(commanded force or own armies in governed province)%
+    int zeal = 0;
+    int commanderMorale = 0;//(commanded army)
+    //Forager
+    bool bImmuneSnowAttrition;//(commanded force or own armies in govered province)
+    int foodProduction = 0;//(local province)
+    int foodProductionEnemyProvince = 0;//(local enemy province)
+    //Pillager
+    int supplies = 0;//(commanded force or own armies in govered province)
+    float incomeRaidingSacking = 0.f;//(commanded army)%
+    bool bStopForeignReplenishment;//(in province)
+    int enemySupplies = 0;//(local province)
+    int enemyMorale = 0;//(local province)
+    //Quartermaster
+    float campaignMovementRange = 0.f;//%
+    float upkeepCostUnits = 0.f;//% (commanded force or own armies in governed province)
+    float recruitmentCostUnits = 0.f;//% (commanded force or own armies in governed province)
+    //Priest
+    int factionAllegiance = 0;
+    float enemyCampaignMovementRange = 0.f;//%(local province)
+    bool bEnemyUnitAttrition;//(local province)
+    int loyalty = 0;
+    int publicOrderEnemy = 0;//(local enemy province)
+    //SiegeEngineer
+    float catapultsAmmunition = 0.f;//(commanded force)
+    float catapultsRange = 0.f;//(comanded force)
+    int siegeHoldoutTime = 0;//(local settlement)
+    int unitMoraleUnderSiege = 0;//(local settlement)
+    int enemySiegeHoldoutTime = 0;//(enemy in province)
+};
+
+
 
 #endif
