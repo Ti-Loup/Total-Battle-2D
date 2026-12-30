@@ -993,6 +993,11 @@ inline void GameApp::LoadTextures() {
             SDL_LogWarn(0, "failed to load texture knightFemaleOldVariant3CharacterPortraitTexture", SDL_GetError());
         }
         SDL_SetTextureScaleMode(knightFemaleOldVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        noKnightWifeTexture = IMG_LoadTexture(renderer, "assets/Characters/Knight/NoWifePortrait.png");
+        if (noKnightWifeTexture == nullptr){
+            SDL_LogWarn(0, "failed to load texture noKnightWifeTexture",SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(noKnightWifeTexture, SDL_SCALEMODE_NEAREST);
 
         // viking portraits
         vikingMaleVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/MaleVariant1Portrait.png");
@@ -1085,6 +1090,11 @@ inline void GameApp::LoadTextures() {
             SDL_LogWarn(0, "failed to load texture vikingFemaleOldVariant3CharacterPortraitTexture", SDL_GetError());
         }
         SDL_SetTextureScaleMode(vikingFemaleOldVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
+        noVikingWifeTexture = IMG_LoadTexture(renderer, "assets/Characters/Viking/NoWifePortrait.png");
+        if (noVikingWifeTexture == nullptr){
+            SDL_LogWarn(0, "failed to load texture noVikingWifeTexture",SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(noVikingWifeTexture, SDL_SCALEMODE_NEAREST);
 
         // samurai portraits
         samuraiMaleVariant1CharacterPortraitTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/MaleVariant1Portrait.png");
@@ -1178,6 +1188,11 @@ inline void GameApp::LoadTextures() {
         }
         SDL_SetTextureScaleMode(samuraiFemaleOldVariant3CharacterPortraitTexture, SDL_SCALEMODE_NEAREST);
 
+        noSamuraiWifeTexture = IMG_LoadTexture(renderer, "assets/Characters/Samurai/NoWifePortrait.png");
+        if (noSamuraiWifeTexture == nullptr){
+            SDL_LogWarn(0, "failed to load texture noSamuraiWifeTexture",SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(noSamuraiWifeTexture, SDL_SCALEMODE_NEAREST);
         //Under Minimap buttons UI
         gameEventMessagesButtonIconTexture = IMG_LoadTexture(renderer, "assets/EventMessagesButtonIcon.png");
         if (gameEventMessagesButtonIconTexture == nullptr){
@@ -3386,7 +3401,7 @@ inline void GameApp::DestroyTextures() {
         &knightFemaleVariant1CharacterPortraitTexture, &knightFemaleOldVariant1CharacterPortraitTexture,
         &knightFemaleVariant2CharacterPortraitTexture, &knightFemaleOldVariant2CharacterPortraitTexture,
         &knightFemaleVariant3CharacterPortraitTexture, &knightFemaleOldVariant3CharacterPortraitTexture,
-
+        &noKnightWifeTexture,
         // Viking portraits
         &vikingMaleVariant1CharacterPortraitTexture, &vikingMaleLeaderVariant1CharacterPortraitTexture,
         &vikingMaleOldVariant1CharacterPortraitTexture, &vikingMaleLeaderOldVariant1CharacterPortraitTexture,
@@ -3397,7 +3412,7 @@ inline void GameApp::DestroyTextures() {
         &vikingFemaleVariant1CharacterPortraitTexture, &vikingFemaleOldVariant1CharacterPortraitTexture,
         &vikingFemaleVariant2CharacterPortraitTexture, &vikingFemaleOldVariant2CharacterPortraitTexture,
         &vikingFemaleVariant3CharacterPortraitTexture, &vikingFemaleOldVariant3CharacterPortraitTexture,
-
+        &noVikingWifeTexture,
         // Samurai portraits
         &samuraiMaleVariant1CharacterPortraitTexture, &samuraiMaleLeaderVariant1CharacterPortraitTexture,
         &samuraiMaleOldVariant1CharacterPortraitTexture, &samuraiMaleLeaderOldVariant1CharacterPortraitTexture,
@@ -3408,6 +3423,7 @@ inline void GameApp::DestroyTextures() {
         &samuraiFemaleVariant1CharacterPortraitTexture, &samuraiFemaleOldVariant1CharacterPortraitTexture,
         &samuraiFemaleVariant2CharacterPortraitTexture, &samuraiFemaleOldVariant2CharacterPortraitTexture,
         &samuraiFemaleVariant3CharacterPortraitTexture, &samuraiFemaleOldVariant3CharacterPortraitTexture,
+        &noSamuraiWifeTexture,
         //Wife traits icons
         &wifeTraitMidWifeIconTexture, &wifeTraitStrictIconTexture, &wifeTraitLoyalIconTexture,
         &wifeTraitFaithfulIconTexture, &wifeTraitUnfaithfulIconTexture, &wifeTraitWiseIconTexture,

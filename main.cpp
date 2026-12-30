@@ -840,6 +840,7 @@ public:
     SDL_Texture *knightFemaleOldVariant2CharacterPortraitTexture = nullptr;
     SDL_Texture *knightFemaleVariant3CharacterPortraitTexture = nullptr;
     SDL_Texture *knightFemaleOldVariant3CharacterPortraitTexture = nullptr;
+    SDL_Texture *noKnightWifeTexture = nullptr;
 //Viking
     SDL_Texture *vikingMaleVariant1CharacterPortraitTexture = nullptr;
     SDL_Texture *vikingMaleLeaderVariant1CharacterPortraitTexture = nullptr;//if variant 1 is king
@@ -859,6 +860,8 @@ public:
     SDL_Texture *vikingFemaleOldVariant2CharacterPortraitTexture = nullptr;
     SDL_Texture *vikingFemaleVariant3CharacterPortraitTexture = nullptr;
     SDL_Texture *vikingFemaleOldVariant3CharacterPortraitTexture = nullptr;
+    SDL_Texture *noVikingWifeTexture = nullptr;
+
 //Samurai
     SDL_Texture *samuraiMaleVariant1CharacterPortraitTexture = nullptr;
     SDL_Texture *samuraiMaleLeaderVariant1CharacterPortraitTexture = nullptr;//if variant 1 is king
@@ -878,6 +881,8 @@ public:
     SDL_Texture *samuraiFemaleOldVariant2CharacterPortraitTexture = nullptr;
     SDL_Texture *samuraiFemaleVariant3CharacterPortraitTexture = nullptr;
     SDL_Texture *samuraiFemaleOldVariant3CharacterPortraitTexture = nullptr;
+    SDL_Texture *noSamuraiWifeTexture = nullptr;
+
 
     //mouse icons
     SDL_Texture *hierarchyAssassinationMouseIcon = nullptr;
@@ -947,6 +952,7 @@ public:
     SDL_Texture *wifeTraitAmbitiousIconTexture = nullptr;//+3 public order(governor), +2 to Usurper allegiance(local region), Minor diplomatic penalty towards all other factions
     SDL_Texture *wifeTraitOrganisedIconTexture = nullptr;//+5 supplies(husband when commanding), +1 Siege holdout time
     SDL_Texture *wifeTraitBrutalIconTexture = nullptr;//-3 public order, +1 Command, -1 loyalty
+
     //characters has abilities that can be deblock
 
 
@@ -12309,47 +12315,56 @@ private:
 
     //Portrait of a random wife when ask for marriage
     SDL_Texture *GetWifePortraitTexture(int variant = -1, int age = -1) {
-    if (variant == -1) variant = wifeVariantTextureIndex;
-    if (variant < 1) return nullptr;
-    if (age < 0) age = GetWifeAge();
-    const int i = std::clamp(variant, 1, 3) - 1;
+        if (variant == -1) variant = wifeVariantTextureIndex;
+        if (variant < 1) return nullptr;
+        if (age < 0) age = GetWifeAge();
+        const int i = std::clamp(variant, 1, 3) - 1;
 
-    SDL_Texture* youngWifeVariants[3] = {nullptr, nullptr, nullptr};
-    SDL_Texture* oldWifeVariants[3]   = {nullptr, nullptr, nullptr};
+        SDL_Texture *youngWifeVariants[3] = {nullptr, nullptr, nullptr};
+        SDL_Texture *oldWifeVariants[3] = {nullptr, nullptr, nullptr};
 
-    switch (player.faction) {
-        case FactionZone::Knight:
-            youngWifeVariants[0] = knightFemaleVariant1CharacterPortraitTexture;
-            youngWifeVariants[1] = knightFemaleVariant2CharacterPortraitTexture;
-            youngWifeVariants[2] = knightFemaleVariant3CharacterPortraitTexture;
-            oldWifeVariants[0] = knightFemaleOldVariant1CharacterPortraitTexture;
-            oldWifeVariants[1] = knightFemaleOldVariant2CharacterPortraitTexture;
-            oldWifeVariants[2] = knightFemaleOldVariant3CharacterPortraitTexture;
-            break;
-        case FactionZone::Viking:
-            youngWifeVariants[0] = vikingFemaleVariant1CharacterPortraitTexture;
-            youngWifeVariants[1] = vikingFemaleVariant2CharacterPortraitTexture;
-            youngWifeVariants[2] = vikingFemaleVariant3CharacterPortraitTexture;
-            oldWifeVariants[0] = vikingFemaleOldVariant1CharacterPortraitTexture;
-            oldWifeVariants[1] = vikingFemaleOldVariant2CharacterPortraitTexture;
-            oldWifeVariants[2] = vikingFemaleOldVariant3CharacterPortraitTexture;
-            break;
-        case FactionZone::Samurai:
-            youngWifeVariants[0] = samuraiFemaleVariant1CharacterPortraitTexture;
-            youngWifeVariants[1] = samuraiFemaleVariant2CharacterPortraitTexture;
-            youngWifeVariants[2] = samuraiFemaleVariant3CharacterPortraitTexture;
-            oldWifeVariants[0] = samuraiFemaleOldVariant1CharacterPortraitTexture;
-            oldWifeVariants[1] = samuraiFemaleOldVariant2CharacterPortraitTexture;
-            oldWifeVariants[2] = samuraiFemaleOldVariant3CharacterPortraitTexture;
-            break;
-        default: break;
+        switch (player.faction) {
+            case FactionZone::Knight:
+                youngWifeVariants[0] = knightFemaleVariant1CharacterPortraitTexture;
+                youngWifeVariants[1] = knightFemaleVariant2CharacterPortraitTexture;
+                youngWifeVariants[2] = knightFemaleVariant3CharacterPortraitTexture;
+                oldWifeVariants[0] = knightFemaleOldVariant1CharacterPortraitTexture;
+                oldWifeVariants[1] = knightFemaleOldVariant2CharacterPortraitTexture;
+                oldWifeVariants[2] = knightFemaleOldVariant3CharacterPortraitTexture;
+                break;
+            case FactionZone::Viking:
+                youngWifeVariants[0] = vikingFemaleVariant1CharacterPortraitTexture;
+                youngWifeVariants[1] = vikingFemaleVariant2CharacterPortraitTexture;
+                youngWifeVariants[2] = vikingFemaleVariant3CharacterPortraitTexture;
+                oldWifeVariants[0] = vikingFemaleOldVariant1CharacterPortraitTexture;
+                oldWifeVariants[1] = vikingFemaleOldVariant2CharacterPortraitTexture;
+                oldWifeVariants[2] = vikingFemaleOldVariant3CharacterPortraitTexture;
+                break;
+            case FactionZone::Samurai:
+                youngWifeVariants[0] = samuraiFemaleVariant1CharacterPortraitTexture;
+                youngWifeVariants[1] = samuraiFemaleVariant2CharacterPortraitTexture;
+                youngWifeVariants[2] = samuraiFemaleVariant3CharacterPortraitTexture;
+                oldWifeVariants[0] = samuraiFemaleOldVariant1CharacterPortraitTexture;
+                oldWifeVariants[1] = samuraiFemaleOldVariant2CharacterPortraitTexture;
+                oldWifeVariants[2] = samuraiFemaleOldVariant3CharacterPortraitTexture;
+                break;
+            default: break;
+        }
+
+        const bool bOld = GetAgeStage(age) == AgeStage::OldAdult;
+        SDL_Texture *texture = bOld ? oldWifeVariants[i] : youngWifeVariants[i];
+        if (!texture) texture = youngWifeVariants[0]; //first young variant of the same faction
+        return texture ? texture : knightFemaleVariant1CharacterPortraitTexture;
     }
 
-    const bool bOld = GetAgeStage(age) == AgeStage::OldAdult;
-    SDL_Texture* texture = bOld ? oldWifeVariants[i] : youngWifeVariants[i];
-    if (!texture) texture = youngWifeVariants[0];//first young variant of the same faction
-    return texture ? texture : knightFemaleVariant1CharacterPortraitTexture;
-}
+    SDL_Texture *GetNoWifeTexture() {
+        switch (player.faction) {
+            case FactionZone::Knight: return noKnightWifeTexture;
+            case FactionZone::Viking: return noVikingWifeTexture;
+            case FactionZone::Samurai: return noSamuraiWifeTexture;
+            default: return nullptr;
+        }
+    }
 
     //Portrait of the baby
     SDL_Texture *GetBabyPortraitTexture() {
@@ -13450,8 +13465,94 @@ private:
         SDL_RenderFillRect(renderer, &secondSeparatorLine);
 
         //current wife next to 2nd separator
+        int spouseVariant = wifeVariantTextureIndex;
+        int spouseTrait = wifeTraitVariantIndex;
+        std::string spouseName = wifeName;
+        int spouseAge = 0;
+        bool bSpouseDead = wifeStats.bCharacterDead;
+
+        if (selectedFamilyCharacter == FamilyHierarchyUIType::BabyChild) {
+            FamilyChild &noble = baby[selectedBabyIndex];
+            spouseVariant = noble.spouseVariant;
+            spouseTrait = noble.spouseTraitVariant;
+            spouseName = noble.spouseName;
+            bSpouseDead = noble.spouseStats.bCharacterDead;
+            if (spouseVariant >= 1) spouseAge = GetSpouseAge(noble);
+        } else if (spouseVariant >= 1) {
+            spouseAge = GetWifeAge();
+        }
+        const bool bHasWife = spouseVariant >= 1;
+
+        //portrait
+        SDL_FRect spouseRect = {secondSeparatorLine.x + 18.f, portraitRect.y, portraitW, portraitH};
+        SDL_Texture *spouseTexture = bHasWife ? DeadPortraitFor(GetWifePortraitTexture(spouseVariant, spouseAge), bSpouseDead) : GetNoWifeTexture();
+        SDL_SetRenderDrawColor(renderer, 45, 45, 45, 255);
+        SDL_RenderFillRect(renderer, &spouseRect);
+        if (spouseTexture) SDL_RenderTexture(renderer, spouseTexture, nullptr, &spouseRect);
+        SDL_SetRenderDrawColor(renderer, 140, 140, 140, 255);
+        SDL_RenderRect(renderer, &spouseRect);
+
+        //name + age
+        const float spouseInfoX = spouseRect.x + spouseRect.w + 14.f;
+        drawLeftText("Wife", spouseInfoX, spouseRect.y + 12.f);
+        drawLeftText(bHasWife ? spouseName : "None", spouseInfoX, spouseRect.y + 40.f);
+        if (bHasWife) {
+            SDL_FRect spouseAgeIcon = {spouseInfoX, spouseRect.y + 60.f, 20.f, 20.f};
+            SDL_RenderTexture(renderer, gameTurnAmountTexture, nullptr, &spouseAgeIcon);
+            drawLeftText(std::to_string(spouseAge), spouseAgeIcon.x + 28.f, spouseAgeIcon.y + 10.f);
+        }
 
         //wife trait
+        SDL_FRect traitIconRect = {0.f, 0.f, 0.f, 0.f};
+        const auto &traits = GetWifeTraits();
+        if (bHasWife && spouseTrait >= 1 && spouseTrait <= (int) traits.size()) {
+            const WifeTraits &trait = traits[spouseTrait - 1];
+            const float traitX = spouseRect.x + 270.f;
+
+            SDL_SetRenderDrawColor(renderer, 120, 120, 120, 255);
+            SDL_RenderLine(renderer, traitX - 14.f, spouseRect.y, traitX - 14.f, spouseRect.y + spouseRect.h);
+
+            traitIconRect = {traitX, spouseRect.y, 50.f, 50.f};
+            if (SDL_Texture *icon = GetWifeTraitIconFromVariant(spouseTrait))
+                SDL_RenderTexture(renderer, icon, nullptr, &traitIconRect);
+            drawLeftText(trait.name, traitX + 60.f, spouseRect.y + 12.f);
+
+            //small icon + value
+            float chipX = traitX + 60.f;
+            float chipY = spouseRect.y + 32.f;
+            const float chipRight = characterDetailsTopArea.x + characterDetailsTopArea.w - 10.f;
+            auto wifeTraitRender = [&](SDL_Texture *icon, float value, bool bPercent) {
+                if (value == 0.f) return;
+                std::string str = (value > 0.f ? "+" : "") + std::to_string((int) std::round(value));
+                if (bPercent) str += "%";
+                if (chipX + 80.f > chipRight) {
+                    chipX = traitX + 60.f;
+                    chipY += 26.f;
+                }
+                SDL_FRect r = {chipX, chipY, 20.f, 20.f};
+                if (icon) SDL_RenderTexture(renderer, icon, nullptr, &r);
+                drawLeftText(str, chipX + 24.f, chipY + 10.f);
+                chipX += 80.f;
+            };
+
+            wifeTraitRender(trait.publicOrderModifier >= 0 ? gamePublicOrderPositifTexture : gamePublicOrderNegatifTexture,(float) trait.publicOrderModifier, false);
+            wifeTraitRender(gamePopulationGrowth, (trait.pregnantChance - 1.f) * 100.f, true);
+            wifeTraitRender(gamePopulationGrowth, (trait.illegitimateChance - 1.f) * 100.f, true);
+            wifeTraitRender(hierarchyInfluenceIcon, (float) trait.influenceBonus, false);
+            wifeTraitRender(hierarchyLoyaltyIcon, (float) trait.loyaltyBonus, false);
+            wifeTraitRender(gameCharacterCommandIcon, (float) trait.commandBonus, false);
+            wifeTraitRender(gameCharacterGovernanceIcon, (float) trait.governanceBonus, false);
+            wifeTraitRender(gameCharacterZealIcon, (float) trait.zealBonus, false);
+            wifeTraitRender(gameFactionAllegianceIcon, (float) trait.factionAllegiance, false);
+            wifeTraitRender(gameUsurperAllegianceIcon, (float) trait.usurperAllegiance, false);
+            wifeTraitRender(friendshipDiplomacyIconTexture, (float) trait.diplomacyModifier, false);
+            wifeTraitRender(gameCorruptionIcon, trait.corruptionModifier * 100.f, true);
+            wifeTraitRender(gameCoinMoneyTexture, trait.incomeModifier * 100.f, true);
+            wifeTraitRender(gameCoinMoneyTexture, trait.commerceIncomeModifier * 100.f, true);
+            wifeTraitRender(gameResearchRateIcon, trait.researchRateModifier * 100.f, true);
+            wifeTraitRender(gameGoodsStorageUiIcon, (float) trait.suppliesBonus, false);
+            wifeTraitRender(gameSiegeHoldoutBonusIcon, (float) trait.siegeHoldoutBonus, false);
+        }
 
 
         //Title plate
