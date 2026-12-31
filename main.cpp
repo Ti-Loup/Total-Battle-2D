@@ -1216,12 +1216,14 @@ public:
     }
     CharactersStats leaderStats;
     CharactersStats wifeStats;
+    CharacterFollowers leaderFollowers;
     std::string leaderName = "Leader";
     int rulerIndex = -1;//to get the heir texture if become leader
 
     //Leader base stats
     void LeaderBaseStats() {
         leaderStats = CharactersStats();
+        leaderFollowers = CharacterFollowers();
         switch (player.faction) {
             case FactionZone::Knight: leaderStats.spawnAge = 29; leaderStats.influence = 10; leaderStats.command = 3; leaderStats.governance = 5; leaderStats.zeal = 4;
                 break;
@@ -11499,6 +11501,7 @@ public:
         bool bIsBastard = false;
         bool bIsAdopted = false;
         CharactersStats stats;
+        CharacterFollowers followers;
         int noblePortraitVariant = 1; //(1 to 3)
         //once adult they can have a wife and babies
         //BABY ONCE NOBLE
@@ -13709,6 +13712,236 @@ private:
 
         drawButton(characterDetailsAcceptButton, gameMakeDealTexture, "Accept");
         drawButton(characterDetailsCloseButton, gameQuitDealTexture, "Quit");
+        { //FOLLOWERS
+            const CharacterFollowers& followers = (selectedFamilyCharacter == FamilyHierarchyUIType::BabyChild) ? baby[selectedBabyIndex].followers : leaderFollowers;
+
+            //same order as enum FollowersTraitsType
+            SDL_Texture* followerIcons[kFollowerTypeCount] = {
+                hierarchyFollowerChampionIcon, hierarchyFollowerScribeIcon, hierarchyFollowerBardIcon,
+                hierarchyFollowerForagerIcon, hierarchyFollowerPillagerIcon, hierarchyFollowerQuartermasterIcon,
+                hierarchyFollowerPriestIcon, hierarchyFollowerSiegeEngineerIcon
+            };
+
+            struct Effect { SDL_Texture* icon; std::string value; std::string text; };
+
+            //turns the non-zero fields of a trait into rows (nullptr icon = blue  dot)
+            auto buildEffects = [&](const FollowersTraits& followersTrait) {
+                std::vector<Effect> effects;
+                auto add = [&](SDL_Texture* icon, int v, const char* text, const char* suffix = "") {
+                    if (v == 0) return;
+                    const std::string value = (v > 0 ? "+" : "") + std::to_string(v) + suffix;
+                    effects.push_back({icon, value, value + " " + text});
+                };
+                //multipliers: 1.10f = +10%, -1.10f = -10%, 0 = unused
+                auto addPct = [&](SDL_Texture* icon, float m, const char* text) {
+                    if (m == 0.f) return;
+                    const int pct = (int)std::round((std::fabs(m) - 1.f) * 100.f);
+                    add(icon, m < 0.f ? -pct : pct, text, "%");
+                };
+                auto addFlag = [&](SDL_Texture* icon, bool on, const char* text) {
+                    if (on) effects.push_back({icon, "", text});
+                };
+
+                //Champion
+                add(gameCharacterCommandIcon, followersTrait.command, "Command");
+                addPct(nullptr, followersTrait.commanderArmour, "Armour for the commander's unit (commanded army)");
+                addPct(nullptr, followersTrait.commanderChargeBonus, "Charge bonus for the commander's unit (commanded army)");
+                add(nullptr, followersTrait.commanderMeleeSkill, "Melee skill for the commander's unit (commanded army)");
+                //Scribe
+                add(gameTurnAmountTexture, followersTrait.constructionTimeTB, "Construction time (local province)");
+                addPct(gameCoinMoneyTexture, followersTrait.incomeBonusAll, "Income from all sources (local province)");
+                add(gameCharacterGovernanceIcon, followersTrait.governance, "Governance");
+                //Bard
+                add(hierarchyInfluenceIcon, followersTrait.fame, "Fame");
+                addPct(gamePopulationGrowth, followersTrait.unitReplenishmentMultiplier, "Unit replenishment (commanded force or own armies in governed province)");
+                add(gameCharacterZealIcon, followersTrait.zeal, "Zeal");
+                add(nullptr, followersTrait.commanderMorale, "Morale (commanded army)");
+                //Forager
+                addFlag(nullptr, followersTrait.bImmuneSnowAttrition, "Immune to snow attrition (commanded force or own armies in governed province)");
+                add(gameFoodIconUi, followersTrait.foodProduction, "Food production (local province)");
+                add(gameFoodIconUi, followersTrait.foodProductionEnemyProvince, "Food production (local enemy province)");
+                //Pillager
+                add(gameGoodsStorageUiIcon, followersTrait.supplies, "Supplies (commanded force or own armies in governed province)");
+                addPct(gameCoinMoneyTexture, followersTrait.incomeRaidingSacking, "Income from raiding and sacking (commanded army)");
+                addFlag(nullptr, followersTrait.bStopForeignReplenishment, "Stops foreign replenishment (in province)");
+                add(gameGoodsStorageUiIcon, followersTrait.enemySupplies, "Enemy supplies (local province)");
+                add(nullptr, followersTrait.enemyMorale, "Enemy morale (local province)");
+                //Quartermaster
+                addPct(nullptr, followersTrait.campaignMovementRange, "Campaign movement range");
+                addPct(gameCoinMoneyTexture, followersTrait.upkeepCostUnits, "Unit upkeep (commanded force or own armies in governed province)");
+                addPct(gameCoinMoneyTexture, followersTrait.recruitmentCostUnits, "Recruitment cost (commanded force or own armies in governed province)");
+                //Priest
+                add(gameFactionAllegianceIcon, followersTrait.factionAllegiance, "Faction allegiance");
+                addPct(nullptr, followersTrait.enemyCampaignMovementRange, "Enemy campaign movement range (local province)");
+                addFlag(nullptr, followersTrait.bEnemyUnitAttrition, "Enemy units suffer attrition (local province)");
+                add(hierarchyLoyaltyIcon, followersTrait.loyalty, "Loyalty");
+                add(gamePublicOrderNegatifTexture, followersTrait.publicOrderEnemy, "Public order (local enemy province)");
+                //Siege Engineer
+                addPct(nullptr, followersTrait.catapultsAmmunition, "Catapult ammunition (commanded force)");
+                addPct(nullptr, followersTrait.catapultsRange, "Catapult range (commanded force)");
+                add(gameSiegeHoldoutBonusIcon, followersTrait.siegeHoldoutTime, "Siege holdout time (local settlement)");
+                add(nullptr, followersTrait.unitMoraleUnderSiege, "Unit morale under siege (local settlement)");
+                add(gameSiegeHoldoutBonusIcon, followersTrait.enemySiegeHoldoutTime, "Enemy siege holdout time (enemy in province)");
+                return effects;
+            };
+
+            auto drawEffectIcon = [&](SDL_Texture* icon, const SDL_FRect& r) {
+                if (icon) { SDL_RenderTexture(renderer, icon, nullptr, &r); return; }
+                SDL_SetRenderDrawColor(renderer, 40, 110, 170, 255);
+                RenderCircle(r.x + r.w / 2.f, r.y + r.h / 2.f, r.w / 3.f);
+            };
+
+            //LIST
+            const float followerCardX = characterDetailsTopArea.x + cardMargin + 2.f * (cardW + cardGap);
+            const float listTop = cardsTopY + 44.f; //under the "Followers" title bar
+            const float followerRowH = (cardH - 48.f) / kFollowerTypeCount;
+            const float iconBox = followerRowH - 8.f;
+            const SDL_FPoint mousePt = {logicX, logicY};
+            const FollowersTraits* hoveredTrait = nullptr;
+
+            for (int i = 0; i < kFollowerTypeCount; i++) {
+                const FollowersTraitsType type = (FollowersTraitsType)i;
+                const int level = std::clamp(followers.levels[i], 0, 5);
+                const FollowersTraits* info = FindFollowerTrait(type, std::max(level, 1));
+                if (!info) continue;
+                const float rowY = listTop + i * followerRowH;
+
+                //portrait, grey while not owned
+                SDL_FRect iconRect = {followerCardX + 10.f, rowY + 4.f, iconBox, iconBox};
+                SDL_SetRenderDrawColor(renderer, 45, 45, 45, 255);
+                SDL_RenderFillRect(renderer, &iconRect);
+                SDL_Texture* portraitTex = level > 0 ? followerIcons[i] : GetGrayscaleTexture(followerIcons[i]);
+                if (portraitTex) SDL_RenderTexture(renderer, portraitTex, nullptr, &iconRect);
+                SDL_SetRenderDrawColor(renderer, 140, 140, 140, 255);
+                SDL_RenderRect(renderer, &iconRect);
+
+                const float textX = iconRect.x + iconRect.w + 12.f;
+                drawLeftText(info->name, textX, rowY + 18.f);
+
+                //current bonuses under the name
+                if (level > 0) {
+                    float chipX = textX;
+                    const float chipY = rowY + followerRowH - 26.f;
+                    for (const Effect& e : buildEffects(*info)) {
+                        if (e.value.empty()) continue;
+                        SDL_FRect r = {chipX, chipY, 18.f, 18.f};
+                        drawEffectIcon(e.icon, r);
+                        TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, 0);
+                        TTF_SetTextString(gameFamilyHierarchyDescText, e.value.c_str(), 0);
+                        TTF_SetTextColor(gameFamilyHierarchyDescText, 235, 230, 210, 255);
+                        int w = 0, h = 0;
+                        TTF_GetTextSize(gameFamilyHierarchyDescText, &w, &h);
+                        TTF_DrawRendererText(gameFamilyHierarchyDescText, chipX + 21.f, chipY + (18.f - h) / 2.f);
+                        chipX += 31.f + w;
+                    }
+                }
+
+                //hover portrait/name -> current level (level 1 if not owned)
+                SDL_FRect nameArea = {iconRect.x, rowY, 230.f, followerRowH};
+                if (SDL_PointInRectFloat(&mousePt, &nameArea)) hoveredTrait = info;
+
+                //5 level diamonds, hover one it shows that level bonuses
+                const float dW = 12.f, dH = 16.f, dGap = 34.f;
+                const float diamondY = rowY + 18.f;
+                for (int lv = 1; lv <= 5; lv++) {
+                    const float cx = followerCardX + cardW - 22.f - (5 - lv) * dGap;
+                    SDL_FRect hit = {cx - dGap / 2.f, diamondY - dH, dGap, dH * 2.f};
+                    const bool bHovered = SDL_PointInRectFloat(&mousePt, &hit);
+
+                    if (lv <= level) SDL_SetRenderDrawColor(renderer, 220, 180, 40, 255);
+                    else SDL_SetRenderDrawColor(renderer, 35, 35, 35, 255);
+                    for (float dy = -dH; dy <= dH; dy += 1.f) {
+                        const float half = dW * (1.f - std::fabs(dy) / dH);
+                        SDL_RenderLine(renderer, cx - half, diamondY + dy, cx + half, diamondY + dy);
+                    }
+                    const Uint8 edge = bHovered ? 240 : 120;
+                    SDL_SetRenderDrawColor(renderer, edge, edge, edge, 255);
+                    const SDL_FPoint pts[5] = {{cx, diamondY - dH}, {cx + dW, diamondY}, {cx, diamondY + dH},
+                                               {cx - dW, diamondY}, {cx, diamondY - dH}};
+                    SDL_RenderLines(renderer, pts, 5);
+
+                    if (bHovered) hoveredTrait = FindFollowerTrait(type, lv);
+                }
+            }
+
+            //TOOLTIP
+            if (hoveredTrait) {
+                const std::vector<Effect> effects = buildEffects(*hoveredTrait);
+                const float tipW = 430.f, pad = 14.f, effectIconSize = 22.f;
+                const float effectTextW = tipW - pad * 2.f - effectIconSize - 10.f;
+
+                //measure the italic description
+                TTF_SetFontStyle(gameFamilyHierarchyDescFont, TTF_STYLE_ITALIC);
+                TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, (int)(tipW - pad * 2.f));
+                TTF_SetTextString(gameFamilyHierarchyDescText, hoveredTrait->desc, 0);
+                int descW = 0, descH = 0;
+                TTF_GetTextSize(gameFamilyHierarchyDescText, &descW, &descH);
+                TTF_SetFontStyle(gameFamilyHierarchyDescFont, TTF_STYLE_NORMAL);
+
+                //measure every effect row
+                std::vector<float> rowHeights;
+                float effectsH = 0.f;
+                TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, (int)effectTextW);
+                for (const Effect& e : effects) {
+                    TTF_SetTextString(gameFamilyHierarchyDescText, e.text.c_str(), 0);
+                    int w = 0, h = 0;
+                    TTF_GetTextSize(gameFamilyHierarchyDescText, &w, &h);
+                    rowHeights.push_back(std::max((float)h, effectIconSize) + 10.f);
+                    effectsH += rowHeights.back();
+                }
+
+                const float tipH = 46.f + descH + 12.f + 40.f + effectsH + 6.f;
+                const float tipX = std::clamp(logicX - tipW + 20.f, 5.f, 1915.f - tipW);
+                float tipY = logicY + 22.f;
+                if (tipY + tipH > 1075.f) tipY = logicY - tipH - 12.f;
+                tipY = std::max(tipY, 5.f);
+
+                SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+                SDL_FRect tipBg = {tipX, tipY, tipW, tipH};
+                SDL_SetRenderDrawColor(renderer, 12, 10, 8, 245);
+                SDL_RenderFillRect(renderer, &tipBg);
+                SDL_SetRenderDrawColor(renderer, 110, 110, 110, 255);
+                SDL_RenderRect(renderer, &tipBg);
+
+                auto divider = [&](float y) {
+                    const float l = tipX + pad, rt = tipX + tipW - pad;
+                    SDL_SetRenderDrawColor(renderer, 120, 120, 120, 255);
+                    SDL_RenderLine(renderer, l, y, rt, y);
+                    SDL_RenderLine(renderer, l, y, l + 5.f, y - 3.f);
+                    SDL_RenderLine(renderer, l, y, l + 5.f, y + 3.f);
+                    SDL_RenderLine(renderer, rt, y, rt - 5.f, y - 3.f);
+                    SDL_RenderLine(renderer, rt, y, rt - 5.f, y + 3.f);
+                };
+
+                drawTextCentered(gameFamilyHierarchySousTitleText, hoveredTrait->name, {tipX, tipY, tipW, 36.f}, white);
+                divider(tipY + 36.f);
+
+                float lineY = tipY + 46.f;
+                TTF_SetFontStyle(gameFamilyHierarchyDescFont, TTF_STYLE_ITALIC);
+                TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, (int)(tipW - pad * 2.f));
+                TTF_SetTextString(gameFamilyHierarchyDescText, hoveredTrait->desc, 0);
+                TTF_SetTextColor(gameFamilyHierarchyDescText, 232, 215, 150, 255);
+                TTF_DrawRendererText(gameFamilyHierarchyDescText, tipX + pad, lineY);
+                TTF_SetFontStyle(gameFamilyHierarchyDescFont, TTF_STYLE_NORMAL);
+                lineY += descH + 12.f;
+
+                const std::string levelStr = "Level " + std::to_string(hoveredTrait->level);
+                drawTextCentered(gameFamilyHierarchySousTitleText, levelStr.c_str(), {tipX, lineY, tipW, 26.f}, white);
+                divider(lineY + 30.f);
+                lineY += 40.f;
+
+                TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, (int)effectTextW);
+                for (int i = 0; i < (int)effects.size(); i++) {
+                    SDL_FRect r = {tipX + pad, lineY + 2.f, effectIconSize, effectIconSize};
+                    drawEffectIcon(effects[i].icon, r);
+                    TTF_SetTextString(gameFamilyHierarchyDescText, effects[i].text.c_str(), 0);
+                    TTF_SetTextColor(gameFamilyHierarchyDescText, 235, 230, 210, 255);
+                    TTF_DrawRendererText(gameFamilyHierarchyDescText, r.x + effectIconSize + 10.f, lineY + 3.f);
+                    lineY += rowHeights[i];
+                }
+                TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, 0); //shared text, reset
+            }
+        }
     }
 
     //Reset button only reset the camera position. no need a fonction for that
