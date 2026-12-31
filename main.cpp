@@ -1212,15 +1212,13 @@ public:
 
     //to get the leaders name
     const char* GetLeaderName() {
-        switch (player.faction) {
-            case FactionZone::Knight: return "KingIdea1";
-            case FactionZone::Viking: return "JarlIdea1";
-            case FactionZone::Samurai: return "daimyoIdea1";
-            default: return "Leader";
-        }
+        return leaderName.c_str();
     }
     CharactersStats leaderStats;
     CharactersStats wifeStats;
+    std::string leaderName = "Leader";
+    int rulerIndex = -1;//to get the heir texture if become leader
+
     //Leader base stats
     void LeaderBaseStats() {
         leaderStats = CharactersStats();
@@ -1236,6 +1234,13 @@ public:
         leaderStats.characterLevel = 1;
         leaderStats.spawnTurn = currentTurn;
         leaderStats.RefreshAge(currentTurn);
+        rulerIndex = -1;
+        switch (player.faction) {
+            case FactionZone::Knight: leaderName = "KingIdea1"; break;
+            case FactionZone::Viking: leaderName = "JarlIdea1"; break;
+            case FactionZone::Samurai: leaderName = "daimyoIdea1"; break;
+            default: break;
+        }
     }
     int GetLeaderAge() {
         leaderStats.RefreshAge(currentTurn);
@@ -9148,6 +9153,7 @@ private:
             }
         };
         auto getLeaderPortrait = [&](FactionZone faction_zone) ->SDL_Texture* {//placeholder
+            if (faction_zone == player.faction) return GetRulerPortraitTexture();//for the heir
             switch (faction_zone) {
                 case FactionZone::Knight: return kingKnightStartYoungPortraitTexture;
                 case FactionZone::Viking: return jarlVikingStartYoungPortraitTexture;
@@ -11675,6 +11681,7 @@ public:
     }
     //fonction to call RollWifeVariant if true
     bool TryArrangeMarriage(int target = -1) {
+        if (target < 0 && leaderStats.bCharacterDead) return false;
         if (HasSpouse(target)) return false;
         if (!bCanPurchaseWifeAmount()) return false;
         marriageTargetIndex = target;
@@ -12176,24 +12183,67 @@ public:
         characterStats.bCharacterDead = true;
         return true;
     }
+      // Declared heir, then the ruler's legitimate sons (oldest), then any other male
+    //so if no heir the older gets it anyway
+    int FindSuccessorIndex() {
+        int best = -1, bestScore = -1;
+        for (int i = 0; i < (int)baby.size(); i++) {
+            FamilyChild& c = baby[i];
+            if (i == rulerIndex || !c.bMale || c.stats.bCharacterDead) continue;
+            int score = GetChildAge(c);
+            if (!c.bIsBastard) score += 1000;
+            if (c.parentIndex == rulerIndex) score += 2000;
+            if (c.bIsHeir) score += 10000;
+            if (score > bestScore) { bestScore = score; best = i; }
+        }
+        return best;
+    }
+
+    // Only changes WHO rules. Nothing is moved or removed.
+    void ProcessSuccession() {
+        int next = FindSuccessorIndex();
+
+        // no man left a cousin is adopted into the first row
+        //In Future Adopte new character instead of a random cousin comming
+        if (next < 0) {
+            FamilyChild cousin;
+            cousin.bIsAdopted = true;
+            cousin.babyName = GenerateName(player.faction, true, false);
+            cousin.noblePortraitVariant = 1 + (int)SDL_rand(3);
+            cousin.stats.spawnAge = 20 + (int)SDL_rand(21);
+            cousin.stats.spawnTurn = currentTurn;
+            cousin.stats.command = 1 + (int)SDL_rand(6);
+            cousin.stats.governance = 1 + (int)SDL_rand(6);
+            cousin.stats.zeal = 1 + (int)SDL_rand(6);
+            cousin.stats.RefreshAge(currentTurn);
+            baby.push_back(cousin);
+            next = (int)baby.size() - 1;
+        }
+
+
+        for (FamilyChild& child : baby) child.bIsHeir = false;
+        rulerIndex = next;
+        if (baby[next].stats.influence <= 0) baby[next].stats.influence = 1 + (int)SDL_rand(5);
+        heirConfirmIndex = -1;
+        SDL_Log("%s takes the throne", baby[next].babyName.c_str());
+    }
+
     //called each turn
     void ProcessCharacterDieChance() {
-        if (RollDeathOfOldAge(leaderStats)) {
-            SDL_Log("%s died", GetLeaderName()); // TODO: succession
-        }
-        if (HasAlreadyWife() && RollDeathOfOldAge(wifeStats)) {
-            SDL_Log("%s died", wifeName.c_str());
-        }
+        if (RollDeathOfOldAge(leaderStats)) SDL_Log("%s died", GetLeaderName());
+        if (HasAlreadyWife() && RollDeathOfOldAge(wifeStats)) SDL_Log("%s died", wifeName.c_str());
         for (int i = 0; i < (int)baby.size(); i++) {
-            if (RollDeathOfOldAge(baby[i].stats))
-                SDL_Log("%s died", baby[i].babyName.c_str());
-            if (HasSpouse(i) && RollDeathOfOldAge(baby[i].spouseStats)) {
+            if (RollDeathOfOldAge(baby[i].stats)) SDL_Log("%s died", baby[i].babyName.c_str());
+            if (HasSpouse(i) && RollDeathOfOldAge(baby[i].spouseStats))
                 SDL_Log("%s died", baby[i].spouseName.c_str());
-            }
         }
+        const bool bRulerDead = rulerIndex < 0 ? leaderStats.bCharacterDead
+                                               : baby[rulerIndex].stats.bCharacterDead;
+        if (bRulerDead) ProcessSuccession();
     }
-      void RenderHeirConfirmPopup() {
-        if (!bFamilyHierarchyInfoPopup || heirConfirmIndex < 0 || heirConfirmIndex >= (int)baby.size()) {
+
+    void RenderHeirConfirmPopup() {
+        if (!bFamilyHierarchyInfoPopup || heirConfirmIndex < 0 || heirConfirmIndex >= (int) baby.size()) {
             // popup closed: free the grey copy
             if (heirGreySnapshot) {
                 SDL_DestroyTexture(heirGreySnapshot);
@@ -12311,8 +12361,10 @@ private:
 
     //Portrait of the current player leader based on faction
     SDL_Texture *GetLeaderPortraitTexture() {
+        const AgeStage stage = GetAgeStage(GetLeaderAge());
+        const bool bOld = stage == AgeStage::OldAdult;
+
         SDL_Texture *texture = nullptr;
-        const bool bOld = GetAgeStage(GetLeaderAge()) == AgeStage::OldAdult;
         switch (player.faction) {
             case FactionZone::Knight: texture = bOld ? kingKnightStartOldPortraitTexture : kingKnightStartYoungPortraitTexture;
                 break;
@@ -12323,6 +12375,13 @@ private:
             default: break;
         }
         return texture ? texture : knightMaleLeaderVariant1CharacterPortraitTexture;
+    }
+    SDL_Texture *GetRulerPortraitTexture() {
+        if (rulerIndex < 0) return GetLeaderPortraitTexture();
+        FamilyChild& ruler = baby[rulerIndex];
+        const AgeStage stage = GetAgeStage(GetChildAge(ruler));
+        if (stage == AgeStage::Baby || stage == AgeStage::Young) return GetChildPortraitTexture(ruler);
+        return GetNoblePortraitTexture(ruler.noblePortraitVariant, true, stage == AgeStage::OldAdult);
     }
 
     //Portrait of a random wife when ask for marriage
@@ -12574,7 +12633,13 @@ private:
 
             SDL_FRect card = {cardX, topY, cardW, cardH};
             SDL_FRect spouse = {spouseX, topY, cardW, cardH};
-            drawCard(card, DeadPortraitFor(GetChildPortraitTexture(child), child.stats.bCharacterDead));
+            drawCard(card, DeadPortraitFor(i == rulerIndex ? GetRulerPortraitTexture() : GetChildPortraitTexture(child),
+                                           child.stats.bCharacterDead));
+            if (i == rulerIndex) { // gold frame around the current king
+                SDL_SetRenderDrawColor(renderer, 230, 190, 20, 255);
+                SDL_FRect ring = {card.x - 4.f, card.y - 4.f, card.w + 8.f, card.h + 8.f};
+                SDL_RenderRect(renderer, &ring);
+            }
             drawCard(spouse, bMarried
                 ? DeadPortraitFor(GetWifePortraitTexture(child.spouseVariant, GetSpouseAge(child)), child.spouseStats.bCharacterDead)
                 : nullptr);
@@ -12625,7 +12690,12 @@ private:
         SDL_SetRenderDrawColor(renderer, 60, 85, 140, 255);
         SDL_RenderFillRect(renderer, &leaderPortrait);
         if (SDL_Texture* texture = DeadPortraitFor(GetLeaderPortraitTexture(), leaderStats.bCharacterDead)) SDL_RenderTexture(renderer, texture, nullptr, &leaderPortrait);
-
+        // gold rect
+        if (rulerIndex < 0) {
+            SDL_SetRenderDrawColor(renderer, 230, 190, 20, 255);
+            SDL_FRect ring = {leaderPortrait.x - 4.f, leaderPortrait.y - 4.f, leaderPortrait.w + 8.f, leaderPortrait.h + 8.f};
+            SDL_RenderRect(renderer, &ring);
+        }
         //Name plate under the portrait
         const bool bMaxZoomOut = fTreeZoom <= familyTreeMinZoom + 0.001f;
         float plateWidth = std::max(plateW * fTreeZoom, 90.f);
@@ -12659,6 +12729,7 @@ private:
 
         //button becomes the break-up icon when married
         SDL_Texture* marriageIcon = GetWifePortraitTexture() ? hierarchyBreakUpWifeIcon : hierarchyFindWifeIcon;
+        if (!leaderStats.bCharacterDead)
         SDL_RenderTexture(renderer, marriageIcon, nullptr, &arrangeMBreakUpMButtonRect);
 
         // Wife slot portrait if married, otherwise an empty outlined square
@@ -12755,7 +12826,7 @@ private:
         SDL_RenderCoordinatesFromWindow(renderer, mouseXArrangeMBreakUpM, mouseYArrangeMBreakUpM, &lenghtXArrangeMBreakUpM, &lenghtYArrangeMBreakUpM);
         SDL_FPoint arrangeMBreakUpMousePt = {lenghtXArrangeMBreakUpM, lenghtYArrangeMBreakUpM};
         const int hoveredNobleButton = GetRectIndexAt(nobleMarryButtonRects, arrangeMBreakUpMousePt);
-        bool bHoveredArrangeMBreakUpButton = (hoveredNobleButton >= 0 || SDL_PointInRectFloat(&arrangeMBreakUpMousePt, &arrangeMBreakUpMButtonRect))
+        bool bHoveredArrangeMBreakUpButton = (hoveredNobleButton >= 0 || (!leaderStats.bCharacterDead && SDL_PointInRectFloat(&arrangeMBreakUpMousePt, &arrangeMBreakUpMButtonRect)))
             && SDL_PointInRectFloat(&arrangeMBreakUpMousePt, &viewport);        //Tooltip for the arrange marriage and breakup button
         if (bHoveredArrangeMBreakUpButton) {
             struct TooltipLine { std::string text; SDL_Color color; };
@@ -12976,7 +13047,7 @@ private:
         declareHeirButtonRect = {0.f, 0.f, 0.f, 0.f};//reset
         if (selectedFamilyCharacter == FamilyHierarchyUIType::BabyChild) {
             const FamilyChild& child = baby[selectedBabyIndex];
-            if (child.bMale && !child.stats.bCharacterDead) {
+            if (child.bMale && !child.stats.bCharacterDead && selectedBabyIndex != rulerIndex) {
                 const float textureSize = 30.f;
                 const float gap = 5.f;
                 SDL_FRect heirButtonRect = {portraitRect.x + portraitRect.w + gap,portraitRect.y + portraitRect.h - textureSize,textureSize, textureSize};
@@ -13058,6 +13129,8 @@ private:
             drawStatRow(gameCharacterGovernanceIcon, "Governance", s.governance);
             drawStatRow(gameCharacterZealIcon, "Zeal", s.zeal);
         }
+        if (selectedFamilyCharacter == FamilyHierarchyUIType::BabyChild && selectedBabyIndex == rulerIndex)
+            drawStatRow(hierarchyInfluenceIcon, "Influence", baby[rulerIndex].stats.influence);
         //Only the leader has the other stats for now
         if (!bShowFullStats) return;
 
