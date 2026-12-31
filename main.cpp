@@ -928,6 +928,18 @@ public:
     SDL_Texture *hierarchyCharacterDetailsIcon = nullptr;
 
 
+    //     Champion, Scribe, Bard, Forager, Pillager,
+    //     Quartermaster, Priest, SiegeEngineer
+    //Followers textures
+    SDL_Texture *hierarchyFollowerChampionIcon = nullptr;
+    SDL_Texture *hierarchyFollowerScribeIcon = nullptr;
+    SDL_Texture *hierarchyFollowerBardIcon = nullptr;
+    SDL_Texture *hierarchyFollowerForagerIcon = nullptr;
+    SDL_Texture *hierarchyFollowerPillagerIcon = nullptr;
+    SDL_Texture *hierarchyFollowerQuartermasterIcon = nullptr;
+    SDL_Texture *hierarchyFollowerPriestIcon = nullptr;
+    SDL_Texture *hierarchyFollowerSiegeEngineerIcon = nullptr;
+
     //Characters
     //different wifes bonuses icon
     SDL_Texture *wifeTraitMidWifeIconTexture = nullptr;//increase the chance to be pregnant(+20%) and if husband governor + 2 public order.

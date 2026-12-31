@@ -3227,6 +3227,48 @@ inline void GameApp::LoadTextures() {
             SDL_LogWarn(0, "failed to load texture hierarchyCharacterDetailsIcon", SDL_GetError());
         }
         SDL_SetTextureScaleMode(hierarchyCharacterDetailsIcon, SDL_SCALEMODE_NEAREST);
+        //Followers textures
+        hierarchyFollowerChampionIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/Followers/ChampionIcon.png");
+        if (hierarchyFollowerChampionIcon == nullptr) {
+            SDL_LogWarn(0, "failed to load texture hierarchyFollowerChampionIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyFollowerChampionIcon, SDL_SCALEMODE_NEAREST);
+        hierarchyFollowerScribeIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/Followers/ScribeIcon.png");
+        if (hierarchyFollowerScribeIcon == nullptr) {
+            SDL_LogWarn(0, "failed to load texture hierarchyFollowerScribeIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyFollowerScribeIcon, SDL_SCALEMODE_NEAREST);
+        hierarchyFollowerBardIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/Followers/BardIcon.png");
+        if (hierarchyFollowerBardIcon == nullptr) {
+            SDL_LogWarn(0, "failed to load texture hierarchyFollowerBardIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyFollowerBardIcon, SDL_SCALEMODE_NEAREST);
+        hierarchyFollowerForagerIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/Followers/ForagerIcon.png");
+        if (hierarchyFollowerForagerIcon == nullptr) {
+            SDL_LogWarn(0, "failed to load texture hierarchyFollowerForagerIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyFollowerForagerIcon, SDL_SCALEMODE_NEAREST);
+        hierarchyFollowerPillagerIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/Followers/PillagerIcon.png");
+        if (hierarchyFollowerPillagerIcon == nullptr) {
+            SDL_LogWarn(0, "failed to load texture hierarchyFollowerPillagerIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyFollowerPillagerIcon, SDL_SCALEMODE_NEAREST);
+        hierarchyFollowerQuartermasterIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/Followers/QuartermasterIcon.png");
+        if (hierarchyFollowerQuartermasterIcon == nullptr) {
+            SDL_LogWarn(0, "failed to load texture hierarchyFollowerQuartermasterIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyFollowerQuartermasterIcon, SDL_SCALEMODE_NEAREST);
+        hierarchyFollowerPriestIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/Followers/PriestIcon.png");
+        if (hierarchyFollowerPriestIcon == nullptr) {
+            SDL_LogWarn(0, "failed to load texture hierarchyFollowerPriestIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyFollowerPriestIcon, SDL_SCALEMODE_NEAREST);
+        hierarchyFollowerSiegeEngineerIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/Followers/SiegeEngineerIcon.png");
+        if (hierarchyFollowerSiegeEngineerIcon == nullptr) {
+            SDL_LogWarn(0, "failed to load texture hierarchyFollowerSiegeEngineerIcon", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyFollowerSiegeEngineerIcon, SDL_SCALEMODE_NEAREST);
+
         //Wife traits icons
         wifeTraitMidWifeIconTexture = IMG_LoadTexture(renderer, "assets/Characters/WifeTrait/MidWife.png");
         if (wifeTraitMidWifeIconTexture == nullptr) {
@@ -3466,6 +3508,11 @@ inline void GameApp::DestroyTextures() {
         &gameResearchRateIcon,
         &gameSiegeHoldoutBonusIcon,
         &hierarchyCharacterDetailsIcon,
+        //Followers icons
+        &hierarchyFollowerChampionIcon, &hierarchyFollowerScribeIcon,
+        &hierarchyFollowerBardIcon, &hierarchyFollowerForagerIcon,
+        &hierarchyFollowerPillagerIcon, &hierarchyFollowerQuartermasterIcon,
+        &hierarchyFollowerPriestIcon, &hierarchyFollowerSiegeEngineerIcon,
         //mouse Icons textures
         &hierarchyAssassinationMouseIcon,
         // Diplomacy
