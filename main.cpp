@@ -34,28 +34,6 @@
 #include "Characters.h"
 
 /*
-
- * --------------------------------------------
- * 0.3.75 (December)
- * Add family tree + influence feature + assassination
- * Done | Task Bar Game Logo icon
- * Done | Family Hierarchy UI Base
- * Done | Name generator for diversity cultures name
- * Done | Fame and Influence
- * Done | Loyalty feature
- * Done | ages and death macanic per age more chance to die each turn after reaching 50. 51 =~ 1% of dying
- * Done | can find a wife , pregnency and birth. (Natural,adopted, bastard) baby
- * Done | designate the heir
- * Done | Characters has abilities that can be unlocked with level.
- * Done | Character Trait + Female Trait with the male married + Icons.
-
- *
- *
- * Bugs :
- * Fixed| The UI Was still showing during diplomacy or familyHierarchy button pressed.
- * Fixed | Should show the current king portrait in deplomacy
- * Utility :
- * Done | Fix turn per season instead of per month.so easier to build a family and
  * --------------------------------------------
  * 0.3.9 (Jan)
  * //Family Tree Part 2 + buttons under minimap
@@ -239,6 +217,25 @@
  * Fixed | Vassal Bonus attitude now shows correcly
  * Fixed | If you have a vassal after being in war with an other faction, he will join with you. (Also should show in war panel)
  * Fixed | If you have a military alliance with a faction and you declare war after, it should show in the war panel your allies. and their allies if they have one.
+ * --------------------------------------------
+ * 0.3.75 (December)
+ * Add family tree + influence feature + assassination
+ * Done | Task Bar Game Logo icon
+ * Done | Family Hierarchy UI Base
+ * Done | Name generator for diversity cultures name
+ * Done | Fame and Influence
+ * Done | Loyalty feature
+ * Done | ages and death macanic per age more chance to die each turn after reaching 50. 51 =~ 1% of dying
+ * Done | can find a wife , pregnency and birth. (Natural,adopted, bastard) baby
+ * Done | designate the heir
+ * Done | Characters has abilities that can be unlocked with level.
+ * Done | Character Trait + Female Trait with the male married + Icons.
+
+ * Bugs :
+ * Fixed| The UI Was still showing during diplomacy or familyHierarchy button pressed.
+ * Fixed | Should show the current king portrait in deplomacy
+ * Utility :
+ * Done | Fix turn per season instead of per month.so easier to build a family and
  */
 
 
@@ -1340,7 +1337,7 @@ private://constructor
         // -> MENU <-
         gameInProgressFont = TTF_OpenFont("assets/KnightFont.ttf", 40);
         gameVersionFont = TTF_OpenFont("assets/Rubik.ttf", 35);
-        gameVersionText = TTF_CreateText (textEngine, gameVersionFont, "Version (0.3.75)", 16);
+        gameVersionText = TTF_CreateText (textEngine, gameVersionFont, "Version (0.3.9)", 16);
         if (gameVersionText == nullptr) {
             SDL_LogWarn(0,"failed to create text for gameVersionText", SDL_GetError());
         }
