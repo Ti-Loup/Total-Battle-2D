@@ -6,6 +6,7 @@
 #define TOTALBATTLE2D_CHARACTERS_H
 #include <vector>
 #include <algorithm>
+#include <array>
 #include "Date.h"
 
 enum class AgeStage {
@@ -127,6 +128,7 @@ struct FollowersTraits{
     FollowersTraitsType type;
     const char* name;
     const char* desc;
+    int level = 1;//(5 levels)
     //champion
     int command = 0;
     float commanderArmour = 0.f;//%
@@ -142,13 +144,13 @@ struct FollowersTraits{
     int zeal = 0;
     int commanderMorale = 0;//(commanded army)
     //Forager
-    bool bImmuneSnowAttrition;//(commanded force or own armies in govered province)
+    bool bImmuneSnowAttrition = false;//(commanded force or own armies in govered province)
     int foodProduction = 0;//(local province)
     int foodProductionEnemyProvince = 0;//(local enemy province)
     //Pillager
     int supplies = 0;//(commanded force or own armies in govered province)
     float incomeRaidingSacking = 0.f;//(commanded army)%
-    bool bStopForeignReplenishment;//(in province)
+    bool bStopForeignReplenishment = false;//(in province)
     int enemySupplies = 0;//(local province)
     int enemyMorale = 0;//(local province)
     //Quartermaster
@@ -158,7 +160,7 @@ struct FollowersTraits{
     //Priest
     int factionAllegiance = 0;
     float enemyCampaignMovementRange = 0.f;//%(local province)
-    bool bEnemyUnitAttrition;//(local province)
+    bool bEnemyUnitAttrition = false;//(local province)
     int loyalty = 0;
     int publicOrderEnemy = 0;//(local enemy province)
     //SiegeEngineer
@@ -169,6 +171,86 @@ struct FollowersTraits{
     int enemySiegeHoldoutTime = 0;//(enemy in province)
 };
 
+inline const std::vector<FollowersTraits>& GetFollowersTraits() {
+    static const char* champ = "Powerful men attract enemies; this one ensures they never get close enough to strike.";
+    static const char* scribe = "In this increasingly complex world, there is an ever-increasing number of documents to be created, copied and preserved.";
+    static const char* bard = "Everyone stops to hear his hummable tunes and enticing rhymes.";
+    static const char* forager = "When campaigning, it makes sense to bring someone who knows how to find provisions anywhere and everywhere.";
+    static const char* pillager = "In war, there is no time for niceties - this mans will ruthlessly strip the area for money or goods,using violence where necessary.";
+    static const char* quarter = "This fellow is essential - he keeps the army fed, watered, armed and, most importantly, moving.";
+    static const char* priest = "This man has heard the Word and wishes to pass it on to others.";
+    static const char* siege = "If breaking into places is your goal, this man will make it happen.";
 
+    static const std::vector<FollowersTraits> database = {
+        // Champion
+        {.type=Champion, .name="Champion", .desc=champ, .level=1, .command=1, .commanderMeleeSkill=5},
+        {.type=Champion, .name="Champion", .desc=champ, .level=2, .command=1, .commanderMeleeSkill=10},
+        {.type=Champion, .name="Champion", .desc=champ, .level=3, .command=2, .commanderChargeBonus=1.10f, .commanderMeleeSkill=10},
+        {.type=Champion, .name="Champion", .desc=champ, .level=4, .command=2, .commanderArmour=1.10f, .commanderChargeBonus=1.10f, .commanderMeleeSkill=10},
+        {.type=Champion, .name="Champion", .desc=champ, .level=5, .command=3, .commanderArmour=1.10f, .commanderChargeBonus=1.10f, .commanderMeleeSkill=15},
 
+        // Scribe
+        {.type=Scribe, .name="Scribe", .desc=scribe, .level=1, .incomeBonusAll=1.05f, .governance=1},
+        {.type=Scribe, .name="Scribe", .desc=scribe, .level=2, .incomeBonusAll=1.10f, .governance=1},
+        {.type=Scribe, .name="Scribe", .desc=scribe, .level=3, .incomeBonusAll=1.15f, .governance=2},
+        {.type=Scribe, .name="Scribe", .desc=scribe, .level=4, .incomeBonusAll=1.20f, .governance=2},
+        {.type=Scribe, .name="Scribe", .desc=scribe, .level=5, .constructionTimeTB=-2, .incomeBonusAll=1.25f, .governance=3},
+
+        // Bard
+        {.type=Bard, .name="Bard", .desc=bard, .level=1, .unitReplenishmentMultiplier=1.05f, .zeal=1},
+        {.type=Bard, .name="Bard", .desc=bard, .level=2, .unitReplenishmentMultiplier=1.10f, .zeal=1},
+        {.type=Bard, .name="Bard", .desc=bard, .level=3, .unitReplenishmentMultiplier=1.15f, .zeal=2},
+        {.type=Bard, .name="Bard", .desc=bard, .level=4, .unitReplenishmentMultiplier=1.20f, .zeal=2},
+        {.type=Bard, .name="Bard", .desc=bard, .level=5, .fame=10, .unitReplenishmentMultiplier=1.25f, .zeal=3, .commanderMorale=10},
+
+        // Forager
+        {.type=Forager, .name="Forager", .desc=forager, .level=1, .foodProduction=5},
+        {.type=Forager, .name="Forager", .desc=forager, .level=2, .foodProduction=10, .foodProductionEnemyProvince=-7},
+        {.type=Forager, .name="Forager", .desc=forager, .level=3, .foodProduction=20, .foodProductionEnemyProvince=-10},
+        {.type=Forager, .name="Forager", .desc=forager, .level=4, .foodProduction=35, .foodProductionEnemyProvince=-12},
+        {.type=Forager, .name="Forager", .desc=forager, .level=5, .bImmuneSnowAttrition=true, .foodProduction=50, .foodProductionEnemyProvince=-15},
+
+        // Pillager
+        {.type=Pillager, .name="Pillager", .desc=pillager, .level=1, .incomeRaidingSacking=1.05f, .enemyMorale=-2},
+        {.type=Pillager, .name="Pillager", .desc=pillager, .level=2, .supplies=5, .incomeRaidingSacking=1.10f, .enemySupplies=-5, .enemyMorale=-4},
+        {.type=Pillager, .name="Pillager", .desc=pillager, .level=3, .supplies=5, .incomeRaidingSacking=1.15f, .enemySupplies=-5, .enemyMorale=-6},
+        {.type=Pillager, .name="Pillager", .desc=pillager, .level=4, .supplies=10, .incomeRaidingSacking=1.20f, .enemySupplies=-10, .enemyMorale=-8},
+        {.type=Pillager, .name="Pillager", .desc=pillager, .level=5, .supplies=10, .incomeRaidingSacking=1.25f, .bStopForeignReplenishment=true, .enemySupplies=-10, .enemyMorale=-10},
+
+        // Quartermaster
+        {.type=Quartermaster, .name="Quartermaster", .desc=quarter, .level=1, .campaignMovementRange=1.05f},
+        {.type=Quartermaster, .name="Quartermaster", .desc=quarter, .level=2, .campaignMovementRange=1.10f},
+        {.type=Quartermaster, .name="Quartermaster", .desc=quarter, .level=3, .campaignMovementRange=1.15f, .upkeepCostUnits=-1.05f},
+        {.type=Quartermaster, .name="Quartermaster", .desc=quarter, .level=4, .campaignMovementRange=1.20f, .upkeepCostUnits=-1.10f},
+        {.type=Quartermaster, .name="Quartermaster", .desc=quarter, .level=5, .campaignMovementRange=1.30f, .upkeepCostUnits=-1.15f, .recruitmentCostUnits=-1.20f},
+
+        // Priest
+        {.type=Priest, .name="Priest", .desc=priest, .level=1, .factionAllegiance=2, .loyalty=1, .publicOrderEnemy=-2},
+        {.type=Priest, .name="Priest", .desc=priest, .level=2, .factionAllegiance=2, .enemyCampaignMovementRange=-1.10, .loyalty=2, .publicOrderEnemy=-4},
+        {.type=Priest, .name="Priest", .desc=priest, .level=3, .factionAllegiance=4, .enemyCampaignMovementRange=-1.10f, .loyalty=3, .publicOrderEnemy=-4},
+        {.type=Priest, .name="Priest", .desc=priest, .level=4, .factionAllegiance=4, .enemyCampaignMovementRange=-1.20f, .loyalty=4, .publicOrderEnemy=-8},
+        {.type=Priest, .name="Priest", .desc=priest, .level=5, .factionAllegiance=6, .enemyCampaignMovementRange=-1.20f, .bEnemyUnitAttrition=true, .loyalty=5, .publicOrderEnemy=-8},
+
+        // SiegeEngineer
+        {.type=SiegeEngineer, .name="Siege Engineer", .desc=siege, .level=1, .siegeHoldoutTime=1, .enemySiegeHoldoutTime=-1},
+        {.type=SiegeEngineer, .name="Siege Engineer", .desc=siege, .level=2, .siegeHoldoutTime=1, .unitMoraleUnderSiege=5, .enemySiegeHoldoutTime=-1},
+        {.type=SiegeEngineer, .name="Siege Engineer", .desc=siege, .level=3, .siegeHoldoutTime=2, .unitMoraleUnderSiege=5, .enemySiegeHoldoutTime=-2},
+        {.type=SiegeEngineer, .name="Siege Engineer", .desc=siege, .level=4, .catapultsAmmunition=1.25f, .catapultsRange=1.10f, .siegeHoldoutTime=2, .unitMoraleUnderSiege=10, .enemySiegeHoldoutTime=-2},
+        {.type=SiegeEngineer, .name="Siege Engineer", .desc=siege, .level=5, .catapultsAmmunition=1.50f, .catapultsRange=1.20f, .siegeHoldoutTime=3, .unitMoraleUnderSiege=10, .enemySiegeHoldoutTime=-3},
+    };
+    return database;
+}
+// return the followers trait of a character
+inline const FollowersTraits* FindFollowerTrait(FollowersTraitsType type, int level) {
+    for (const auto& trait : GetFollowersTraits()) {
+        if (trait.type == type && trait.level == level) return &trait;
+    }
+    return nullptr;
+}
+
+// level of each followers for a character
+constexpr int kFollowerTypeCount = SiegeEngineer + 1;
+struct CharacterFollowers {
+    std::array<int, kFollowerTypeCount> levels{};
+};
 #endif
