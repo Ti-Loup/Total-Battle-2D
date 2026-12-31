@@ -43,33 +43,35 @@
  * Done | Name generator for diversity cultures name
  * Done | Fame and Influence
  * Done | Loyalty feature
- * ToDo | Assassination mechanic
  * Done | ages and death macanic per age more chance to die each turn after reaching 50. 51 =~ 1% of dying
- * ToDo | during a ai faction turn it can propose a treaty with the player or ai.
  * Done | can find a wife , pregnency and birth. (Natural,adopted, bastard) baby
  * Done | designate the heir
- * ToDo | Offices bonuses can be given to one character per office
- * ToDo | Characters has abilities that can be unlocked with level. Level can be gain (over time + fighting battle)
- *
- *
- *
+ * Done | Characters has abilities that can be unlocked with level.
  * Done | Character Trait + Female Trait with the male married + Icons.
- * ToDo | Intrigue to increase loyalty ex:(Torture or Bribe with words, purification)
+
  *
  *
  * Bugs :
  * Fixed| The UI Was still showing during diplomacy or familyHierarchy button pressed.
- * ToDo | Force the ai to not construct everything at once. (Max 2 to 4 constructions at the same time). Give Ai a bonus in start income.
- * ToDo | Should show the current king portrait in deplomacy
+ * Fixed | Should show the current king portrait in deplomacy
  * Utility :
- * ToDo | General Lambda to drawTextCentered instead of in each function.
- * ToDo | Fix turn per season instead of per month.so easier to build a family and
+ * Done | Fix turn per season instead of per month.so easier to build a family and
  * --------------------------------------------
  * 0.3.9 (Jan)
+ * //Family Tree Part 2 + buttons under minimap
+ * ToDo | Assassination mechanic
+ * ToDo | Intrigue to increase loyalty ex:(Torture or Bribe with words, purification)
+ * TODO | Level can be gain (over time + fighting battle)
+ * ToDo | Offices bonuses can be given to one character per office
+ * ToDo | during a ai faction turn it can propose a treaty with the player or ai.
  * ToDo | Buttons under minimap ,Event Messages, Armies tab, Provinces tab and Factions tab + textures.
  * ToDo | Information when character, baby, born/desease,
  * ToDo | Information when trade agreement done
  * ToDO | Information when at war or treaties made
+ *
+ * Bugs :
+ * ToDo | Force the ai to not construct everything at once. (Max 2 to 4 constructions at the same time). Give Ai a bonus in start income.
+ *
  * --------------------------------------------
  *
  * 0.4.0 (Feb)
