@@ -3227,6 +3227,58 @@ inline void GameApp::LoadTextures() {
             SDL_LogWarn(0, "failed to load texture hierarchyCharacterDetailsIcon", SDL_GetError());
         }
         SDL_SetTextureScaleMode(hierarchyCharacterDetailsIcon, SDL_SCALEMODE_NEAREST);
+        //Male Traits textures
+        hierarchyMaleTraitsExperiencePanel = IMG_LoadTexture(renderer, "assets/Characters/MaleTraits/ExperiencePanel.png");
+        if (hierarchyMaleTraitsExperiencePanel == nullptr) {
+            SDL_LogWarn(0, "failed to load texture hierarchyMaleTraitsExperiencePanel", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyMaleTraitsExperiencePanel, SDL_SCALEMODE_NEAREST);
+        hierarchyMaleTraitsHeroicPanel = IMG_LoadTexture(renderer, "assets/Characters/MaleTraits/HeroicPanel.png");
+        if (hierarchyMaleTraitsHeroicPanel == nullptr) {
+            SDL_LogWarn(0, "failed to load texture hierarchyMaleTraitsHeroicPanel", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyMaleTraitsHeroicPanel, SDL_SCALEMODE_NEAREST);
+        hierarchyMaleTraitsLegendaryPanel = IMG_LoadTexture(renderer, "assets/Characters/MaleTraits/LegendaryPanel.png");
+        if (hierarchyMaleTraitsLegendaryPanel == nullptr) {
+            SDL_LogWarn(0, "failed to load texture hierarchyMaleTraitsLegendaryPanel", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyMaleTraitsLegendaryPanel, SDL_SCALEMODE_NEAREST);
+        hierarchyMaleTraitsPersonalityPanel = IMG_LoadTexture(renderer, "assets/Characters/MaleTraits/PersonalityPanel.png");
+        if (hierarchyMaleTraitsPersonalityPanel == nullptr) {
+            SDL_LogWarn(0, "failed to load texture hierarchyMaleTraitsPersonalityPanel", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyMaleTraitsPersonalityPanel, SDL_SCALEMODE_NEAREST);
+        hierarchyMaleTraitsSinfulPanel = IMG_LoadTexture(renderer, "assets/Characters/MaleTraits/SinfulPanel.png");
+        if (hierarchyMaleTraitsSinfulPanel == nullptr) {
+            SDL_LogWarn(0, "failed to load texture hierarchyMaleTraitsSinfulPanel", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyMaleTraitsSinfulPanel, SDL_SCALEMODE_NEAREST);
+        hierarchyMaleTraitsWisePanel = IMG_LoadTexture(renderer, "assets/Characters/MaleTraits/WisePanel.png");
+        if (hierarchyMaleTraitsWisePanel == nullptr) {
+            SDL_LogWarn(0, "failed to load texture hierarchyMaleTraitsWisePanel", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyMaleTraitsWisePanel, SDL_SCALEMODE_NEAREST);
+        hierarchyMaleTraitsIndustriousPanel = IMG_LoadTexture(renderer, "assets/Characters/MaleTraits/IndustriousPanel.png");
+        if (hierarchyMaleTraitsIndustriousPanel == nullptr) {
+            SDL_LogWarn(0, "failed to load texture hierarchyMaleTraitsIndustriousPanel", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyMaleTraitsIndustriousPanel, SDL_SCALEMODE_NEAREST);
+        hierarchyMaleTraitsNoblePanel = IMG_LoadTexture(renderer, "assets/Characters/MaleTraits/NoblePanel.png");
+        if (hierarchyMaleTraitsNoblePanel == nullptr) {
+            SDL_LogWarn(0, "failed to load texture hierarchyMaleTraitsNoblePanel", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyMaleTraitsNoblePanel, SDL_SCALEMODE_NEAREST);
+        hierarchyMaleTraitsVirtuousPanel = IMG_LoadTexture(renderer, "assets/Characters/MaleTraits/VirtuousPanel.png");
+        if (hierarchyMaleTraitsVirtuousPanel == nullptr) {
+            SDL_LogWarn(0, "failed to load texture hierarchyMaleTraitsVirtuousPanel", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyMaleTraitsVirtuousPanel, SDL_SCALEMODE_NEAREST);
+        hierarchyMaleTraitsBrutishPanel = IMG_LoadTexture(renderer, "assets/Characters/MaleTraits/BrutishPanel.png");
+        if (hierarchyMaleTraitsBrutishPanel == nullptr) {
+            SDL_LogWarn(0, "failed to load texture hierarchyMaleTraitsBrutishPanel", SDL_GetError());
+        }
+        SDL_SetTextureScaleMode(hierarchyMaleTraitsBrutishPanel, SDL_SCALEMODE_NEAREST);
+
         //Followers textures
         hierarchyFollowerChampionIcon = IMG_LoadTexture(renderer, "assets/FamilyHierarchy/Followers/ChampionIcon.png");
         if (hierarchyFollowerChampionIcon == nullptr) {
@@ -3508,6 +3560,12 @@ inline void GameApp::DestroyTextures() {
         &gameResearchRateIcon,
         &gameSiegeHoldoutBonusIcon,
         &hierarchyCharacterDetailsIcon,
+        //MaleTraitsTextures
+        &hierarchyMaleTraitsExperiencePanel, &hierarchyMaleTraitsHeroicPanel,
+        &hierarchyMaleTraitsLegendaryPanel, &hierarchyMaleTraitsPersonalityPanel,
+        &hierarchyMaleTraitsSinfulPanel, &hierarchyMaleTraitsWisePanel,
+        &hierarchyMaleTraitsIndustriousPanel, &hierarchyMaleTraitsNoblePanel,
+        &hierarchyMaleTraitsVirtuousPanel, &hierarchyMaleTraitsBrutishPanel,
         //Followers icons
         &hierarchyFollowerChampionIcon, &hierarchyFollowerScribeIcon,
         &hierarchyFollowerBardIcon, &hierarchyFollowerForagerIcon,

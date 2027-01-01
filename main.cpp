@@ -928,7 +928,17 @@ public:
     SDL_Texture *hierarchyCharacterDetailsIcon = nullptr;
 
 
-    //Male Traits textures TODO
+    //Male Traits textures
+    SDL_Texture *hierarchyMaleTraitsExperiencePanel = nullptr;
+    SDL_Texture *hierarchyMaleTraitsHeroicPanel = nullptr;
+    SDL_Texture *hierarchyMaleTraitsLegendaryPanel = nullptr;
+    SDL_Texture *hierarchyMaleTraitsPersonalityPanel = nullptr;
+    SDL_Texture *hierarchyMaleTraitsSinfulPanel = nullptr;
+    SDL_Texture *hierarchyMaleTraitsWisePanel = nullptr;
+    SDL_Texture *hierarchyMaleTraitsIndustriousPanel = nullptr;
+    SDL_Texture *hierarchyMaleTraitsNoblePanel = nullptr;
+    SDL_Texture *hierarchyMaleTraitsVirtuousPanel = nullptr;
+    SDL_Texture *hierarchyMaleTraitsBrutishPanel = nullptr;
 
 
     //     Champion, Scribe, Bard, Forager, Pillager,

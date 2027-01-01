@@ -49,13 +49,14 @@ struct CharactersStats {
 };
 
 enum class LeaderAndNobleTraitsType{//in general
-    Experience, Heroic, Legendary, Personality, Sinful, Wise, Industrious, Noble
+    Experience, Heroic, Legendary, Personality, Sinful, Wise, Industrious, Noble, Virtuous, Brutish
 };
 enum class LeaderAndNobleTraitsSpecificType{
 
 };
 
 struct LeaderAndNobleTraits{
+    LeaderAndNobleTraitsType type;
     const char* name;
     const char* desc;
 };
