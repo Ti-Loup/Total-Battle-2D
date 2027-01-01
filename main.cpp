@@ -37,6 +37,7 @@
  * --------------------------------------------
  * 0.3.9 (Jan)
  * //Family Tree Part 2 + buttons under minimap
+ * ToDo | Level increasing per turn
  * ToDo | Assassination mechanic
  * ToDo | Intrigue to increase loyalty ex:(Torture or Bribe with words, purification)
  * TODO | Level can be gain (over time + fighting battle)
@@ -925,6 +926,9 @@ public:
     SDL_Texture *gameResearchRateIcon = nullptr;
     SDL_Texture *gameSiegeHoldoutBonusIcon = nullptr;
     SDL_Texture *hierarchyCharacterDetailsIcon = nullptr;
+
+
+    //Male Traits textures TODO
 
 
     //     Champion, Scribe, Bard, Forager, Pillager,
@@ -11487,6 +11491,8 @@ public:
         if (!baby[index].bMale || baby[index].stats.bCharacterDead) return;
         for (FamilyChild& child : baby) child.bIsHeir = false;//only one heir
         baby[index].bIsHeir = true;
+        for (int& holder : officeHolder)
+            if (holder == index) holder = -1;
         SDL_Log("%s is now the heir", baby[index].babyName.c_str());
     }
     //character details
@@ -11515,6 +11521,128 @@ public:
         bool bIsHeir = false;
     };
     std::vector<FamilyChild> baby;
+    //offices only 1 per noble allowed
+ static constexpr int kOfficeCount = 3; //0 Chamberlain, 1 King's Captain, 2 Justicar
+    static constexpr int officeBonus = 2;
+    static constexpr int officeLostLoyaltyPenalty = 2;
+    int officeHolder[kOfficeCount] = {-1, -1, -1};//index in baby, -1 = vacant
+    SDL_FRect officeButtonRects[kOfficeCount] = {};
+    int hoveredOffice = -1;
+    int officeConfirmOffice = -1;//office waiting for confirmation
+    int officeConfirmIndex = -1;//character who would receive it
+    //adult male noble, alive, not ruling and not the heir
+    bool CanHoldOffice(int index) {
+        if (index < 0 || index >= (int)baby.size() || index == rulerIndex) return false;
+        FamilyChild& c = baby[index];
+        return c.bMale && !c.bIsHeir && !c.stats.bCharacterDead && IsNoble(c);
+    }
+    //asks for confirmation if someone else already holds the office
+    void RequestOffice(int office, int index) {
+        if (!CanHoldOffice(index)) return;
+        const int holder = officeHolder[office];
+        if (holder != index && CanHoldOffice(holder)) {
+            officeConfirmOffice = office;
+            officeConfirmIndex = index;
+            return;
+        }
+        ToggleOffice(office, index);
+    }
+    //a dead or ruling character no longer counts as holder
+    int GetOfficeOf(int index) {
+        if (!CanHoldOffice(index)) return -1;
+        for (int o = 0; o < kOfficeCount; o++)
+            if (officeHolder[o] == index) return o;
+        return -1;
+    }
+    void ToggleOffice(int office, int index) {
+        if (!CanHoldOffice(index)) return;
+        const int previous = officeHolder[office];
+        if (CanHoldOffice(previous)) { //whoever loses the title is unhappy
+            CharactersStats& s = baby[previous].stats;
+            s.loyalty = std::max(0, s.loyalty - officeLostLoyaltyPenalty);
+        }
+        if (previous == index) { //click again = remove
+            officeHolder[office] = -1;
+            return;
+        }
+        for (int& holder : officeHolder)
+            if (holder == index) holder = -1; //only one office per character
+        officeHolder[office] = index;
+    }
+    //base stats + office bonus (base stats are never modified by the bonus)
+    CharactersStats GetEffectiveStats(int index) {
+        CharactersStats s = baby[index].stats;
+        const int office = GetOfficeOf(index);
+        if (office < 0) return s;
+        s.influence += officeBonus;
+        s.loyalty += officeBonus;
+        if (office == 0) s.governance += officeBonus;
+        if (office == 1) s.command += officeBonus;
+        if (office == 2) s.zeal += officeBonus;
+        return s;
+    }
+    SDL_Texture* GetOfficeIcon(int office) const {
+        SDL_Texture* icons[kOfficeCount] = {hierarchyOfficeChamberlainIcon,
+            hierarchyOfficeKingCaptainIcon, hierarchyOfficeJusticarIcon};
+        return icons[office];
+    }
+    void RenderOfficeTooltip() {
+        if (hoveredOffice < 0) return;
+        const char* names[kOfficeCount] = {"Chamberlain", "King's Captain", "Justicar"};
+        const char* statNames[kOfficeCount] = {"Governance", "Command", "Zeal"};
+        SDL_Texture* statIcons[kOfficeCount] = {gameCharacterGovernanceIcon,
+            gameCharacterCommandIcon, gameCharacterZealIcon};
+        SDL_Texture* rowIcons[3] = {statIcons[hoveredOffice], hierarchyInfluenceIcon, hierarchyLoyaltyIcon};
+        const char* rowNames[3] = {statNames[hoveredOffice], "Influence", "Loyalty"};
+
+        const float tipW = 430.f, pad = 14.f, titleH = 36.f, rowH = 30.f, iconSize = 22.f;
+        const char* desc = "Assign office to character.\n\nEach office can only be held by one "
+                           "character at a time. If someone else already has this title they will "
+                           "be removed from office and take a penalty to loyalty.\n\nEffects:";
+
+        TTF_SetFontStyle(gameFamilyHierarchyDescFont, TTF_STYLE_ITALIC);
+        TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, (int)(tipW - pad * 2.f));
+        TTF_SetTextString(gameFamilyHierarchyDescText, desc, 0);
+        int descW = 0, descH = 0;
+        TTF_GetTextSize(gameFamilyHierarchyDescText, &descW, &descH);
+
+        const float tipH = titleH + 10.f + descH + 8.f + rowH * 3.f + 8.f;
+        const float tipX = officeButtonRects[hoveredOffice].x;
+        const float tipY = std::max(5.f, officeButtonRects[hoveredOffice].y - tipH - 10.f);
+
+        SDL_FRect bg = {tipX, tipY, tipW, tipH};
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+        SDL_SetRenderDrawColor(renderer, 12, 10, 8, 245);
+        SDL_RenderFillRect(renderer, &bg);
+        SDL_SetRenderDrawColor(renderer, 110, 110, 110, 255);
+        SDL_RenderRect(renderer, &bg);
+        SDL_RenderLine(renderer, tipX + pad, tipY + titleH, tipX + tipW - pad, tipY + titleH);
+
+        TTF_SetTextColor(gameFamilyHierarchyDescText, 232, 215, 150, 255);
+        TTF_DrawRendererText(gameFamilyHierarchyDescText, tipX + pad, tipY + titleH + 10.f);
+        TTF_SetFontStyle(gameFamilyHierarchyDescFont, TTF_STYLE_NORMAL);
+        TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, 0);
+
+        TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 0);
+        TTF_SetTextString(gameFamilyHierarchySousTitleText, names[hoveredOffice], 0);
+        TTF_SetTextColor(gameFamilyHierarchySousTitleText, 255, 255, 255, 255);
+        int nameW = 0, nameH = 0;
+        TTF_GetTextSize(gameFamilyHierarchySousTitleText, &nameW, &nameH);
+        TTF_DrawRendererText(gameFamilyHierarchySousTitleText,
+            tipX + (tipW - nameW) / 2.f, tipY + (titleH - nameH) / 2.f);
+
+        float lineY = tipY + titleH + 10.f + descH + 8.f;
+        for (int i = 0; i < 3; i++) {
+            SDL_FRect iconRect = {tipX + pad, lineY + (rowH - iconSize) / 2.f, iconSize, iconSize};
+            if (rowIcons[i]) SDL_RenderTexture(renderer, rowIcons[i], nullptr, &iconRect);
+            const std::string row = "+" + std::to_string(officeBonus) + " " + rowNames[i];
+            TTF_SetTextString(gameFamilyHierarchyDescText, row.c_str(), 0);
+            TTF_SetTextColor(gameFamilyHierarchyDescText, 235, 230, 210, 255);
+            TTF_DrawRendererText(gameFamilyHierarchyDescText, tipX + pad + iconSize + 10.f, lineY + 5.f);
+            lineY += rowH;
+        }
+    }
+
     //for the current Age of the child
     int GetChildAge(FamilyChild &child) {
         child.stats.RefreshAge(currentTurn);
@@ -12127,6 +12255,8 @@ public:
         newBaby.stats.RefreshAge(currentTurn + 1);
         //when a baby is born it gets its own random stats command governance and zeal.
         newBaby.noblePortraitVariant = 1 + (int)SDL_rand(3);
+        newBaby.stats.influence = 1 + (int)SDL_rand(5);
+        newBaby.stats.loyalty = 1+ (int)SDL_rand(10);
         newBaby.stats.command = 1 + (int)SDL_rand(6);
         newBaby.stats.governance = 1 + (int)SDL_rand(6);
         newBaby.stats.zeal = 1 + (int)SDL_rand(6);
@@ -12244,8 +12374,12 @@ public:
         if (bRulerDead) ProcessSuccession();
     }
 
-    void RenderHeirConfirmPopup() {
-        if (!bFamilyHierarchyInfoPopup || heirConfirmIndex < 0 || heirConfirmIndex >= (int) baby.size()) {
+    void RenderConfirmPopup() {
+        const bool bHeir = heirConfirmIndex >= 0 && heirConfirmIndex < (int)baby.size();
+        const bool bOffice = officeConfirmOffice >= 0 && officeConfirmIndex >= 0
+            && officeConfirmIndex < (int)baby.size();
+
+        if (!bFamilyHierarchyInfoPopup || (!bHeir && !bOffice)) {
             // popup closed: free the grey copy
             if (heirGreySnapshot) {
                 SDL_DestroyTexture(heirGreySnapshot);
@@ -12261,13 +12395,12 @@ public:
             if (snapshot) {
                 SDL_Texture* previousTarget = SDL_GetRenderTarget(renderer);
                 SDL_SetRenderTarget(renderer, snapshot);
-                SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0); // transparent around the UI
+                SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
                 SDL_RenderClear(renderer);
                 RenderFamilyHierarchyInfoPopup();
                 SDL_SetRenderTarget(renderer, previousTarget);
 
                 heirGreySnapshot = GetGrayscaleTexture(snapshot);
-                // take it out of the cache, we free it ourselves
                 grayscaleCache.erase(snapshot);
                 if (heirGreySnapshot != snapshot) SDL_DestroyTexture(snapshot);
             }
@@ -12284,8 +12417,9 @@ public:
         Render9GridTextureTiled(panel, popupRect, player.faction == FactionZone::Knight ? 12.f : 16.f, 2.f, 255);
 
         // question
-        std::string question = "Are you sure you want to declare "
-            + std::string(GetCharacterName(heirConfirmIndex)) + " your heir?";
+        std::string question = bHeir
+            ? "Are you sure you want to declare " + std::string(GetCharacterName(heirConfirmIndex)) + " your heir?"
+            : "A character already occupies this post. Do you want to assign the selected character to it?";
         TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 420);
         TTF_SetFontWrapAlignment(gameFamilyHierarchySousTitleFont, TTF_HORIZONTAL_ALIGN_CENTER);
         TTF_SetTextString(gameFamilyHierarchySousTitleText, question.c_str(), 0);
@@ -12297,7 +12431,7 @@ public:
         TTF_SetFontWrapAlignment(gameFamilyHierarchySousTitleFont, TTF_HORIZONTAL_ALIGN_LEFT);
         TTF_SetTextWrapWidth(gameFamilyHierarchySousTitleText, 0);
 
-        // accept / cancel buttons
+        // accept / cancel buttons (same position for both popups)
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
         RenderBoutonCercle(confirmHeirButton, nullptr, gameMakeDealTexture, 0, 0, 0);
         RenderBoutonCercle(cancelHeirButton, nullptr, gameQuitDealTexture, 0, 0, 0);
@@ -12657,7 +12791,15 @@ private:
                 SDL_FRect crownRect = {card.x - 1.f * z, card.y - 1.f * z, crownSize, crownSize};
                 SDL_RenderTexture(renderer, hierarchyHeirIcon, nullptr, &crownRect);
             }
-
+            //office badge, top left inside the card
+            const int office = GetOfficeOf(i);
+            if (office >= 0) {
+                if (SDL_Texture* icon = GetOfficeIcon(office)) {
+                    const float badgeSize = 22.f * z;
+                    SDL_FRect badgeRect = {card.x + 2.f * z, card.y + 2.f * z, badgeSize, badgeSize};
+                    SDL_RenderTexture(renderer, icon, nullptr, &badgeRect);
+                }
+            }
             if (child.bMale && IsNoble(child) && !child.stats.bCharacterDead) {
                 SDL_FRect button = {coupleX + cardW + innerGap, topY + (cardH - buttonSize) / 2.f, buttonSize, buttonSize};
                 SDL_RenderTexture(renderer, bMarried ? hierarchyBreakUpWifeIcon : hierarchyFindWifeIcon, nullptr, &button);
@@ -12949,6 +13091,8 @@ private:
     //To render the left panel
     //shows the selected character
     void RenderFamilyLeftPanel(const SDL_FRect& panel) {
+        for (SDL_FRect& rect : officeButtonRects) rect = {0.f, 0.f, 0.f, 0.f};
+        hoveredOffice = -1;
         const char* characterName = GetSelectedCharacterName();
         SDL_Texture* characterPortrait = nullptr;
         int characterAge = 0;
@@ -12968,7 +13112,7 @@ private:
                 if (selectedBabyIndex < 0 || selectedBabyIndex >= (int)baby.size()) return;
                 characterPortrait = GetChildPortraitTexture(baby[selectedBabyIndex]);
                 characterAge = GetChildAge(baby[selectedBabyIndex]);
-                bShowNobleStats = baby[selectedBabyIndex].bMale && characterAge >= 17;
+                bShowNobleStats = baby[selectedBabyIndex].bMale && IsNoble(baby[selectedBabyIndex]);
                 break;
             case FamilyHierarchyUIType::NobleSpouse: {
                 if (selectedBabyIndex < 0 || selectedBabyIndex >= (int)baby.size()) return;
@@ -13101,7 +13245,7 @@ private:
 
         //Stat rows
         float rowY = portraitSeparatorY + 14.f;
-        const float rowH = 34.f;
+        const float rowH = 32.f;
         const float rowIconSize = 22.f;
         const float rightEdge = panel.x + panel.w - 14.f;
 
@@ -13124,23 +13268,151 @@ private:
 
         //Age is always shown
         drawStatRow(gameTurnAmountTexture, "Age", characterAge);
-        if (bShowNobleStats) {//to show noble stats after the young has become a noble
-            const CharactersStats &s = baby[selectedBabyIndex].stats;
-            rowY += 14.f;
-            drawStatRow(gameCharacterCommandIcon, "Command", s.command);
-            drawStatRow(gameCharacterGovernanceIcon, "Governance", s.governance);
-            drawStatRow(gameCharacterZealIcon, "Zeal", s.zeal);
-        }
-        if (selectedFamilyCharacter == FamilyHierarchyUIType::BabyChild && selectedBabyIndex == rulerIndex)
-            drawStatRow(hierarchyInfluenceIcon, "Influence", baby[rulerIndex].stats.influence);
-        //Only the leader has the other stats for now
-        if (!bShowFullStats) return;
 
-        drawStatRow(hierarchyInfluenceIcon, "Influence", leaderStats.influence);
-        rowY += 14.f; // small gap between influence and the 3 character stats
-        drawStatRow(gameCharacterCommandIcon, "Command", leaderStats.command);
-        drawStatRow(gameCharacterGovernanceIcon, "Governance", leaderStats.governance);
-        drawStatRow(gameCharacterZealIcon, "Zeal", leaderStats.zeal);
+        //Leader and adult nobles share the same layout, only the stats source changes
+        CharactersStats nobleStats;
+        if (bShowNobleStats) nobleStats = GetEffectiveStats(selectedBabyIndex);
+        const CharactersStats* stats = nullptr;
+        if (bShowFullStats) stats = &leaderStats;
+        else if (bShowNobleStats) stats = &nobleStats;
+        if (!stats) return; //children and wives only show their age
+
+        drawStatRow(hierarchyInfluenceIcon, "Influence", stats->influence);
+
+        //Loyalty row
+        if (bShowNobleStats && selectedBabyIndex != rulerIndex)
+            drawStatRow(hierarchyLoyaltyIcon, "Loyalty", stats->loyalty);
+        else
+            rowY += rowH;
+
+        drawStatRow(gameCharacterCommandIcon, "Command", stats->command);
+        drawStatRow(gameCharacterGovernanceIcon, "Governance", stats->governance);
+        drawStatRow(gameCharacterZealIcon, "Zeal", stats->zeal);
+
+        //Line between stats and estates
+        const float estateLineY = rowY + 4.f;
+        SDL_SetRenderDrawColor(renderer, 120, 120, 120, 255);
+        SDL_RenderLine(renderer, panel.x + 12.f, estateLineY, panel.x + panel.w - 12.f, estateLineY);
+
+        //All Estates
+        const float estateY = estateLineY + 12.f;
+        const float estateIconSize = 22.f;
+        SDL_FRect estateIconRect = {panel.x + 12.f, estateY, estateIconSize, estateIconSize};
+        SDL_SetRenderDrawColor(renderer, 180, 180, 180, 255);
+        SDL_RenderFillRect(renderer, &estateIconRect);
+
+        TTF_SetTextString(gameFamilyHierarchySousTitleText, "All Estates", 0);
+        TTF_SetTextColor(gameFamilyHierarchySousTitleText, 235, 230, 210, 255);
+        TTF_DrawRendererText(gameFamilyHierarchySousTitleText, estateIconRect.x + estateIconRect.w + 5.f, estateY);
+
+        SDL_FRect estateButtonRect = {rightEdge - 50.f, estateY, estateIconSize, estateIconSize};
+        SDL_RenderTexture(renderer, hierarchyEstateIcon, nullptr, &estateButtonRect);
+
+        const std::string estateStr = std::to_string(stats->estateAmount);
+        TTF_SetTextString(gameFamilyHierarchySousTitleText, estateStr.c_str(), 0);
+        int amountW = 0, amountH = 0;
+        TTF_GetTextSize(gameFamilyHierarchySousTitleText, &amountW, &amountH);
+        TTF_DrawRendererText(gameFamilyHierarchySousTitleText, rightEdge - amountW, estateY);
+
+        //Line under estates
+        const float secondEstateLineY = estateY + estateIconSize + 12.f;
+        SDL_SetRenderDrawColor(renderer, 120, 120, 120, 255);
+        SDL_RenderLine(renderer, panel.x + 12.f, secondEstateLineY, panel.x + panel.w - 12.f, secondEstateLineY);
+        //OFFICES, grey if cant click on it
+        const bool bCanHold = bShowNobleStats && CanHoldOffice(selectedBabyIndex);
+        const int heldOffice = bCanHold ? GetOfficeOf(selectedBabyIndex) : -1;
+
+        TTF_SetTextString(gameFamilyHierarchySousTitleText, "Offices", 0);
+        TTF_SetTextColor(gameFamilyHierarchySousTitleText, 235, 230, 210, 255);
+        int officesW = 0, officesH = 0;
+        TTF_GetTextSize(gameFamilyHierarchySousTitleText, &officesW, &officesH);
+        TTF_DrawRendererText(gameFamilyHierarchySousTitleText,
+            panel.x + (panel.w - officesW) / 2.f, secondEstateLineY + 6.f);
+
+        //Border with the current faction indicator texture
+        SDL_Texture* frameTexture = nullptr;
+        switch (player.faction) {
+            case FactionZone::Knight: frameTexture = knightEndTurnCurrentFactionTurnIndicatorTexture; break;
+            case FactionZone::Viking: frameTexture = vikingEndTurnCurrentFactionTurnIndicatorTexture; break;
+            case FactionZone::Samurai: frameTexture = samuraiEndTurnCurrentFactionTurnIndicatorTexture; break;
+            default: break;
+        }
+        const SDL_FRect officeFrame = {panel.x + 12.f, secondEstateLineY + 34.f, panel.w - 24.f, 56.f};
+        Render9GridTextureTiled(frameTexture, officeFrame, 16.f, 1.f, 255);
+
+        float mx, my, lx, ly;
+        SDL_GetMouseState(&mx, &my);
+        SDL_RenderCoordinatesFromWindow(renderer, mx, my, &lx, &ly);
+        const SDL_FPoint mousePt = {lx, ly};
+
+        const float officeSize = 44.f, officeGap = 14.f;
+        const float officeStartX = panel.x
+            + (panel.w - (officeSize * kOfficeCount + officeGap * (kOfficeCount - 1))) / 2.f;
+        const float officeY = officeFrame.y + (officeFrame.h - officeSize) / 2.f;
+
+        for (int o = 0; o < kOfficeCount; o++) {
+            SDL_FRect rect = {officeStartX + o * (officeSize + officeGap), officeY, officeSize, officeSize};
+            bool bHovered = false;
+            if (bCanHold) { //only clickable when allowed
+                officeButtonRects[o] = rect;
+                bHovered = officeConfirmOffice < 0 && heirConfirmIndex < 0 && SDL_PointInRectFloat(&mousePt, &rect);
+                if (bHovered) hoveredOffice = o;
+            }
+
+            if (SDL_Texture* icon = GetOfficeIcon(o)) {
+                const Uint8 shade = !bCanHold ? 70 : (bHovered || heldOffice == o) ? 255 : 170;
+                SDL_SetTextureColorMod(icon, shade, shade, shade);
+                SDL_RenderTexture(renderer, icon, nullptr, &rect);
+                SDL_SetTextureColorMod(icon, 255, 255, 255);
+            }
+            if (heldOffice == o) { //blue square, 2px
+                SDL_SetRenderDrawColor(renderer, 110, 170, 255, 255);
+                SDL_FRect inner = {rect.x - 2.f, rect.y - 2.f, rect.w + 4.f, rect.h + 4.f};
+                SDL_FRect outer = {rect.x - 3.f, rect.y - 3.f, rect.w + 6.f, rect.h + 6.f};
+                SDL_RenderRect(renderer, &inner);
+                SDL_RenderRect(renderer, &outer);
+            }
+        }
+
+        //Big Line before wife
+        const SDL_FRect bigLine = {panel.x + 4.f, panel.y + panel.h - 112.f, panel.w - 8.f, 6.f};   // was 122.f
+        SDL_SetRenderDrawColor(renderer, 70, 70, 70, 255);
+        SDL_RenderFillRect(renderer, &bigLine);
+        SDL_SetRenderDrawColor(renderer, 120, 120, 120, 255);
+        SDL_RenderRect(renderer, &bigLine);
+
+        //Current wife of selected character
+        int spouseVariant = wifeVariantTextureIndex;
+        std::string spouseName = wifeName;
+        bool bSpouseDead = wifeStats.bCharacterDead;
+        int spouseAge = spouseVariant >= 1 ? GetWifeAge() : 0;
+
+        if (selectedFamilyCharacter == FamilyHierarchyUIType::BabyChild) {
+            FamilyChild& noble = baby[selectedBabyIndex];
+            spouseVariant = noble.spouseVariant;
+            spouseName = noble.spouseName;
+            bSpouseDead = noble.spouseStats.bCharacterDead;
+            spouseAge = spouseVariant >= 1 ? GetSpouseAge(noble) : 0;
+        }
+        const bool bHasWife = spouseVariant >= 1;
+
+        SDL_Texture* spouseTexture = bHasWife
+            ? DeadPortraitFor(GetWifePortraitTexture(spouseVariant, spouseAge), bSpouseDead)
+            : GetNoWifeTexture();
+
+        const SDL_FRect spouseRect = {panel.x + 14.f, bigLine.y + bigLine.h + 8.f, 68.f, 90.f};
+        SDL_SetRenderDrawColor(renderer, 45, 45, 45, 255);
+        SDL_RenderFillRect(renderer, &spouseRect);
+        if (spouseTexture) SDL_RenderTexture(renderer, spouseTexture, nullptr, &spouseRect);
+        SDL_SetRenderDrawColor(renderer, 140, 140, 140, 255);
+        SDL_RenderRect(renderer, &spouseRect);
+
+        const float spouseTextX = spouseRect.x + spouseRect.w + 12.f;
+        TTF_SetTextColor(gameFamilyHierarchySousTitleText, 235, 230, 210, 255);
+        TTF_SetTextString(gameFamilyHierarchySousTitleText, "Wife", 0);
+        TTF_DrawRendererText(gameFamilyHierarchySousTitleText, spouseTextX, spouseRect.y + 4.f);
+        TTF_SetTextString(gameFamilyHierarchySousTitleText, bHasWife ? spouseName.c_str() : "None", 0);
+        TTF_DrawRendererText(gameFamilyHierarchySousTitleText, spouseTextX, spouseRect.y + 34.f);
     }
 
 
@@ -13378,6 +13650,7 @@ private:
             TTF_SetTextColor(gameFamilyHierarchyDescText, 240, 240, 240, 255);
             TTF_DrawRendererText(gameFamilyHierarchyDescText, textX+ padX, textY + padY);
         }
+        RenderOfficeTooltip();//draw last
     }
 
     //fonction to show the selected Leader or noble Character details
@@ -13504,7 +13777,7 @@ private:
 
 
         //section 2 each selected character stats
-        const CharactersStats& shownStats = (selectedFamilyCharacter == FamilyHierarchyUIType::BabyChild)? baby[selectedBabyIndex].stats: leaderStats;
+        const CharactersStats shownStats = (selectedFamilyCharacter == FamilyHierarchyUIType::BabyChild)? GetEffectiveStats(selectedBabyIndex) : leaderStats;
 
         const int maxTextureAmount = 10;//
         const float textureSize = 22.f;
@@ -14421,7 +14694,7 @@ void RenderWorldEventEffectRows(const WorldEventsData* data, float x, float righ
 // draws all stats not null of a building
 void RenderBuildingStatRows(const BuildingData* data, BuildingType type, float tooltipX, float rightEdge, float startY) {
     float lineY = startY;
-    const float rowH = 22.f;
+    const float rowH = 32.f;
     const float iconSize = 14.f;
 
     auto drawRow = [&](SDL_Texture* icon, const char* label, const std::string& valueStr, SDL_Color valueColor) {
@@ -15157,10 +15430,10 @@ void RenderCategoryBuildingInfoUI() {
     RenderDiplomacyInfoPopup();
     //FamilyTree always shows when button pressed
     const bool bMarriageResultShowing = (marriagePopup == MarriagePopup::BrideOffer || marriagePopup == MarriagePopup::DivorceDone);
-    if (!bMarriageResultShowing && heirConfirmIndex < 0) RenderFamilyHierarchyInfoPopup();
+    if (!bMarriageResultShowing && heirConfirmIndex < 0 && officeConfirmOffice < 0) RenderFamilyHierarchyInfoPopup();
     RenderCharacterDetailsPanel();
     arrangeBrokeMarriageUiVerification();
-    RenderHeirConfirmPopup();
+    RenderConfirmPopup();
     RenderFactionTurnBanner();//for end turn
 
 
@@ -16879,6 +17152,16 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
             }
             //only return buttons that works inside bFamiluHierarchy and nothing else
             if (app.bFamilyHierarchyInfoPopup) {
+                if (app.officeConfirmOffice >= 0) {
+                    const bool bAccept = app.ClickInsideCircle(nouveauX, nouveauY, app.confirmHeirButton);
+                    if (bAccept)
+                        app.ToggleOffice(app.officeConfirmOffice, app.officeConfirmIndex);
+                    if (bAccept || app.ClickInsideCircle(nouveauX, nouveauY, app.cancelHeirButton)) {
+                        app.officeConfirmOffice = -1;
+                        app.officeConfirmIndex = -1;
+                    }
+                    return SDL_APP_CONTINUE; // block everything behind
+                }
                 if (app.heirConfirmIndex >= 0) {
                     if (app.ClickInsideCircle(nouveauX, nouveauY, app.confirmHeirButton)) {
                         app.DeclareHeir(app.heirConfirmIndex);
@@ -16923,6 +17206,12 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
                         app.bShowCharacterDetails = false;
                     }
                     return SDL_APP_CONTINUE;
+                }
+                for (int i = 0; i < GameApp::kOfficeCount; i++) {
+                    if (SDL_PointInRectFloat(&MousePT, &app.officeButtonRects[i])) {
+                        app.RequestOffice(i, app.selectedBabyIndex);
+                        return SDL_APP_CONTINUE;
+                    }
                 }
                 if (app.ClickInsideCircle(nouveauX, nouveauY, app.FamilyHierarchyButtonReturnGame)) {
                     app.bFamilyHierarchyInfoPopup = false;
@@ -17879,7 +18168,9 @@ SDL_AppEvent(void *appstate, SDL_Event *event) {
             if (app.bIsTradingWithSpecificFaction && SDL_PointInRectFloat(&wheelPt, &app.dealOffersViewportRect)) {
                 app.dealOffersScrollOffset = std::clamp(app.dealOffersScrollOffset - event->wheel.y * 30.f, 0.f, app.dealOffersMaxScroll);
             }
-            if (app.bFamilyHierarchyInfoPopup && !app.bShowCharacterDetails && SDL_PointInRectFloat(&wheelPt, &app.familyTreeViewportRect)) {
+            if (app.bFamilyHierarchyInfoPopup && !app.bShowCharacterDetails
+                && app.heirConfirmIndex < 0 && app.officeConfirmOffice < 0
+                && SDL_PointInRectFloat(&wheelPt, &app.familyTreeViewportRect)) {
                 app.ZoomFamilyTree(event->wheel.y > 0 ? 1.1f : 0.9f, wheelLogicX, wheelLogicY);
             }
             return SDL_APP_CONTINUE;
