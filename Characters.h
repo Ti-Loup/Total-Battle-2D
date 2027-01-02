@@ -19,6 +19,12 @@ inline AgeStage GetAgeStage(int age){
     if (age < 36) return AgeStage::Adult;
     return AgeStage::OldAdult;
 }
+
+enum class LeaderAndNobleTraitsType{//in general
+    Experience, Heroic, Legendary, Personality, Sinful, Wise, Industrious, Noble, Virtuous, Brutish
+};
+
+
 //general stats
 struct CharactersStats {
     //character general stats
@@ -31,6 +37,9 @@ struct CharactersStats {
     //Only to Leader and Noble.
     int characterLevel = 1;
     float baseTurnExpGain = 25.f;
+
+    //random starting trait
+    std::vector<LeaderAndNobleTraitsType> traits;
 
     //if has a estate
     int estateAmount = 0;
@@ -48,9 +57,7 @@ struct CharactersStats {
     bool bCharacterDead = false;
 };
 
-enum class LeaderAndNobleTraitsType{//in general
-    Experience, Heroic, Legendary, Personality, Sinful, Wise, Industrious, Noble, Virtuous, Brutish
-};
+
 enum class LeaderAndNobleTraitsSpecificType{
 
 };
@@ -60,6 +67,30 @@ struct LeaderAndNobleTraits{
     const char* name;
     const char* desc;
 };
+
+struct LeaderAndNobleSpecificTraits{
+
+};
+
+//database
+inline const std::vector<LeaderAndNobleTraits>& GetLeaderAndNobleTraits(){
+    static const std::vector<LeaderAndNobleTraits> database{
+        {LeaderAndNobleTraitsType::Experience, "Experience", "desc"},
+        {LeaderAndNobleTraitsType::Heroic, "Heroic", "desc"},
+        {LeaderAndNobleTraitsType::Legendary, "Legendary", "desc"},
+        {LeaderAndNobleTraitsType::Personality, "Personality", "desc"},
+        {LeaderAndNobleTraitsType::Sinful, "Sinful", "desc"},
+        {LeaderAndNobleTraitsType::Wise, "Wise", "desc"},
+        {LeaderAndNobleTraitsType::Industrious, "Industrious", "desc"},
+        {LeaderAndNobleTraitsType::Noble, "Noble", "desc"},
+        {LeaderAndNobleTraitsType::Virtuous, "Virtuous", "desc"},
+        {LeaderAndNobleTraitsType::Brutish, "Brutish", "desc"}
+    };
+    return database;
+}
+constexpr int kMaleTraitsTypeCount = (int)LeaderAndNobleTraitsType::Brutish + 1;
+constexpr int kMaxStartingTraits = 3;//per character
+
 enum class WifeTraitType {
     MidWife, Strict, Loyal, Faithful, Unfaithful, Wise, Demanding, Wasteful,
     NaturalBeauty, Educated, WellConnected, Sensible, Renowned, Wealthy,

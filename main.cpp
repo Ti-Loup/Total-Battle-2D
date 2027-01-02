@@ -1233,6 +1233,19 @@ public:
     std::string leaderName = "Leader";
     int rulerIndex = -1;//to get the heir texture if become leader
 
+    //1 to 3 different traits per character
+    void RollStartingMaleTraits(CharactersStats& stats) {
+        if (!stats.traits.empty()) return;
+        std::vector<int> pool(kMaleTraitsTypeCount);
+        std::iota(pool.begin(), pool.end(), 0);
+        const int amount = 1 + (int)SDL_rand(kMaxStartingTraits);//3
+        for (int i = 0; i < amount; i++) {
+            const int pick = (int)SDL_rand((int)pool.size());
+            stats.traits.push_back((LeaderAndNobleTraitsType)pool[pick]);
+            pool.erase(pool.begin() + pick);
+        }
+    }
+
     //Leader base stats
     void LeaderBaseStats() {
         leaderStats = CharactersStats();
@@ -1249,6 +1262,7 @@ public:
         leaderStats.characterLevel = 1;
         leaderStats.spawnTurn = currentTurn;
         leaderStats.RefreshAge(currentTurn);
+        RollStartingMaleTraits(leaderStats);
         rulerIndex = -1;
         switch (player.faction) {
             case FactionZone::Knight: leaderName = "KingIdea1"; break;
@@ -12384,6 +12398,12 @@ public:
         if (bRulerDead) ProcessSuccession();
     }
 
+    void ProcessNobleTraits() {
+        for (FamilyChild& child : baby)
+            if (child.bMale && !child.stats.bCharacterDead && IsNoble(child))
+                RollStartingMaleTraits(child.stats);
+    }
+
     void RenderConfirmPopup() {
         const bool bHeir = heirConfirmIndex >= 0 && heirConfirmIndex < (int)baby.size();
         const bool bOffice = officeConfirmOffice >= 0 && officeConfirmIndex >= 0
@@ -13994,6 +14014,62 @@ private:
 
         drawButton(characterDetailsAcceptButton, gameMakeDealTexture, "Accept");
         drawButton(characterDetailsCloseButton, gameQuitDealTexture, "Quit");
+
+        const LeaderAndNobleTraits* hoveredMaleTrait = nullptr; //tooltip is drawn at the end
+        {//Male Traits
+            //same order as enum LeaderAndNobleTraitsType
+            SDL_Texture *maleTraitsIcons[kMaleTraitsTypeCount] = {
+                hierarchyMaleTraitsExperiencePanel, hierarchyMaleTraitsHeroicPanel, hierarchyMaleTraitsLegendaryPanel,
+                hierarchyMaleTraitsPersonalityPanel, hierarchyMaleTraitsSinfulPanel, hierarchyMaleTraitsWisePanel,
+                hierarchyMaleTraitsIndustriousPanel, hierarchyMaleTraitsNoblePanel, hierarchyMaleTraitsVirtuousPanel,
+                hierarchyMaleTraitsBrutishPanel
+            };
+
+            const float traitCardX = characterDetailsTopArea.x + cardMargin + (cardW + cardGap);//middle card
+            const float traitPad = 20.f;
+            const float traitGap = 16.f;
+            const float traitW = cardW - traitPad * 2.f;
+            const SDL_FPoint traitMousePt = {logicX, logicY};
+            float traitY = cardsTopY + 40.f + traitGap;//under the title bar
+
+            for (LeaderAndNobleTraitsType type : shownStats.traits) {
+                const LeaderAndNobleTraits& trait = GetLeaderAndNobleTraits()[(int)type];
+                SDL_Texture* texture = maleTraitsIcons[(int)type];
+
+                //keep the proportions of the texture
+                float texW = 0.f, texH = 0.f;
+                float traitH = 90.f;
+                if (texture && SDL_GetTextureSize(texture, &texW, &texH) && texW > 0.f)
+                    traitH = std::min(160.f, traitW * texH / texW);
+
+                const SDL_FRect traitRect = {traitCardX + traitPad, traitY, traitW, traitH};
+                SDL_SetRenderDrawColor(renderer, 70, 55, 35, 255);//visible if the texture is missing
+                SDL_RenderFillRect(renderer, &traitRect);
+                if (texture) SDL_RenderTexture(renderer, texture, nullptr, &traitRect);
+
+                const bool bHovered = SDL_PointInRectFloat(&traitMousePt, &traitRect);
+                if (bHovered) hoveredMaleTrait = &trait;
+                const Uint8 edge = bHovered ? 240 : 120;
+                SDL_SetRenderDrawColor(renderer, edge, edge, edge, 255);
+                SDL_RenderRect(renderer, &traitRect);
+
+                //name with a shadow so it stays readable on the art
+                TTF_SetTextWrapWidth(gameFamilyHierarchyTitleText, 0);
+                TTF_SetTextString(gameFamilyHierarchyTitleText, trait.name, 0);
+                int nameW = 0, nameH = 0;
+                TTF_GetTextSize(gameFamilyHierarchyTitleText, &nameW, &nameH);
+                const float nameX = traitRect.x + 20.f;
+                const float nameY = traitRect.y + (traitRect.h - nameH) / 2.f;
+                TTF_SetTextColor(gameFamilyHierarchyTitleText, 0, 0, 0, 255);
+                TTF_DrawRendererText(gameFamilyHierarchyTitleText, nameX + 2.f, nameY + 2.f);
+                TTF_SetTextColor(gameFamilyHierarchyTitleText, 255, 255, 255, 255);
+                TTF_DrawRendererText(gameFamilyHierarchyTitleText, nameX, nameY);
+
+                traitY += traitH + traitGap;
+            }
+        }
+
+
         { //FOLLOWERS
             const CharacterFollowers& followers = (selectedFamilyCharacter == FamilyHierarchyUIType::BabyChild) ? baby[selectedBabyIndex].followers : leaderFollowers;
 
@@ -14224,6 +14300,38 @@ private:
                 TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, 0); //shared text, reset
             }
         }
+        //Trait tooltip
+        if (hoveredMaleTrait) {
+            const float tipW = 360.f, pad = 14.f, titleH = 36.f;
+
+            TTF_SetFontStyle(gameFamilyHierarchyDescFont, TTF_STYLE_ITALIC);
+            TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, (int)(tipW - pad * 2.f));
+            TTF_SetTextString(gameFamilyHierarchyDescText, hoveredMaleTrait->desc, 0);
+            int descW = 0, descH = 0;
+            TTF_GetTextSize(gameFamilyHierarchyDescText, &descW, &descH);
+
+            const float tipH = titleH + descH + pad * 2.f;
+            const float tipX = std::clamp(logicX + 20.f, 5.f, 1915.f - tipW);
+            const float tipY = std::clamp(logicY + 20.f, 5.f, 1075.f - tipH);
+
+            SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+            const SDL_FRect tipBg = {tipX, tipY, tipW, tipH};
+            SDL_SetRenderDrawColor(renderer, 12, 10, 8, 245);
+            SDL_RenderFillRect(renderer, &tipBg);
+            SDL_SetRenderDrawColor(renderer, 110, 110, 110, 255);
+            SDL_RenderRect(renderer, &tipBg);
+            SDL_RenderLine(renderer, tipX + pad, tipY + titleH, tipX + tipW - pad, tipY + titleH);
+
+            drawTextCentered(gameFamilyHierarchySousTitleText, hoveredMaleTrait->name, {tipX, tipY, tipW, titleH}, white);
+
+            TTF_SetTextColor(gameFamilyHierarchyDescText, 232, 215, 150, 255);
+            TTF_DrawRendererText(gameFamilyHierarchyDescText, tipX + pad, tipY + titleH + pad);
+
+            //shared font and text, reset
+            TTF_SetFontStyle(gameFamilyHierarchyDescFont, TTF_STYLE_NORMAL);
+            TTF_SetTextWrapWidth(gameFamilyHierarchyDescText, 0);
+        }
+
     }
 
     //Reset button only reset the camera position. no need a fonction for that
@@ -16573,6 +16681,7 @@ public:
 
     currentTurn++;
     SDL_Log("Turn %d || your turn (%d)", currentTurn, (int)player.faction);
+    ProcessNobleTraits();
 
     // Tick down the currently active event, if any
     if (activeWorldEventTurnsRemaining > 0) {
